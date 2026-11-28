@@ -10,7 +10,7 @@ import type { FormEvent, ReactNode } from 'react'
 // touched the field or tried to submit, so an empty form doesn't start out red.
 // inputBase has no font size: add your own, 16px or more, or iOS zooms in on focus.
 export const inputBase =
-  'min-h-11 w-full min-w-0 rounded-[14px] border border-line bg-surface-2 px-3 text-ink tabular-nums placeholder:text-ink-3 focus-visible:outline-2 focus-visible:outline-offset-0 user-invalid:border-2 user-invalid:border-danger'
+  'min-h-11 w-full min-w-0 rounded-2xl border border-line bg-surface-2 px-3 text-ink tabular-nums placeholder:text-ink-3 focus-fade user-invalid:border-2 user-invalid:border-danger'
 export const input = `${inputBase} text-base`
 
 type FieldProps = {
@@ -26,16 +26,16 @@ type FieldProps = {
 export const Field = ({ label, unit, hint, inline, children }: FieldProps) =>
   inline ? (
     <label className="grid grid-cols-[1fr_6rem_2.25rem] items-center gap-2 border-b border-line-soft py-1.5 last:border-b-0">
-      <span className="flex min-w-0 items-center gap-1.5 text-[13px] font-semibold">{label}</span>
+      <span className="flex min-w-0 items-center gap-1.5 text-sm font-semibold">{label}</span>
       {children}
       <span className="text-xs text-ink-2">{unit}</span>
     </label>
   ) : (
     <label className="flex flex-col gap-1.5">
-      <span className="flex items-center gap-1.5 text-[13px] font-bold text-ink-2">{label}</span>
+      <span className="flex items-center gap-1.5 text-sm font-bold text-ink-2">{label}</span>
       <span className="flex items-center gap-2">
         {children}
-        {unit && <span className="w-9 flex-none text-[13px] text-ink-2">{unit}</span>}
+        {unit && <span className="w-9 flex-none text-xs text-ink-2">{unit}</span>}
       </span>
       {hint && <span className="text-xs text-ink-2">{hint}</span>}
     </label>
@@ -108,7 +108,7 @@ export const FormPage = ({
   const top = cover ? (
     // Full bleed on mobile (cancels main's padding), a rounded panel on desktop. The cover fills the
     // band behind the header; the gradient shows while it loads.
-    <div className="relative -mx-4 -mt-5 h-56 overflow-hidden rounded-b-[28px] bg-linear-to-b from-primary-100 to-primary-50 px-4 pt-3 sm:mx-0 sm:mt-0 sm:h-48 sm:rounded-[28px]">
+    <div className="relative -mx-4 -mt-5 h-56 overflow-hidden rounded-b-4xl bg-linear-to-b from-primary-100 to-primary-50 px-4 pt-3 sm:mx-0 sm:mt-0 sm:h-48 sm:rounded-4xl">
       <div className="absolute inset-0">{cover}</div>
       {header}
     </div>
@@ -123,7 +123,7 @@ export const FormPage = ({
       className={`sticky flex flex-col gap-2 lg:bottom-6 ${fullScreen ? 'bottom-[calc(12px+env(safe-area-inset-bottom))]' : 'bottom-[calc(84px+env(safe-area-inset-bottom))]'}`}
     >
       {message && (
-        <p role="alert" className="m-0 rounded-xl bg-surface px-3 py-2 text-[13px] font-bold text-danger">
+        <p role="alert" className="m-0 rounded-xl bg-surface px-3 py-2 text-sm font-bold text-danger">
           {message}
         </p>
       )}
@@ -165,7 +165,7 @@ export const FormPage = ({
       className="mx-auto flex w-full max-w-xl flex-col gap-4 lg:grid lg:max-w-4xl lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-6"
     >
       {topBarTitle}
-      <div className="flex flex-col gap-4 sm:sticky sm:rounded-[28px] lg:top-20 lg:border lg:border-line/80 lg:bg-surface lg:p-2 lg:pb-5">
+      <div className="flex flex-col gap-4 sm:sticky sm:rounded-4xl lg:top-20 lg:border lg:border-line/80 lg:bg-surface lg:p-2 lg:pb-5">
         <div className="mb-2">{top}</div>
         <div className="flex flex-col gap-4 lg:px-3">{side}</div>
       </div>

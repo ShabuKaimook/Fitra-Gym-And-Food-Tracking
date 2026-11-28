@@ -12,7 +12,7 @@ const FoodEditPage = () => {
 
   // key: the form copies the food into its state once, so a different food needs a fresh form.
   if (food.data) return <FoodForm key={food.data.id} food={food.data} />
-  if (food.isPending && food.fetchStatus !== 'idle') return <Skeleton className="h-112 rounded-[28px]" />
+  if (food.isPending && food.fetchStatus !== 'idle') return <Skeleton className="h-112 rounded-4xl" />
   return (
     <NotFound
       title="Food not found"

@@ -13,7 +13,7 @@ export const CaloriesCard = ({ calories, macros }: Props) => {
   return (
     <Card
       as="section"
-      className="flex min-w-0 flex-col gap-2 [grid-area:cal] lg:px-5.5 lg:py-4.5 lg:[grid-area:auto]"
+      className="flex min-w-0 flex-col gap-2 [grid-area:cal] lg:px-5 lg:py-4 lg:[grid-area:auto]"
       aria-labelledby="calories-title"
     >
       <h2 id="calories-title" className={cardLabel}>
@@ -26,7 +26,8 @@ export const CaloriesCard = ({ calories, macros }: Props) => {
           value={calories?.eaten ?? 0}
           max={calories?.target ?? 1}
           color="var(--color-primary)"
-          trackColor="var(--color-primary-50)"
+          // Nothing logged: a grey ring, so missing data doesn't look like an empty orange gauge.
+          trackColor={calories ? 'var(--color-primary-50)' : 'var(--color-line)'}
           label={
             calories
               ? `${calories.eaten.toLocaleString()} of ${calories.target.toLocaleString()} kcal eaten`
@@ -36,7 +37,7 @@ export const CaloriesCard = ({ calories, macros }: Props) => {
           <span className="grid place-content-center text-center">
             {calories ? (
               <>
-                <div className="text-[23px] leading-none font-extrabold tracking-[-0.8px] tabular-nums lg:text-[31px]">
+                <div className="text-2xl leading-none font-extrabold tracking-[-0.8px] tabular-nums lg:text-3xl">
                   {calories.eaten.toLocaleString()}
                 </div>
                 <div className={muted}>kcal</div>
@@ -49,7 +50,7 @@ export const CaloriesCard = ({ calories, macros }: Props) => {
             )}
           </span>
         </ProgressRing>
-        <div className="flex min-w-0 flex-1 flex-col gap-2.5 lg:gap-3.25">
+        <div className="flex min-w-0 flex-1 flex-col gap-2.5 lg:gap-3">
           {MACROS.map(({ key, label, color }) => {
             const m = macros?.[key]
             return (
@@ -57,9 +58,9 @@ export const CaloriesCard = ({ calories, macros }: Props) => {
                 key={key}
                 className="grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1 [grid-template-areas:'name_val'_'bar_bar'] lg:grid-cols-[58px_1fr_76px] lg:gap-2 lg:[grid-template-areas:'name_bar_val']"
               >
-                <span className="text-[13px] font-bold [grid-area:name] lg:font-medium lg:text-ink-2">{label}</span>
+                <span className="text-sm font-bold [grid-area:name] lg:font-medium lg:text-ink-2">{label}</span>
                 <ProgressBar value={m?.grams ?? 0} max={m?.target ?? 1} color={color} className="[grid-area:bar]" />
-                <span className="text-right text-[13px] whitespace-nowrap text-ink-2 tabular-nums [grid-area:val]">
+                <span className="text-right text-xs whitespace-nowrap text-ink-2 tabular-nums [grid-area:val]">
                   {m ? `${m.grams} / ${m.target}g` : '–'}
                 </span>
               </div>

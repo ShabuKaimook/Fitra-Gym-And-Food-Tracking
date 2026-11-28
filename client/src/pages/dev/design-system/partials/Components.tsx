@@ -1,0 +1,395 @@
+import { cn } from 'cn'
+import { Badge } from '@/components/Badge'
+import { Button } from '@/components/Button'
+import { Card } from '@/components/Card'
+import { Dialog } from '@/components/Dialog'
+import { ExerciseThumb } from '@/components/ExerciseThumb'
+import { Field, input } from '@/components/Form'
+import { IconButton } from '@/components/IconButton'
+import { ListItem } from '@/components/ListItem'
+import { NotFound } from '@/components/NotFound'
+import { ProgressBar } from '@/components/ProgressBar'
+import { ProgressRing } from '@/components/ProgressRing'
+import { SearchInput } from '@/components/SearchInput'
+import { Sheet } from '@/components/Sheet'
+import { Skeleton } from '@/components/Skeleton'
+import { Spinner } from '@/components/Spinner'
+import { ToggleChip } from '@/components/ToggleChip'
+import { ChevronLeft, ChevronRight, LayoutList, Plus, SquarePen, Star, X } from 'lucide-react'
+import { useState } from 'react'
+import { Caption, Demo, Section } from './Section'
+
+const Row = ({ children }: { children: React.ReactNode }) => (
+  <div className="flex flex-wrap items-center gap-3">{children}</div>
+)
+const Item = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <div className="flex flex-col items-start gap-1.5">
+    {children}
+    <Caption>{label}</Caption>
+  </div>
+)
+
+const Buttons = () => (
+  <Section title="Buttons" id="ds-buttons">
+    <Demo name="Button" from="@/components/Button">
+      {(['primary', 'outline', 'soft', 'ghost'] as const).map((variant) => (
+        <Row key={variant}>
+          <span className="w-16 text-sm font-semibold text-ink-2">{variant}</span>
+          <Item label="Default">
+            <Button variant={variant}>Save</Button>
+          </Item>
+          <Item label="With icon">
+            <Button variant={variant}>
+              <Plus size={15} aria-hidden />
+              Add food
+            </Button>
+          </Item>
+          <Item label="Disabled">
+            <Button variant={variant} disabled>
+              Save
+            </Button>
+          </Item>
+          <Item label="Loading">
+            <Button variant={variant} loading>
+              Saving
+            </Button>
+          </Item>
+        </Row>
+      ))}
+    </Demo>
+    <Demo name="Sizes" from='size="sm" | "md" | "lg"'>
+      <Row>
+        <Item label="sm 36">
+          <Button size="sm">Save note</Button>
+        </Item>
+        <Item label="md 44 (default)">
+          <Button>Save</Button>
+        </Item>
+        <Item label="lg 52 (phone) / 44">
+          <Button size="lg" className="px-10">
+            Save
+          </Button>
+        </Item>
+      </Row>
+    </Demo>
+    <Demo name="Loading spinner" from='spinner="label" | "only" | "none"'>
+      <Row>
+        <Item label="label (default)">
+          <Button loading>Saving</Button>
+        </Item>
+        <Item label="only">
+          <Button variant="soft" loading spinner="only">
+            +250 ml
+          </Button>
+        </Item>
+        <Item label="none">
+          <Button loading spinner="none">
+            Save
+          </Button>
+        </Item>
+      </Row>
+    </Demo>
+    <Demo name="As a link" from='to="/path"'>
+      <Row>
+        <Button variant="outline" to="/dev/design-system">
+          Cancel
+        </Button>
+      </Row>
+    </Demo>
+    <Demo name="IconButton" from="@/components/IconButton">
+      <Row>
+        <Item label="sm 32 · muted">
+          <IconButton label="Edit" size="sm" tone="muted">
+            <SquarePen size={15} aria-hidden />
+          </IconButton>
+        </Item>
+        <Item label="md 36">
+          <IconButton label="Close">
+            <X size={18} aria-hidden />
+          </IconButton>
+        </Item>
+        <Item label="lg 40">
+          <IconButton label="Close" size="lg">
+            <X size={20} aria-hidden />
+          </IconButton>
+        </Item>
+        <Item label="xl 44 · link">
+          <IconButton label="Back" size="xl" to="/dev/design-system">
+            <ChevronLeft size={22} aria-hidden />
+          </IconButton>
+        </Item>
+      </Row>
+    </Demo>
+  </Section>
+)
+
+const Selection = () => {
+  const [muscles, setMuscles] = useState(['Back'])
+  const [tab, setTab] = useState('all')
+  const toggle = (m: string) => setMuscles((ms) => (ms.includes(m) ? ms.filter((x) => x !== m) : [...ms, m]))
+  return (
+    <Section title="Chips and badges" id="ds-chips">
+      <Demo name="ToggleChip" from="@/components/ToggleChip">
+        <div role="group" aria-label="Muscle demo" className="flex flex-wrap gap-1.5">
+          <ToggleChip on={muscles.includes('Fav')} onClick={() => toggle('Fav')}>
+            <Star size={13} aria-hidden />
+            Favourites
+          </ToggleChip>
+          {['Chest', 'Back', 'Shoulders', 'Legs'].map((m) => (
+            <ToggleChip key={m} on={muscles.includes(m)} onClick={() => toggle(m)}>
+              {m}
+            </ToggleChip>
+          ))}
+        </div>
+        <div role="group" aria-label="Show demo" className="flex gap-1.5">
+          {['all', 'recent'].map((t) => (
+            <ToggleChip key={t} size="sm" on={tab === t} onClick={() => setTab(t)}>
+              {t === 'all' ? 'All' : 'Recent'}
+            </ToggleChip>
+          ))}
+          <Caption>size="sm"</Caption>
+        </div>
+      </Demo>
+      <Demo name="Badge" from="@/components/Badge">
+        <Row>
+          <Item label="neutral">
+            <Badge>Built-in</Badge>
+          </Item>
+          <Item label="primary">
+            <Badge tone="primary">Custom</Badge>
+          </Item>
+          <Item label="activity">
+            <Badge tone="activity">Active plan</Badge>
+          </Item>
+        </Row>
+      </Demo>
+    </Section>
+  )
+}
+
+const Forms = () => {
+  const [query, setQuery] = useState('')
+  return (
+    <Section title="Forms" id="ds-forms">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Demo name="Field + input" from="@/components/Form">
+          <Field label="Name">
+            <input className={input} placeholder="Hammer strength row" />
+          </Field>
+        </Demo>
+        <Demo name="With unit and hint">
+          <Field label="Weight" unit="kg" hint="Use the scale's number, no rounding.">
+            <input className={input} inputMode="decimal" defaultValue="72.1" />
+          </Field>
+        </Demo>
+        <Demo name="Error" from="shown after the user leaves it empty">
+          <Field label="Steps">
+            <input className={cn(input, 'border-2 border-danger')} aria-invalid placeholder="Required" />
+          </Field>
+          <span className="text-sm font-semibold text-danger">Enter your steps</span>
+        </Demo>
+        <Demo name="SearchInput" from="@/components/SearchInput">
+          <SearchInput label="Search exercises" value={query} onChange={setQuery} />
+        </Demo>
+        <Demo name="Checkbox">
+          <Row>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" className="size-5 accent-primary" />
+              Off
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" className="size-5 accent-primary" defaultChecked />
+              On
+            </label>
+            <label className="flex items-center gap-2 text-sm opacity-60">
+              <input type="checkbox" className="size-5 accent-primary" disabled />
+              Disabled
+            </label>
+          </Row>
+        </Demo>
+      </div>
+    </Section>
+  )
+}
+
+const Surfaces = () => (
+  <Section title="Cards and lists" id="ds-cards">
+    <Demo name="Card" from="@/components/Card">
+      <div className="grid gap-3 sm:grid-cols-3">
+        {(['default', 'muted', 'dashed'] as const).map((tone) => (
+          <Card key={tone} tone={tone} className="flex min-h-24 flex-col gap-1">
+            <span className="text-sm font-bold">tone="{tone}"</span>
+            <Caption>{tone === 'default' ? 'Most cards' : tone === 'muted' ? 'Side panel' : 'Not recorded'}</Caption>
+          </Card>
+        ))}
+      </div>
+    </Demo>
+    <Demo name="ListItem" from="@/components/ListItem">
+      <Card className="px-3.5 py-1">
+        <ul className="m-0 list-none p-0">
+          <ListItem
+            as="li"
+            className="border-b border-line-soft"
+            start={<ExerciseThumb />}
+            title="Bench press"
+            subtitle="Chest, barbell"
+            end={<input type="checkbox" className="size-5 accent-primary" aria-label="Pick Bench press" />}
+          />
+          <ListItem
+            as="li"
+            className="border-b border-line-soft opacity-60"
+            start={<ExerciseThumb />}
+            title="Barbell row"
+            badge={<Badge>In day</Badge>}
+            subtitle="Back, barbell"
+          />
+          <ListItem
+            as="li"
+            start={<ExerciseThumb />}
+            title="Lateral raise"
+            subtitle="Shoulders, dumbbell"
+            end={
+              <IconButton label="Remove Lateral raise" tone="muted">
+                <X size={16} aria-hidden />
+              </IconButton>
+            }
+          />
+        </ul>
+      </Card>
+      <ListItem
+        as="button"
+        type="button"
+        variant="card"
+        className="hover:bg-surface-2"
+        start={
+          <span className="grid size-9 flex-none place-items-center rounded-xl bg-primary-50 text-primary-ink">
+            <LayoutList size={17} aria-hidden />
+          </span>
+        }
+        title="Templates"
+        subtitle="3 saved workouts"
+        end={<ChevronRight size={18} className="flex-none text-ink-3" aria-hidden />}
+      />
+    </Demo>
+  </Section>
+)
+
+const Feedback = () => (
+  <Section title="Feedback" id="ds-feedback">
+    <div className="grid gap-5 sm:grid-cols-2">
+      <Demo name="Spinner" from="@/components/Spinner">
+        <Row>
+          <Spinner className="size-5 text-ink-2" />
+          <Spinner />
+          <Spinner className="size-14 text-primary" />
+        </Row>
+      </Demo>
+      <Demo name="Skeleton" from="@/components/Skeleton">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-4 w-3/4 rounded-md" />
+          <Skeleton className="h-4 w-1/2 rounded-md" />
+          <Skeleton className="h-16 rounded-3xl" />
+        </div>
+      </Demo>
+      <Demo name="ProgressBar" from="@/components/ProgressBar">
+        <div className="flex flex-col gap-3">
+          <ProgressBar value={140} max={150} color="var(--color-protein)" />
+          <ProgressBar value={230} max={250} color="var(--color-carbs)" />
+          <ProgressBar value={3} max={12} color="var(--color-activity)" />
+        </div>
+      </Demo>
+      <Demo name="ProgressRing" from="@/components/ProgressRing">
+        <Row>
+          <ProgressRing
+            className="size-24"
+            value={1640}
+            max={2200}
+            color="var(--color-primary)"
+            trackColor="var(--color-primary-50)"
+            label="1,640 of 2,200 kcal"
+          >
+            <span className="text-lg font-extrabold tabular-nums">1,640</span>
+          </ProgressRing>
+          <ProgressRing
+            className="size-24"
+            value={0}
+            max={1}
+            color="var(--color-primary)"
+            trackColor="var(--color-line)"
+            label="Nothing logged"
+          >
+            <span className="text-xs text-ink-2 italic">Empty</span>
+          </ProgressRing>
+        </Row>
+      </Demo>
+    </div>
+  </Section>
+)
+
+const Overlays = () => {
+  const [open, setOpen] = useState<'dialog' | 'sheet' | null>(null)
+  return (
+    <Section title="Overlays and empty states" id="ds-overlays">
+      <Demo name="Dialog and Sheet" from="@/components/Dialog · @/components/Sheet">
+        <Row>
+          <Button variant="outline" onClick={() => setOpen('dialog')}>
+            Open Dialog
+          </Button>
+          <Button variant="outline" onClick={() => setOpen('sheet')}>
+            Open Sheet
+          </Button>
+        </Row>
+      </Demo>
+      {open === 'dialog' && (
+        <Dialog title="Copy to other days" subtitle="Mon, Upper, 3 exercises" onClose={() => setOpen(null)}>
+          {(close) => (
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="outline" onClick={close}>
+                Cancel
+              </Button>
+              <Button onClick={close}>Copy</Button>
+            </div>
+          )}
+        </Dialog>
+      )}
+      {open === 'sheet' && (
+        <Sheet label="Demo sheet" onClose={() => setOpen(null)}>
+          {(close) => (
+            <div className="flex flex-col gap-4 p-4">
+              <div className="flex items-center gap-2">
+                <IconButton label="Close" size="lg" onClick={close} className="-ml-2">
+                  <X size={20} aria-hidden />
+                </IconButton>
+                <h2 className="m-0 text-xl font-extrabold">Full-screen sheet</h2>
+              </div>
+              <p className="m-0 text-sm text-ink-2">
+                For a whole task over the page, like the exercise picker on phones.
+              </p>
+            </div>
+          )}
+        </Sheet>
+      )}
+      <Demo name="NotFound" from="@/components/NotFound">
+        <div className="rounded-3xl border border-dashed border-line [&>div]:min-h-0 [&>div]:py-8">
+          <NotFound
+            title="Food not found"
+            description="It may have been deleted, or the link is wrong."
+            backTo="/dev/design-system"
+            backLabel="Back to food log"
+          />
+        </div>
+      </Demo>
+    </Section>
+  )
+}
+
+export const Components = () => (
+  <>
+    <Buttons />
+    <Selection />
+    <Forms />
+    <Surfaces />
+    <Feedback />
+    <Overlays />
+  </>
+)

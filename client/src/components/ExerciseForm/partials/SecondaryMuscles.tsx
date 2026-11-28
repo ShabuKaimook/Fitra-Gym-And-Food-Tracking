@@ -13,7 +13,7 @@ export const SecondaryMuscles = ({ options, value, onToggle }: Props) => {
   const shown = all ? options : options.filter((m, i) => i < FIRST || value.includes(m))
   return (
     <fieldset className="m-0 flex flex-col gap-1.5 border-0 p-0">
-      <legend className="mb-1.5 p-0 text-[13px] font-bold text-ink-2">Secondary muscles, optional</legend>
+      <legend className="mb-1.5 p-0 text-sm font-bold text-ink-2">Secondary muscles, optional</legend>
       <div className="flex flex-wrap gap-1.5">
         {shown.map((m) => (
           <ToggleChip key={m} on={value.includes(m)} onClick={() => onToggle(m)}>
@@ -23,7 +23,7 @@ export const SecondaryMuscles = ({ options, value, onToggle }: Props) => {
         <button
           type="button"
           onClick={() => setAll((a) => !a)}
-          className="min-h-9 rounded-full px-3 text-[13px] font-bold text-primary-ink hover:bg-primary-50"
+          className="min-h-9 rounded-full px-3 text-sm font-bold text-primary-ink hover:bg-primary-50"
         >
           {all ? 'Fewer' : '+ More'}
         </button>

@@ -14,7 +14,7 @@ const ITEMS: { label: string; to: string; icon: LucideIcon; key: string }[] = [
   { label: 'Sleep', to: ROUTE_PATHS.RECOVERY, icon: Moon, key: 's' },
 ]
 
-const kbd = 'rounded-[5px] border border-line bg-surface-2 px-1.5 text-[11px] font-semibold text-ink-2'
+const kbd = 'rounded-sm border border-line bg-surface-2 px-1.5 text-xs font-semibold text-ink-2'
 // Drops in on open (keyframe, works in every browser); fades back out on close where the browser
 // supports transition-discrete (Chrome/Edge), elsewhere it just disappears.
 const menuMotion =
@@ -85,17 +85,17 @@ export const LogMenu = () => {
             to={to}
             aria-keyshortcuts={key.toUpperCase()}
             onClick={() => menuRef.current?.hidePopover()}
-            className="flex min-h-10 items-center gap-2.5 rounded-[11px] px-2.5 text-[13px] font-semibold text-ink-2 hover:bg-surface-2 hover:text-ink"
+            className="flex min-h-10 items-center gap-2.5 rounded-xl px-2.5 text-sm font-semibold text-ink-2 hover:bg-surface-2 hover:text-ink"
           >
             <Icon size={16} aria-hidden />
             {label}
             <kbd className={`${kbd} ml-auto`}>{key.toUpperCase()}</kbd>
           </Link>
         ))}
-        <div className="mt-1 flex items-center gap-1.5 border-t border-line px-2 pt-2.25 pb-0.5">
+        <div className="mt-1 flex items-center gap-1.5 border-t border-line px-2 pt-2 pb-0.5">
           <Droplets size={15} className="flex-none text-water-ink" aria-hidden />
           <div className="mr-auto min-w-0">
-            <div className="text-[13px] font-bold">Water</div>
+            <div className="text-sm font-bold">Water</div>
             <div className="truncate text-xs text-ink-2 tabular-nums" aria-live="polite">
               {status}
             </div>

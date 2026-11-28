@@ -34,7 +34,7 @@ export const NoteCard = ({ note, saving, onSave }: Props) => {
         placeholder="How did today go? Mood, soreness, anything worth remembering."
         value={text}
         onChange={(e) => setText(e.target.value)}
-        className="min-h-20 resize-y rounded-[14px] border border-line bg-surface-2 px-3 py-2 text-[15px] leading-5.5"
+        className="min-h-20 resize-y rounded-2xl border border-line bg-surface-2 px-3 py-2 text-base leading-6 focus-fade"
       />
       {changed && (
         <div className="flex justify-end gap-2">

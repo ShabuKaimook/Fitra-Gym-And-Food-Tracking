@@ -16,7 +16,7 @@ type Props = { tone?: keyof typeof TONES; className?: string; children: ReactNod
 export const Badge = ({ tone = 'neutral', className, children }: Props) => (
   <span
     className={cn(
-      'inline-flex w-fit flex-none items-center rounded-full px-2 py-0.5 text-[11px] font-bold',
+      'inline-flex w-fit flex-none items-center rounded-full px-2 py-0.5 text-xs font-bold',
       TONES[tone],
       className,
     )}

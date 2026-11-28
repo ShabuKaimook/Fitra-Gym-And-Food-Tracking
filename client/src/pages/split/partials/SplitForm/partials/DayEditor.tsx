@@ -57,8 +57,8 @@ export const DayEditor = ({
                   : 'border-line bg-surface text-ink-2 hover:bg-surface-2'
               }`}
             >
-              <b className="text-[15px] font-extrabold">{WEEKDAYS[i]}</b>
-              <span className="max-w-28 truncate text-[13px] font-semibold">{dayLabel(days, i)}</span>
+              <b className="text-sm font-extrabold">{WEEKDAYS[i]}</b>
+              <span className="max-w-28 truncate text-sm font-semibold">{dayLabel(days, i)}</span>
             </button>
           ) : null,
         )}
@@ -67,13 +67,13 @@ export const DayEditor = ({
       <Card className="flex flex-col px-3.5 py-1">
         <div className="flex flex-col gap-1.5 border-b border-line-soft py-2.5">
           <div className="flex items-center justify-between">
-            <label htmlFor={nameId} className="text-[13px] font-bold text-ink-2">
+            <label htmlFor={nameId} className="text-sm font-bold text-ink-2">
               {weekday} name
             </label>
             <button
               type="button"
               onClick={() => setCopying(true)}
-              className="-my-1 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-[13px] font-bold text-primary-ink hover:bg-primary-50"
+              className="-my-1 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-bold text-primary-ink hover:bg-primary-50"
             >
               <Copy size={14} aria-hidden />
               Copy to
@@ -89,7 +89,7 @@ export const DayEditor = ({
           />
         </div>
         {day.exerciseIds.length === 0 ? (
-          <p className="m-0 py-4 text-center text-[13px] text-ink-2">No exercises yet</p>
+          <p className="m-0 py-4 text-center text-xs text-ink-2">No exercises yet</p>
         ) : (
           <ul className="m-0 list-none p-0">
             {day.exerciseIds.map((id) => {
@@ -118,7 +118,7 @@ export const DayEditor = ({
       <button
         type="button"
         onClick={onAddExercises}
-        className="flex min-h-12 items-center justify-center gap-2 rounded-[18px] border border-dashed border-primary-100 bg-primary-50/50 text-sm font-extrabold text-primary-ink hover:bg-primary-50 lg:hidden"
+        className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-dashed border-primary-100 bg-primary-50/50 text-sm font-extrabold text-primary-ink hover:bg-primary-50 lg:hidden"
       >
         <Plus size={16} aria-hidden />
         Add exercises to {weekday}

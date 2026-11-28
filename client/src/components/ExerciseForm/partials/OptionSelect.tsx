@@ -18,11 +18,11 @@ export const OptionSelect = <T extends string>({ label, value, options, onChange
   useEffect(() => setDialog(ref.current?.closest('dialog') ?? null), [])
   return (
     <div ref={ref} className="flex flex-col gap-1.5">
-      <span id={id} className="text-[13px] font-bold text-ink-2">
+      <span id={id} className="text-sm font-bold text-ink-2">
         {label}
       </span>
       <Select value={value} onValueChange={(v) => onChange(v as T)}>
-        <SelectTrigger aria-labelledby={id} className="min-h-11 w-full rounded-[14px] bg-surface text-sm font-semibold">
+        <SelectTrigger aria-labelledby={id} className="min-h-11 w-full rounded-2xl bg-surface text-sm font-semibold">
           <SelectValue />
         </SelectTrigger>
         <SelectContent position="popper" sideOffset={6} className="max-h-80" container={dialog}>

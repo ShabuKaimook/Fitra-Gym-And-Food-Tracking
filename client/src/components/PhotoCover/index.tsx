@@ -20,7 +20,7 @@ export const PhotoCover = ({ image, fallback, onPick }: Props) => {
       <PhotoInput
         label={label}
         onPick={onPick}
-        className="absolute right-3 bottom-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4.5 text-sm font-extrabold text-on-primary shadow-[0_4px_14px_rgba(0,0,0,0.25)] ring-2 ring-surface hover:bg-primary-hover"
+        className="absolute right-3 bottom-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-extrabold text-on-primary shadow-[0_4px_14px_rgba(0,0,0,0.25)] ring-2 ring-surface hover:bg-primary-hover"
       >
         <ImagePlus size={18} aria-hidden />
         {label}

@@ -12,7 +12,7 @@ const SplitEditPage = () => {
 
   // key: the form copies the split into its state once, so a different split needs a fresh form.
   if (split.data) return <SplitForm key={split.data.id} split={split.data} />
-  if (split.isPending) return <Skeleton className="mx-auto h-112 w-full max-w-5xl rounded-[28px]" />
+  if (split.isPending) return <Skeleton className="mx-auto h-112 w-full max-w-5xl rounded-4xl" />
   return (
     <NotFound
       title="Split not found"

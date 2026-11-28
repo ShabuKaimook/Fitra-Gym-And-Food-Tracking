@@ -30,7 +30,7 @@ const SplitCard = ({ split }: { split: Split }) => {
   return (
     <Link
       to={splitEditPath(split.id)}
-      className="flex h-24 w-33 flex-col justify-between rounded-[18px] border border-line/80 bg-surface p-3 text-left hover:border-primary-100 lg:h-26 lg:w-46.5 lg:p-3.5"
+      className="flex h-24 w-33 flex-col justify-between rounded-2xl border border-line/80 bg-surface p-3 text-left hover:border-primary-100 lg:h-26 lg:w-46.5 lg:p-3.5"
     >
       <Badge tone={split.kind === 'custom' ? 'primary' : 'neutral'}>
         {split.kind === 'custom' ? 'Custom' : 'Built-in'}

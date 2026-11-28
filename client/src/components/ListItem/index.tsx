@@ -5,7 +5,7 @@ const VARIANTS = {
   /** A line in a list; put dividers between rows with className. */
   row: 'py-2.5',
   /** A bordered card on its own, e.g. a link tile. */
-  card: 'min-h-16 rounded-[18px] border border-line/80 bg-surface px-3.5 py-3',
+  card: 'min-h-16 rounded-2xl border border-line/80 bg-surface px-3.5 py-3',
 }
 
 type Props<T extends ElementType> = {

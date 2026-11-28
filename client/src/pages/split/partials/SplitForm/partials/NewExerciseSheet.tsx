@@ -17,7 +17,7 @@ type Props = {
 // The new exercise form (1n) over the split builder, so the split being built isn't lost. Full screen on
 // phones, a large dialog on desktop. Mount it only while open: it opens on mount.
 export const NewExerciseSheet = ({ target, onCreated, onClose }: Props) => (
-  <Sheet label="New exercise" onClose={onClose} className="lg:m-auto lg:h-[90dvh] lg:max-w-5xl lg:rounded-[26px]">
+  <Sheet label="New exercise" onClose={onClose} className="lg:m-auto lg:h-[90dvh] lg:max-w-5xl lg:rounded-4xl">
     {(close) => (
       // data-scroll-area: the one place that scrolls while the sheet locks the page.
       <div

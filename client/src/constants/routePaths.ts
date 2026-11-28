@@ -14,6 +14,8 @@ export const ROUTE_PATHS = {
   BODY: '/body',
   ANALYSIS: '/analysis',
   PROFILE: '/profile',
+  /** Dev builds only: tokens and shared components. */
+  DEV_DESIGN_SYSTEM: '/dev/design-system',
   NOT_FOUND: '*',
 } as const
 

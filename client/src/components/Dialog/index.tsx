@@ -54,7 +54,7 @@ export const Dialog = ({ title, subtitle, onClose, children, className }: Props)
       ref={setDialog}
       aria-labelledby={titleId}
       className={cn(
-        'm-auto w-[calc(100%-2rem)] max-w-sm rounded-[26px] bg-surface p-5 text-ink shadow-[0_10px_40px_rgba(0,0,0,0.12)] backdrop:animate-fade-in backdrop:bg-ink/40 motion-reduce:backdrop:animate-none max-sm:mt-auto max-sm:mb-[calc(var(--kb,0px)+8px)] max-sm:w-[calc(100%-1rem)] max-sm:max-w-none',
+        'm-auto w-[calc(100%-2rem)] max-w-sm rounded-4xl bg-surface p-5 text-ink shadow-[0_10px_40px_rgba(0,0,0,0.12)] backdrop:animate-fade-in backdrop:bg-ink/40 motion-reduce:backdrop:animate-none max-sm:mt-auto max-sm:mb-[calc(var(--kb,0px)+8px)] max-sm:w-[calc(100%-1rem)] max-sm:max-w-none',
         className,
       )}
       // A click on the dialog itself (not its content) is a click on the backdrop.
@@ -64,10 +64,10 @@ export const Dialog = ({ title, subtitle, onClose, children, className }: Props)
       <div className="flex flex-col gap-4">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h2 id={titleId} className="m-0 text-[19px] font-extrabold tracking-[-0.5px]">
+            <h2 id={titleId} className="m-0 text-xl font-extrabold tracking-[-0.5px]">
               {title}
             </h2>
-            {subtitle && <p className="m-0 text-[13px] text-ink-2">{subtitle}</p>}
+            {subtitle && <p className="m-0 text-xs text-ink-2">{subtitle}</p>}
           </div>
           <IconButton label="Close" onClick={close} className="-mr-2">
             <X size={18} aria-hidden />

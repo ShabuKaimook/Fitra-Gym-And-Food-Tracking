@@ -6,4 +6,4 @@ export type NavItem = { to: string; label: string; icon: LucideIcon }
 export const USER = { name: 'Alex', initial: 'A', plan: 'Personal' }
 
 export const avatar =
-  'grid size-8 flex-none place-items-center rounded-full bg-avatar text-[13px] font-extrabold text-avatar-ink'
+  'grid size-8 flex-none place-items-center rounded-full bg-avatar text-sm font-extrabold text-avatar-ink'

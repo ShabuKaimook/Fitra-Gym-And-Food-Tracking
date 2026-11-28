@@ -10,7 +10,7 @@ const SHOWN = 3
 const formatRest = (s: number) => (s >= 120 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s}s`)
 
 const hero =
-  'flex flex-col gap-1.5 rounded-[28px] border border-primary-100 bg-linear-120 from-primary-50 to-surface to-72% p-4.5 lg:px-5.5'
+  'flex flex-col gap-1.5 rounded-4xl border border-primary-100 bg-linear-120 from-primary-50 to-surface to-72% p-4 lg:px-5'
 
 // Today's planned workout (1e). Mobile: names in one line. Desktop: sets, reps and rest per exercise.
 // workout null = rest day.
@@ -34,7 +34,7 @@ export const TodayPlanCard = ({ workout }: { workout: PlannedWorkout | null }) =
       <div className="text-xs font-bold text-primary-ink">
         Today{planDay && `, week ${planDay.week} day ${planDay.day}`}
       </div>
-      <h2 id="today-title" className="m-0 text-xl font-extrabold tracking-[-0.4px] lg:text-[22px]">
+      <h2 id="today-title" className="m-0 text-xl font-extrabold tracking-[-0.4px] lg:text-2xl">
         {workout.name}
       </h2>
 
@@ -46,7 +46,7 @@ export const TodayPlanCard = ({ workout }: { workout: PlannedWorkout | null }) =
         {more > 0 && ` and ${more} more`}
       </p>
 
-      <table className="my-1.5 border-collapse text-[13px] max-lg:hidden">
+      <table className="my-1.5 border-collapse text-sm max-lg:hidden">
         <thead className="sr-only">
           <tr>
             <th>Exercise</th>

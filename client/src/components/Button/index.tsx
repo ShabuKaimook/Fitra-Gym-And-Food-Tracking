@@ -19,7 +19,7 @@ const buttonVariants = cva(
         ghost: 'text-primary-ink hover:bg-primary-50',
       },
       size: {
-        sm: 'min-h-9 rounded-xl px-3 text-[13px]',
+        sm: 'min-h-9 rounded-xl px-3 text-sm',
         md: 'min-h-11 rounded-2xl px-4 text-sm',
         lg: 'h-13 rounded-2xl px-6 text-base lg:h-11',
         icon: 'size-9 rounded-full',
@@ -48,7 +48,7 @@ export const Button = ({ variant, size, className, loading, spinner = 'label', .
   const classes = cn(buttonVariants({ variant, size }), showSpinner && 'relative disabled:opacity-100', className)
   if (props.to !== undefined) return <Link {...props} className={classes} />
   const { disabled, children, ...rest } = props
-  const icon = <Spinner className="size-[1.4em]" label="" />
+  const icon = <Spinner inline className="size-[1.4em]" label="" />
   return (
     <button type="button" {...rest} disabled={disabled || loading} aria-busy={loading} className={classes}>
       {showSpinner && spinner === 'label' && icon}

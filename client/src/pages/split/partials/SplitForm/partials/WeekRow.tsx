@@ -16,7 +16,7 @@ export const WeekRow = ({ days, onToggle }: Props) => {
   const openOnPress = useRef<boolean | null>(null)
   return (
     <fieldset className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
-      <legend className="mb-1.5 flex w-full items-center p-0 text-[13px] font-bold text-ink-2">
+      <legend className="mb-1.5 flex w-full items-center p-0 text-sm font-bold text-ink-2">
         Training week
         <Tooltip
           open={showHint}
@@ -62,8 +62,8 @@ export const WeekRow = ({ days, onToggle }: Props) => {
               day ? 'border-primary-100 bg-primary-50 text-primary-ink' : 'border-dashed border-ink-3 text-ink-2'
             }`}
           >
-            <b className="text-[13px]">{WEEKDAYS[i]}</b>
-            <small className="w-full truncate text-center text-[11px] font-semibold">
+            <b className="text-sm">{WEEKDAYS[i]}</b>
+            <small className="w-full truncate text-center text-xs font-semibold">
               {day ? dayLabel(days, i) : 'Rest'}
             </small>
           </button>

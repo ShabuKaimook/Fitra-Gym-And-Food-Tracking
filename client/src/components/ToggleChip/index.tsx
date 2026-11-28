@@ -21,7 +21,7 @@ export const ToggleChip = ({ on, onClick, size = 'md', className, children }: Pr
     onClick={onClick}
     className={cn(
       'inline-flex flex-none items-center gap-1 rounded-full border px-3 font-bold whitespace-nowrap',
-      size === 'sm' ? 'min-h-8 text-xs' : 'min-h-9 text-[13px]',
+      size === 'sm' ? 'min-h-8 text-xs' : 'min-h-9 text-sm',
       on ? 'border-primary bg-primary-50 text-primary-ink' : 'border-line bg-surface text-ink-2 hover:bg-surface-2',
       className,
     )}

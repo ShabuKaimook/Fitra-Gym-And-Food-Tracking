@@ -27,7 +27,7 @@ export const FoodList = ({ foods, emptyText, foodUrl, onQuickAdd, adding }: Prop
         ))}
       </div>
     ) : foods.length === 0 ? (
-      <p className="m-0 px-2.5 py-4 text-center text-[13px] text-ink-2">{emptyText}</p>
+      <p className="m-0 px-2.5 py-4 text-center text-xs text-ink-2">{emptyText}</p>
     ) : (
       // relative: the rows' sr-only labels are absolutely positioned; without it they escape this
       // scroll box and stretch the whole page.
@@ -42,14 +42,14 @@ export const FoodList = ({ foods, emptyText, foodUrl, onQuickAdd, adding }: Prop
               />
 
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="truncate text-[15px] font-extrabold">
+                <span className="truncate text-sm font-extrabold">
                   {food.name}
                   {food.brand && <span className="font-semibold text-ink-2">, {food.brand}</span>}
                 </span>
-                <span className="truncate text-[13px] text-ink-2 tabular-nums">
+                <span className="truncate text-xs text-ink-2 tabular-nums">
                   {food.nutrients.calories.toLocaleString()} kcal · {basisText(food)}
                 </span>
-                <span className="flex flex-wrap gap-x-3 text-[13px] text-ink-2 tabular-nums">
+                <span className="flex flex-wrap gap-x-3 text-xs text-ink-2 tabular-nums">
                   {MACROS.map(({ key, label, icon: Icon, text }) => {
                     const grams = food.nutrients[key]
                     return (

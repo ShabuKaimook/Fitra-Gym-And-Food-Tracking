@@ -28,7 +28,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        'flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-[14px] border border-line bg-surface-2 px-3 text-left text-base whitespace-nowrap text-ink tabular-nums focus-visible:outline-2 focus-visible:outline-offset-0 disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-2 aria-invalid:border-danger data-placeholder:text-ink-3 *:data-[slot=select-value]:truncate [&_svg]:pointer-events-none [&_svg]:shrink-0',
+        'flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-[14px] border border-line bg-surface-2 px-3 text-left text-base whitespace-nowrap text-ink tabular-nums focus-fade disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-2 aria-invalid:border-danger data-placeholder:text-ink-3 *:data-[slot=select-value]:truncate [&_svg]:pointer-events-none [&_svg]:shrink-0',
         className,
       )}
       {...props}
@@ -101,7 +101,7 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        'relative flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl py-2 pr-9 pl-3 text-[15px] font-semibold outline-hidden select-none focus:bg-primary-50 focus:text-primary-ink data-[state=checked]:text-primary-ink data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2.5',
+        'relative flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl py-2 pr-9 pl-3 text-sm font-semibold outline-hidden select-none focus:bg-primary-50 focus:text-primary-ink data-[state=checked]:text-primary-ink data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2.5',
         className,
       )}
       {...props}

@@ -48,7 +48,7 @@ const LoadedForm = ({ formId, header, onSaved, options }: Props & { options: Exe
           <div className="flex items-end gap-3">
             <PhotoField photo={f.photo} onPick={f.setPhoto} />
             <label className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <span className="text-[13px] font-bold text-ink-2">Name</span>
+              <span className="text-sm font-bold text-ink-2">Name</span>
               <input
                 className={`${field} text-base font-bold`}
                 required
@@ -77,9 +77,9 @@ const LoadedForm = ({ formId, header, onSaved, options }: Props & { options: Exe
           )}
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[13px] font-bold text-ink-2">How to do it, optional</span>
+            <span className="text-sm font-bold text-ink-2">How to do it, optional</span>
             <textarea
-              className={`${field} min-h-24 resize-y py-2.5 text-[15px] leading-5.5`}
+              className={`${field} min-h-24 resize-y py-2.5 text-base leading-6`}
               maxLength={500}
               placeholder="Chest on the pad, pull the handles to your ribs, pause one second."
               value={f.howTo}

@@ -7,7 +7,7 @@ type Props = { workout: PlannedWorkout; isToday: boolean }
 
 export const WorkoutCard = ({ workout, isToday }: Props) => (
   <section
-    className="flex min-w-0 items-center justify-between gap-3 rounded-[28px] border border-primary-100 bg-linear-120 from-primary-50 to-surface to-72% px-4.5 py-4 [grid-area:workout] lg:[grid-area:auto]"
+    className="flex min-w-0 items-center justify-between gap-3 rounded-4xl border border-primary-100 bg-linear-120 from-primary-50 to-surface to-72% px-4 py-4 [grid-area:workout] lg:[grid-area:auto]"
     aria-labelledby="workout-title"
   >
     <div>

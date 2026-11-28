@@ -125,7 +125,7 @@ export const WeekStrip = ({ date, today, onSelect }: Props) => {
                 <button
                   key={j}
                   type="button"
-                  className={`flex flex-col items-center gap-1.5 rounded-xl px-1 pt-2 pb-2.5 text-[15px] font-extrabold tabular-nums ${selected ? 'bg-line text-primary-ink' : 'text-ink-2'}`}
+                  className={`flex flex-col items-center gap-1.5 rounded-xl px-1 pt-2 pb-2.5 text-sm font-extrabold tabular-nums ${selected ? 'bg-line text-primary-ink' : 'text-ink-2'}`}
                   aria-pressed={selected}
                   aria-label={d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
                   disabled={future}

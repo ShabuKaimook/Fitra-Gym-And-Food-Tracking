@@ -11,12 +11,12 @@ type Props = {
 export const SplitNameField = ({ value, onChange, copyOf }: Props) => (
   <>
     {copyOf && (
-      <p className="m-0 rounded-xl bg-surface px-3 py-2 text-[13px] text-ink-2">
+      <p className="m-0 rounded-xl bg-surface px-3 py-2 text-xs text-ink-2">
         {copyOf} is built in, so saving makes your own copy. {copyOf} stays as it is.
       </p>
     )}
     <label className="flex flex-col gap-1.5">
-      <span className="text-[13px] font-bold text-ink-2">Split name</span>
+      <span className="text-sm font-bold text-ink-2">Split name</span>
       <input
         // White on the grey page; inputBase's own grey is swapped out, not overridden (CSS order would win).
         className={`${inputBase.replace('bg-surface-2', 'bg-surface')} min-h-11 text-base font-bold`}

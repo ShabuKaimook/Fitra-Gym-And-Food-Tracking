@@ -31,8 +31,8 @@ const closeSheet = (dialog: HTMLDialogElement | null) => {
   })
 }
 
-const waterBtn = 'min-h-11 rounded-xl text-[13px] font-bold disabled:opacity-60'
-const waterQuick = 'min-h-11 rounded-xl px-2 text-[13px] font-bold bg-water-tint text-water-ink hover:bg-water-tint'
+const waterBtn = 'min-h-11 rounded-xl text-sm font-bold disabled:opacity-60'
+const waterQuick = 'min-h-11 rounded-xl px-2 text-sm font-bold bg-water-tint text-water-ink hover:bg-water-tint'
 const waterPlain = `${waterBtn} border border-line bg-surface-2 text-ink`
 
 // Mobile logging hub (1d): a bottom sheet opened by the centre + button. Native <dialog> gives
@@ -45,7 +45,7 @@ export const LogSheet = ({ ref }: { ref: Ref<HTMLDialogElement> }) => {
     <dialog
       ref={ref}
       aria-labelledby="log-sheet-title"
-      className={`mt-auto mb-0 w-full max-w-none rounded-t-[26px] bg-surface text-ink shadow-[0_-10px_40px_rgba(0,0,0,0.12)] backdrop:bg-ink/40 ${sheetMotion}`}
+      className={`mt-auto mb-0 w-full max-w-none rounded-t-4xl bg-surface text-ink shadow-[0_-10px_40px_rgba(0,0,0,0.12)] backdrop:bg-ink/40 ${sheetMotion}`}
       // A click on the dialog itself (not its content) is a click on the backdrop.
       onClick={(e) => e.target === e.currentTarget && closeSheet(e.currentTarget)}
       // Esc: animate out instead of the browser's instant close.
@@ -57,7 +57,7 @@ export const LogSheet = ({ ref }: { ref: Ref<HTMLDialogElement> }) => {
     >
       <div className="flex flex-col gap-3 px-4 pt-3.5 pb-[calc(22px+env(safe-area-inset-bottom))]">
         <div className="h-1 w-10 self-center rounded-sm bg-track" aria-hidden />
-        <h2 id="log-sheet-title" className="m-0 text-[21px] leading-[1.15] font-extrabold tracking-[-0.6px]">
+        <h2 id="log-sheet-title" className="m-0 text-xl leading-[1.15] font-extrabold tracking-[-0.6px]">
           Log something
         </h2>
 
@@ -67,7 +67,7 @@ export const LogSheet = ({ ref }: { ref: Ref<HTMLDialogElement> }) => {
               key={label}
               to={to}
               onClick={(e) => closeSheet(e.currentTarget.closest('dialog'))}
-              className="flex h-19.5 flex-col items-center justify-center gap-1.75 rounded-[18px] border border-line/80 bg-surface text-[13px] font-extrabold"
+              className="flex h-19.5 flex-col items-center justify-center gap-1.5 rounded-2xl border border-line/80 bg-surface text-sm font-extrabold"
             >
               <span className="grid size-8.5 place-items-center rounded-xl bg-primary-50 text-primary-ink">
                 <Icon size={17} aria-hidden />
@@ -78,10 +78,10 @@ export const LogSheet = ({ ref }: { ref: Ref<HTMLDialogElement> }) => {
         </div>
 
         <section aria-label="Water" className="flex flex-col gap-2">
-          <div className="flex items-center gap-1.5 text-[13px] font-bold">
+          <div className="flex items-center gap-1.5 text-sm font-bold">
             <Droplets size={15} className="text-water-ink" aria-hidden />
             Water
-            <span className="ml-auto text-[13px] font-medium text-ink-2 tabular-nums" aria-live="polite">
+            <span className="ml-auto text-xs font-medium text-ink-2 tabular-nums" aria-live="polite">
               {status}
             </span>
           </div>

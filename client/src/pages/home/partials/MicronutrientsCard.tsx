@@ -10,7 +10,7 @@ const MOBILE_ROWS = 4 // wireframe 1a
 
 const row = ({ name, value, target, unit }: Micronutrient) => (
   // border-t (not -b) so the first collapsible row gets its divider from the 4th.
-  <li key={name} className="flex justify-between gap-2 border-t border-line-soft py-1.25 text-[13px] font-bold">
+  <li key={name} className="flex justify-between gap-2 border-t border-line-soft py-1 text-sm font-bold">
     <span>{name}</span>
     {value === null ? (
       <span className="font-medium whitespace-nowrap text-ink-2 italic">No data</span>
@@ -32,7 +32,7 @@ export const MicronutrientsCard = ({ micros }: Props) => {
     <Card
       as="section"
       // lg:h-0 + min-h-full: the card fills its row but doesn't grow it, so the list scrolls instead.
-      className="flex min-w-0 flex-col gap-2 [grid-area:micro] lg:h-0 lg:min-h-full lg:px-4.5 lg:[grid-area:auto]"
+      className="flex min-w-0 flex-col gap-2 [grid-area:micro] lg:h-0 lg:min-h-full lg:px-4 lg:[grid-area:auto]"
       aria-labelledby="micros-title"
     >
       <h2 id="micros-title" className={cardLabel}>

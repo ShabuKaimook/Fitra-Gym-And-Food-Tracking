@@ -48,8 +48,8 @@ export const StatTile = ({
 
   return (
     <Card as="section" tone={empty ? 'dashed' : 'default'} className={`flex min-w-0 flex-col gap-2 ${className}`}>
-      <h2 className="m-0 flex items-center gap-2 text-[13px] font-bold">
-        <span className={`grid size-7.5 flex-none place-items-center rounded-[10px] ${iconClass}`}>
+      <h2 className="m-0 flex items-center gap-2 text-sm font-bold">
+        <span className={`grid size-7.5 flex-none place-items-center rounded-xl ${iconClass}`}>
           <Icon size={15} aria-hidden />
         </span>
         {label}
@@ -67,7 +67,7 @@ export const StatTile = ({
       </h2>
       {empty ? (
         <>
-          <div className="text-[15px] leading-6 font-extrabold tracking-[-0.4px] text-ink-2">Not recorded</div>
+          <div className="text-sm leading-6 font-extrabold tracking-[-0.4px] text-ink-2">Not recorded</div>
           {detail && <div className={muted}>{detail}</div>}
           <Button variant="soft" size="sm" onClick={onEdit} className="self-start">
             <Plus size={13} aria-hidden />

@@ -52,7 +52,7 @@ export const ExercisePicker = ({ target, exercises = [], inDay, onAdd, onCustom,
       <div className="flex items-start gap-2">
         {header}
         <div className="min-w-0 flex-1">
-          <h2 className="m-0 truncate text-[15px] font-extrabold">Add to {target}</h2>
+          <h2 className="m-0 truncate text-sm font-extrabold">Add to {target}</h2>
         </div>
         <Button variant="soft" size="sm" onClick={onCustom}>
           <Plus size={14} aria-hidden />
@@ -87,7 +87,7 @@ export const ExercisePicker = ({ target, exercises = [], inDay, onAdd, onCustom,
         data-scroll-area
         className="m-0 min-h-0 flex-1 list-none overflow-y-auto overscroll-contain px-3.5 py-1"
       >
-        {shown.length === 0 && <li className="py-4 text-center text-[13px] text-ink-2">No exercises match</li>}
+        {shown.length === 0 && <li className="py-4 text-center text-xs text-ink-2">No exercises match</li>}
         {shown.map((e) => {
           const already = inDay.includes(e.id)
           return (
@@ -115,7 +115,7 @@ export const ExercisePicker = ({ target, exercises = [], inDay, onAdd, onCustom,
       </Card>
 
       <div className="flex items-center gap-3">
-        <span className="text-[13px] text-ink-2 tabular-nums" aria-live="polite">
+        <span className="text-xs text-ink-2 tabular-nums" aria-live="polite">
           {picked.length} selected
         </span>
         <Button disabled={picked.length === 0} onClick={add} className="ml-auto">

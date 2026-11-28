@@ -17,7 +17,7 @@ const link = ({ to, label, icon: Icon }: NavItem) => (
     key={to}
     to={to}
     className={({ isActive }) =>
-      `flex min-h-11 min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-0.75 text-[11px] leading-3.5 font-bold ${isActive ? 'text-ink [&_svg]:text-primary' : 'text-ink-2'}`
+      `flex min-h-11 min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-0.5 text-xs leading-3.5 font-bold ${isActive ? 'text-ink [&_svg]:text-primary' : 'text-ink-2'}`
     }
   >
     <Icon size={20} aria-hidden />

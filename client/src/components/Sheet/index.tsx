@@ -8,7 +8,7 @@ type Props = {
   onClose: () => void
   /** Content; as a function it gets close(), for a close button or after saving. */
   children: ReactNode | ((close: () => void) => ReactNode)
-  /** Extra classes, e.g. "lg:m-auto lg:h-[90dvh] lg:max-w-5xl lg:rounded-[26px]" to be a large dialog on desktop. */
+  /** Extra classes, e.g. "lg:m-auto lg:h-[90dvh] lg:max-w-5xl lg:rounded-4xl" to be a large dialog on desktop. */
   className?: string
 }
 

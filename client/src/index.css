@@ -11,9 +11,11 @@
 
   --color-primary: #ff7a1a;
   --color-primary-hover: #ff8a33;
-  --color-primary-ink: #b84300;
-  --color-primary-50: #fff1e6;
-  --color-primary-100: #ffe0c7;
+  --color-primary-ink: #ad3f00;
+  /* Tints lean red-orange and sit a step darker than the grey canvas, so they read as orange on grey
+     too (the old #fff1e6 matched the canvas's lightness and looked like a beige smudge). */
+  --color-primary-50: #ffe4d5;
+  --color-primary-100: #ffcdb5;
   --color-on-primary: #ffffff;
 
   --color-canvas: #f3f4f6;
@@ -58,6 +60,16 @@
   /* Spinner: the dumbbell rises and lowers; its floor shadow shrinks as it goes up. */
   --animate-lift: lift 1s ease-in-out infinite;
   --animate-lift-shadow: lift-shadow 1s ease-in-out infinite;
+  /* Inline spinner (inside a button): a small bob around the centre, so it lines up with the label. */
+  --animate-bob: bob 500ms ease-in-out infinite alternate;
+  @keyframes bob {
+    from {
+      translate: 0 3px;
+    }
+    to {
+      translate: 0 -3px;
+    }
+  }
   @keyframes lift {
     50% {
       translate: 0 -10px;
@@ -113,11 +125,23 @@
 }
 /* Desktop breakpoint is Tailwind's lg (1024px). */
 
+/* Form fields: the orange focus outline fades in (and out) instead of snapping on. The outline is always
+   there but transparent, so only its colour animates. Reduced motion turns the fade off (rule below). */
+@utility focus-fade {
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  transition: outline-color 300ms ease-out;
+  &:focus-visible {
+    outline-color: var(--color-primary);
+  }
+}
+
 @layer base {
   body {
     background: var(--color-canvas);
     color: var(--color-ink);
-    font: 500 15px/22px var(--font-sans);
+    /* Body = Tailwind text-sm (14 / 20). Every size in the app is on Tailwind's scale. */
+    font: 500 14px/20px var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
 

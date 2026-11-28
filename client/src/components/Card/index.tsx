@@ -20,5 +20,5 @@ type Props<T extends ElementType> = {
 // go in className, which wins over the defaults.
 export const Card = <T extends ElementType = 'div'>({ as, tone = 'default', className, ...props }: Props<T>) => {
   const Comp: ElementType = as ?? 'div'
-  return <Comp className={cn('rounded-[20px] border p-3.5', TONES[tone], className)} {...props} />
+  return <Comp className={cn('rounded-3xl border p-3.5', TONES[tone], className)} {...props} />
 }

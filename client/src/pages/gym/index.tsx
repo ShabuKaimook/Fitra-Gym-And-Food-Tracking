@@ -49,15 +49,15 @@ const GymPage = () => {
       </header>
 
       {workout.isPending ? (
-        <Skeleton className="h-44 rounded-[28px] lg:h-56" />
+        <Skeleton className="h-44 rounded-4xl lg:h-56" />
       ) : (
         <TodayPlanCard workout={workout.data ?? null} />
       )}
-      {plan.isPending ? <Skeleton className="h-28 rounded-[20px] lg:h-16" /> : <PlanCard plan={plan.data ?? null} />}
+      {plan.isPending ? <Skeleton className="h-28 rounded-3xl lg:h-16" /> : <PlanCard plan={plan.data ?? null} />}
 
       <section aria-labelledby="splits-title" className="flex flex-col gap-2.5">
         <div className="flex items-baseline gap-2">
-          <h2 id="splits-title" className="m-0 text-[15px] font-extrabold">
+          <h2 id="splits-title" className="m-0 text-sm font-extrabold">
             My splits
           </h2>
           {splits.data && (
@@ -68,13 +68,13 @@ const GymPage = () => {
           )}
           <Link
             to={ROUTE_PATHS.SPLIT_NEW}
-            className="ml-auto inline-flex min-h-9 items-center text-[13px] font-bold text-primary-ink lg:hidden"
+            className="ml-auto inline-flex min-h-9 items-center text-sm font-bold text-primary-ink lg:hidden"
           >
             + New split
           </Link>
         </div>
         {splits.isPending ? (
-          <Skeleton className="h-24 rounded-[18px] lg:h-26" />
+          <Skeleton className="h-24 rounded-2xl lg:h-26" />
         ) : (
           <SplitsRail splits={splits.data ?? []} />
         )}

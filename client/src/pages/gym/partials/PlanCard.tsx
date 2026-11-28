@@ -33,7 +33,7 @@ export const PlanCard = ({ plan }: { plan: TrainingPlan | null }) => {
         </Button>
       </div>
       <div className="min-w-0">
-        <h2 className="m-0 truncate text-[15px] font-extrabold">{plan.name}</h2>
+        <h2 className="m-0 truncate text-sm font-extrabold">{plan.name}</h2>
         <div className={muted}>
           {plan.split}, {plan.weeks} weeks
         </div>

@@ -38,13 +38,13 @@ export const MicronutrientsBox = ({ values, onChange }: Props) => {
 
   return (
     <Card as="section" aria-labelledby={`${idPrefix}-title`} className="flex flex-col px-3.5 pt-3 pb-1.5">
-      <h3 id={`${idPrefix}-title`} className="m-0 flex items-center gap-1.5 pb-1 text-[13px] font-semibold text-ink-2">
+      <h3 id={`${idPrefix}-title`} className="m-0 flex items-center gap-1.5 pb-1 text-sm font-semibold text-ink-2">
         <ListChecks size={15} aria-hidden />
         Micronutrients
       </h3>
 
       {added.length === 0 && (
-        <p className="m-0 py-2 text-[13px] text-ink-3">Optional. Add the ones on the label, like fiber or sodium.</p>
+        <p className="m-0 py-2 text-xs text-ink-3">Optional. Add the ones on the label, like fiber or sodium.</p>
       )}
 
       {added.map(({ key, label, unit, icon: Icon }) => (
@@ -64,9 +64,9 @@ export const MicronutrientsBox = ({ values, onChange }: Props) => {
             onBeforeInput={numbersOnly}
             value={values[key]}
             onChange={capAtMax((e) => onChange({ ...values, [key]: e.target.value }))}
-            className="h-10 w-24 rounded-xl border border-line bg-surface-2 px-2.5 text-right text-base font-semibold tabular-nums placeholder:text-ink-3 user-invalid:border-2 user-invalid:border-danger"
+            className="h-10 w-24 rounded-xl border border-line bg-surface-2 px-2.5 text-right text-base font-semibold tabular-nums focus-fade placeholder:text-ink-3 user-invalid:border-2 user-invalid:border-danger"
           />
-          <span className="w-6 text-[13px] text-ink-2">{unit}</span>
+          <span className="w-6 text-xs text-ink-2">{unit}</span>
           <IconButton label={`Remove ${label}`} size="lg" tone="muted" onClick={() => remove(key)} className="-mr-2">
             <X size={16} aria-hidden />
           </IconButton>
@@ -78,7 +78,7 @@ export const MicronutrientsBox = ({ values, onChange }: Props) => {
         <Select value="" onValueChange={(v) => add(v as MicroKey)}>
           <SelectTrigger
             aria-label="Add micronutrient"
-            className="my-1 min-h-11 w-full justify-center gap-1.5 border-0 bg-transparent text-[13px] font-bold text-primary-ink hover:bg-primary-50 [&>svg:last-child]:hidden"
+            className="my-1 min-h-11 w-full justify-center gap-1.5 border-0 bg-transparent text-sm font-bold text-primary-ink hover:bg-primary-50 [&>svg:last-child]:hidden"
           >
             <Plus size={16} aria-hidden />
             Add micronutrient

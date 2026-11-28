@@ -73,7 +73,7 @@ export const FormDialog = ({ title, rows, initial = {}, submitLabel = 'Save', sa
           ))}
 
           {message && (
-            <p role="alert" className="m-0 text-[13px] font-semibold text-danger">
+            <p role="alert" className="m-0 text-sm font-semibold text-danger">
               {message}
             </p>
           )}
