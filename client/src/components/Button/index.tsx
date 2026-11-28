@@ -48,7 +48,7 @@ export const Button = ({ variant, size, className, loading, spinner = 'label', .
   const classes = cn(buttonVariants({ variant, size }), showSpinner && 'relative disabled:opacity-100', className)
   if (props.to !== undefined) return <Link {...props} className={classes} />
   const { disabled, children, ...rest } = props
-  const icon = <Spinner inline className="size-[1.4em]" label="" />
+  const icon = <Spinner className="size-[1.4em]" label="" />
   return (
     <button type="button" {...rest} disabled={disabled || loading} aria-busy={loading} className={classes}>
       {showSpinner && spinner === 'label' && icon}
