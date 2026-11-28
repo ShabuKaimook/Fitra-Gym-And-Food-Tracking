@@ -56,12 +56,26 @@ export const CaloriesCard = ({ calories, macros }: Props) => {
             return (
               <div
                 key={key}
-                className="grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1 [grid-template-areas:'name_val'_'bar_bar'] lg:grid-cols-[58px_1fr_76px] lg:gap-2 lg:[grid-template-areas:'name_bar_val']"
+                className="grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1 [grid-template-areas:'name_val'_'bar_bar']"
               >
-                <span className="text-sm font-bold [grid-area:name] lg:font-medium lg:text-ink-2">{label}</span>
-                <ProgressBar value={m?.grams ?? 0} max={m?.target ?? 1} color={color} className="[grid-area:bar]" />
-                <span className="text-right text-xs whitespace-nowrap text-ink-2 tabular-nums [grid-area:val]">
-                  {m ? `${m.grams} / ${m.target}g` : "–"}
+                <span className="text-sm font-bold [grid-area:name]">{label}</span>
+                {m ? (
+                  <ProgressBar value={m.grams} max={m.target} color={color} className="[grid-area:bar]" />
+                ) : (
+                  // Nothing logged: an empty grey track (same grey as the empty ring), not a zero in the macro's colour.
+                  <div className="h-2.5 rounded-full bg-line [grid-area:bar]" aria-hidden />
+                )}
+                <span
+                  className={`text-right text-xs whitespace-nowrap tabular-nums [grid-area:val] ${m ? "text-ink-2" : "text-ink-3"}`}
+                >
+                  {m ? (
+                    `${m.grams} / ${m.target}g`
+                  ) : (
+                    <>
+                      <span aria-hidden>– g</span>
+                      <span className="sr-only">not logged</span>
+                    </>
+                  )}
                 </span>
               </div>
             )
