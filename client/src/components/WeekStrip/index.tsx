@@ -24,7 +24,7 @@ const weeksBetween = (a: Date, b: Date) => Math.round((a.getTime() - b.getTime()
 const weekWidth = (el: HTMLElement) => (el.firstElementChild as HTMLElement).offsetWidth
 
 // Swipeable weeks (CSS scroll-snap), oldest on the left, this week on the right.
-// Mobile shows 1 week, desktop 2. Arrows move one week either way.
+// Mobile shows 1 week, desktop 2. Arrows move one week either way, and the selection follows (④).
 // Older weeks load as you reach the start. Future days can't be picked.
 //
 // Weeks are identified by "ago": 0 = this week, 1 = last week, …
@@ -91,7 +91,41 @@ export const WeekStrip = ({ date, today, onSelect }: Props) => {
     return () => io.disconnect()
   }, [count])
 
-  // Arrows only scroll (snap lines it up); they don't change the selected day.
+  // ④ Moving to another week (arrows or swipe) moves the selection with it: once scrolling settles, if the
+  // selected day is off screen, pick the week that came into view — its Monday, or today for this week.
+  // Desktop shows two weeks: going back picks the older one, going forward the newer one.
+  // Latest values in a ref, so the listener is added once and a re-render mid-swipe can't cancel the timer.
+  const latest = useRef({ count, selectedAgo, today, thisMonday, onSelect })
+  useLayoutEffect(() => {
+    latest.current = { count, selectedAgo, today, thisMonday, onSelect }
+  })
+  useEffect(() => {
+    const el = track.current!
+    let timer: ReturnType<typeof setTimeout>
+    const settle = () => {
+      const { count, selectedAgo, today, thisMonday, onSelect } = latest.current
+      const w = weekWidth(el)
+      const first = Math.round(el.scrollLeft / w)
+      const shown = Math.max(1, Math.round(el.clientWidth / w))
+      const oldest = count - 1 - first
+      const newest = oldest - shown + 1
+      if (selectedAgo >= newest && selectedAgo <= oldest) return
+      const ago = selectedAgo < newest ? oldest : newest
+      onSelect(ago === 0 ? today : addDays(thisMonday, -7 * ago))
+    }
+    // Debounced scroll rather than scrollend, which older Safari lacks.
+    const onScroll = () => {
+      clearTimeout(timer)
+      timer = setTimeout(settle, 150)
+    }
+    el.addEventListener("scroll", onScroll)
+    return () => {
+      el.removeEventListener("scroll", onScroll)
+      clearTimeout(timer)
+    }
+  }, [])
+
+  // Arrows scroll (snap lines it up); ④ then moves the selection into the new week.
   const step = (dir: number) => {
     const el = track.current!
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
