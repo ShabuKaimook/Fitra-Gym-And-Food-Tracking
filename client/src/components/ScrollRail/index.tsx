@@ -33,7 +33,9 @@ export const ScrollRail = ({ role, label, scrollLabel, watch, className = "", ro
   }, [watch])
 
   return (
-    <div className={`relative ${className}`}>
+    // overflow-x-clip: with the mobile bleed (a negative margin into the page padding), the scrolling row's
+    // content otherwise counted toward the page width, so phones laid the page out wider and zoomed out.
+    <div className={`relative overflow-x-clip ${className}`}>
       <div
         ref={ref}
         role={role}
