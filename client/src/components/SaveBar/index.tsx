@@ -36,7 +36,7 @@ export const SaveBar = ({ formId, backTo, saving, label, dirty = true, status }:
   return (
     <div className="sticky bottom-4 z-10 flex items-center gap-3 rounded-3xl border border-line/80 bg-surface py-2.5 pr-2.5 pl-5 shadow-float max-lg:hidden">
       <span className={`size-2 flex-none rounded-full ${dirty ? "bg-primary" : "bg-track"}`} aria-hidden />
-      <span className="min-w-0 truncate text-sm font-medium text-ink-2" aria-live="polite">
+      <span className="min-w-0 truncate type-body font-medium text-ink-2" aria-live="polite">
         {dirty ? "Unsaved changes" : "No changes"}
         {status && <span className="text-ink-3"> · {status}</span>}
       </span>

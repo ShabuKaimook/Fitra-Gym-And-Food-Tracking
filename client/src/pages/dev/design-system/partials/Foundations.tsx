@@ -61,8 +61,18 @@ const TYPE = [
     tw: "text-xl lg:text-2xl",
     className: "text-xl font-extrabold tabular-nums lg:text-2xl",
   },
-  { role: "Card title", spec: "14 / 20 · 700", tw: "text-sm", className: "text-sm font-bold" },
-  { role: "Body", spec: "14 / 20 · 500", tw: "text-sm", className: "text-sm font-medium" },
+  {
+    role: "Card title, section title",
+    spec: "18 / 28 · 700, desktop 16 / 24",
+    tw: "type-card-title (text-lg, lg:text-base)",
+    className: "type-card-title font-bold",
+  },
+  {
+    role: "Body",
+    spec: "16 / 24 · 500, desktop 14 / 20",
+    tw: "type-body (text-base, lg:text-sm)",
+    className: "type-body font-medium",
+  },
   { role: "Secondary", spec: "12 / 16 · 500 · ink-2", tw: "text-xs", className: "text-xs font-medium text-ink-2" },
   { role: "Nav label", spec: "12 / 16 · 700", tw: "text-xs", className: "text-xs font-bold" },
   {

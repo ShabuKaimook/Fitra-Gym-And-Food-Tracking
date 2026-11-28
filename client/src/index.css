@@ -108,6 +108,21 @@
 }
 /* Desktop breakpoint is Tailwind's lg (1024px). */
 
+/* Type roles that change size with the screen (design-system §3). Named type-* rather than text-* so cn()
+   doesn't mistake them for a text colour. Card title: 18px on phones, 16px from lg. Body: 16px, then 14px. */
+@utility type-card-title {
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+  @variant lg {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+}
+@utility type-body {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
 /* Form fields: the orange focus outline fades in (and out) instead of snapping on. The outline is always
    there but transparent, so only its colour animates. Reduced motion turns the fade off (rule below). */
 @utility focus-fade {
@@ -123,9 +138,13 @@
   body {
     background: var(--color-canvas);
     color: var(--color-ink);
-    /* Body = Tailwind text-sm (14 / 20). Every size in the app is on Tailwind's scale. */
-    font: 500 14px/20px var(--font-sans);
+    /* Body text: 16 / 24 on phones, 14 / 20 from lg (same as type-body). Every size is on Tailwind's scale. */
+    font: 500 16px/24px var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    @variant lg {
+      font-size: 14px;
+      line-height: 20px;
+    }
   }
 
   button:not(:disabled) {

@@ -42,7 +42,7 @@ export const FoodList = ({ foods, emptyText, foodUrl, onQuickAdd, adding }: Prop
               />
 
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="truncate text-sm font-extrabold">
+                <span className="truncate type-card-title font-extrabold">
                   {food.name}
                   {food.brand && <span className="font-medium text-ink-2">, {food.brand}</span>}
                 </span>

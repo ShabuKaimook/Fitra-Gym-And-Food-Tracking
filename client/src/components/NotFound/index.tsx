@@ -24,7 +24,7 @@ export const NotFound = ({ title, description, backTo, backLabel, icon }: Props)
     )}
     <div className="flex flex-col gap-1">
       <h1 className="m-0 text-xl font-extrabold tracking-tight">{title}</h1>
-      {description && <p className="m-0 text-sm text-ink-2">{description}</p>}
+      {description && <p className="m-0 type-body text-ink-2">{description}</p>}
     </div>
     <Button variant="outline" to={backTo} className="mt-1">
       {backLabel}

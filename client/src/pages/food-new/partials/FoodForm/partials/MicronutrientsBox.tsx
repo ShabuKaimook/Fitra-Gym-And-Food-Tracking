@@ -38,7 +38,7 @@ export const MicronutrientsBox = ({ values, onChange }: Props) => {
 
   return (
     <Card as="section" aria-labelledby={`${idPrefix}-title`} className="flex flex-col px-3.5 pt-3 pb-1.5">
-      <h3 id={`${idPrefix}-title`} className="m-0 flex items-center gap-1.5 pb-1 text-sm font-bold text-ink-2">
+      <h3 id={`${idPrefix}-title`} className="m-0 flex items-center gap-1.5 pb-1 type-card-title font-bold text-ink-2">
         <ListChecks size={15} aria-hidden />
         Micronutrients
       </h3>

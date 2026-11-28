@@ -36,7 +36,7 @@ const GymPage = () => {
 
       <section aria-labelledby="plan-title" className="flex flex-col gap-2.5">
         <div className="flex items-center gap-2">
-          <h2 id="plan-title" className="m-0 text-sm font-extrabold">
+          <h2 id="plan-title" className="m-0 type-card-title font-extrabold">
             Plan
           </h2>
           {/* With no plan, the card itself is the Start a plan call to action, so this would repeat it. */}
@@ -52,7 +52,7 @@ const GymPage = () => {
       </section>
 
       <section aria-labelledby="today-title" className="flex flex-col gap-2.5">
-        <h2 id="today-title" className="m-0 text-sm font-extrabold">
+        <h2 id="today-title" className="m-0 type-card-title font-extrabold">
           Today
         </h2>
         {workout.isPending ? (
@@ -64,7 +64,7 @@ const GymPage = () => {
 
       <section aria-labelledby="splits-title" className="flex flex-col gap-2.5">
         <div className="flex items-center gap-2">
-          <h2 id="splits-title" className="m-0 text-sm font-extrabold">
+          <h2 id="splits-title" className="m-0 type-card-title font-extrabold">
             My splits
           </h2>
           {splits.data && (

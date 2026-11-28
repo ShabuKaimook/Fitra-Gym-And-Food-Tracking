@@ -24,7 +24,7 @@ export const ExercisePreview = ({ name, muscle, equipment, record, weightUnit, w
   const columns = record === "weight-reps" ? [weightUnit, "reps" as const] : [record]
   return (
     <Card as="aside" tone="muted" aria-label="Preview" className="sticky top-20 flex flex-col gap-3 max-lg:hidden">
-      <h2 className="m-0 text-sm font-bold text-ink-2">Preview</h2>
+      <h2 className="m-0 type-card-title font-bold text-ink-2">Preview</h2>
 
       <div className="flex flex-col gap-1.5">
         <span className="text-xs font-medium text-ink-2">In the picker</span>
@@ -41,7 +41,7 @@ export const ExercisePreview = ({ name, muscle, equipment, record, weightUnit, w
         <span className="text-xs font-medium text-ink-2">In a workout</span>
         <div className="flex flex-col gap-2 rounded-2xl border border-line/80 bg-surface px-3 py-2.5">
           <div>
-            <div className="truncate text-sm font-extrabold">{title}</div>
+            <div className="truncate type-card-title font-extrabold">{title}</div>
             {record === "weight-reps" && (
               <div className="text-xs text-ink-2">Weight unit: {weightUnitLabel.toLowerCase()}</div>
             )}

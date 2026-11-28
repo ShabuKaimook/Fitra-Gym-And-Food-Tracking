@@ -16,7 +16,7 @@ type Props = {
 // Energy, then protein / carbs / fat, then any micronutrients the user adds.
 export const NutritionFields = ({ values, micros, onMacro, onMicros }: Props) => (
   <>
-    <h2 className="m-0 pt-1 text-sm font-bold">Nutrition</h2>
+    <h2 className="m-0 pt-1 type-card-title font-bold">Nutrition</h2>
 
     <NutrientCard
       icon={<Flame size={16} className="text-primary" aria-hidden />}

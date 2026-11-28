@@ -43,7 +43,7 @@ export const TodayPlanCard = ({ workout }: { workout: PlannedWorkout | null }) =
         </Button>
       </div>
 
-      <table className="w-full border-collapse text-sm">
+      <table className="w-full border-collapse type-body">
         <thead className="sr-only">
           <tr>
             <th>Exercise</th>

@@ -41,7 +41,7 @@ export const ListItem = <T extends ElementType = "div">({
     <Comp className={cn("flex items-center gap-3 text-left", VARIANTS[variant], className)} {...props}>
       {start}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex items-center gap-1.5 text-sm font-extrabold">
+        <span className="flex items-center gap-1.5 type-card-title font-extrabold">
           <span className="truncate">{title}</span>
           {badge}
         </span>

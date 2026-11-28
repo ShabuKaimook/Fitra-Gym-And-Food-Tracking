@@ -48,7 +48,7 @@ export const StatTile = ({
 
   return (
     <Card as="section" tone={empty ? "dashed" : "default"} className={`flex min-w-0 flex-col gap-2 ${className}`}>
-      <h2 className="m-0 flex items-center gap-2 text-sm font-bold">
+      <h2 className="m-0 flex items-center gap-2 type-card-title font-bold">
         <span className={`grid size-7.5 flex-none place-items-center rounded-xl ${iconClass}`}>
           <Icon size={15} aria-hidden />
         </span>

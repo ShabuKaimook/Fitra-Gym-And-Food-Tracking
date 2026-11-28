@@ -36,7 +36,7 @@ const SplitCard = ({ split }: { split: Split }) => {
         {split.kind === "custom" ? "Custom" : "Built-in"}
       </Badge>
       <span className="flex flex-col gap-0.5">
-        <span className="truncate text-sm font-extrabold">{split.name}</span>
+        <span className="truncate type-card-title font-extrabold">{split.name}</span>
         <span className="text-xs text-ink-2">
           {trainingDays.length} days<span className="sr-only">: {trainingDays.join(", ")}</span>
         </span>
