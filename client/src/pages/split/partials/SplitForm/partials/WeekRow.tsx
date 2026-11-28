@@ -48,7 +48,7 @@ export const WeekRow = ({ days, onToggle }: Props) => {
           </TooltipTrigger>
           <TooltipContent side="top">Tap a day to make it rest, tap again to train</TooltipContent>
         </Tooltip>
-        <span className="ml-auto font-semibold tabular-nums">{trainingCount} days</span>
+        <span className="ml-auto font-medium tabular-nums">{trainingCount} days</span>
       </legend>
       <div className="grid grid-cols-7 gap-1">
         {days.map((day, i) => (
@@ -63,7 +63,7 @@ export const WeekRow = ({ days, onToggle }: Props) => {
             }`}
           >
             <b className="text-sm">{WEEKDAYS[i]}</b>
-            <small className="w-full truncate text-center text-xs font-semibold">
+            <small className="w-full truncate text-center text-xs font-medium">
               {day ? dayLabel(days, i) : 'Rest'}
             </small>
           </button>

@@ -30,18 +30,18 @@ export const Toaster = () => {
       rtl={false}
       icon={({ type }) => (
         <span
-          className={`grid size-8 place-items-center rounded-full ${type === 'error' ? 'bg-danger/10 text-danger' :  'text-primary'}`}
+          className={`grid size-8 place-items-center rounded-full ${type === 'error' ? 'bg-danger/10 text-danger' : 'text-primary'}`}
         >
           {type === 'error' ? <CircleAlert size={18} /> : <CircleCheck size={18} />}
         </span>
       )}
-      toastClassName="rounded-2xl! font-sans! text-ink! font-semibold"
+      toastClassName="rounded-2xl! font-sans! text-ink! font-bold"
       progressClassName={({ type, defaultClassName } = {}) =>
         `${defaultClassName} ${type === 'error' ? 'bg-danger!' : 'bg-primary!'}`
       }
       // ! beats toastify's own phone rule, which pins the container to the screen's bottom edge.
       // and its full-width rule (≤480px), so the toast keeps a 16px gutter each side.
-      className="max-lg:bottom-[calc(80px+env(safe-area-inset-bottom))]! max-[480px]:left-4! max-[480px]:w-[calc(100vw-2rem)]!"
+      className="max-[480px]:left-4! max-[480px]:w-[calc(100vw-2rem)]! max-lg:bottom-[calc(80px+env(safe-area-inset-bottom))]!"
     />
   )
 }

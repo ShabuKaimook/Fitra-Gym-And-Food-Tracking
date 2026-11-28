@@ -48,12 +48,12 @@ const COLOURS: { group: string; tokens: { name: string; use: string }[] }[] = [
 
 // Every text style is a step on Tailwind's default scale; tw is the class to use.
 const TYPE = [
-  { role: 'Hero number', spec: '48 / 48 · 800', tw: 'text-5xl', className: 'text-5xl font-extrabold tracking-[-1px]' },
+  { role: 'Hero number', spec: '48 / 48 · 800', tw: 'text-5xl', className: 'text-5xl font-extrabold tracking-tight' },
   {
     role: 'Screen title',
     spec: '24 / 32 · 800, desktop 30 / 36',
     tw: 'text-2xl lg:text-3xl',
-    className: 'text-2xl font-extrabold tracking-[-0.4px] lg:text-3xl',
+    className: 'text-2xl font-extrabold tracking-tight lg:text-3xl',
   },
   {
     role: 'Metric number',

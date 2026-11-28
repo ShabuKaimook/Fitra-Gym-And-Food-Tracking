@@ -24,5 +24,5 @@ export const Demo = ({ name, from, children }: { name: string; from?: string; ch
 
 // Small grey caption under a demo item: "Default", "Disabled", "sm 32px".
 export const Caption = ({ children }: { children: ReactNode }) => (
-  <span className="text-xs font-semibold text-ink-3">{children}</span>
+  <span className="text-xs font-medium text-ink-3">{children}</span>
 )

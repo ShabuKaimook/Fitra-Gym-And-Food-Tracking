@@ -27,7 +27,7 @@ export const ExercisePreview = ({ name, muscle, equipment, record, weightUnit, w
       <h2 className="m-0 text-sm font-bold text-ink-2">Preview</h2>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-xs font-semibold text-ink-2">In the picker</span>
+        <span className="text-xs font-medium text-ink-2">In the picker</span>
         <ListItem
           variant="card"
           start={<ExerciseThumb src={photo} />}
@@ -38,7 +38,7 @@ export const ExercisePreview = ({ name, muscle, equipment, record, weightUnit, w
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-xs font-semibold text-ink-2">In a workout</span>
+        <span className="text-xs font-medium text-ink-2">In a workout</span>
         <div className="flex flex-col gap-2 rounded-2xl border border-line/80 bg-surface px-3 py-2.5">
           <div>
             <div className="truncate text-sm font-extrabold">{title}</div>
@@ -49,10 +49,10 @@ export const ExercisePreview = ({ name, muscle, equipment, record, weightUnit, w
           <table className="w-full border-collapse text-xs tabular-nums">
             <thead>
               <tr className="text-left text-ink-2">
-                <th className="py-1 font-semibold">Set</th>
-                <th className="py-1 font-semibold">Previous</th>
+                <th className="py-1 font-bold">Set</th>
+                <th className="py-1 font-bold">Previous</th>
                 {columns.map((c) => (
-                  <th key={c} className="py-1 font-semibold">
+                  <th key={c} className="py-1 font-bold">
                     {COLUMN[c]}
                   </th>
                 ))}

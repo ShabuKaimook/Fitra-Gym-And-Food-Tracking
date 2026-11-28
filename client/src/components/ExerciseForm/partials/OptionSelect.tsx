@@ -22,7 +22,7 @@ export const OptionSelect = <T extends string>({ label, value, options, onChange
         {label}
       </span>
       <Select value={value} onValueChange={(v) => onChange(v as T)}>
-        <SelectTrigger aria-labelledby={id} className="min-h-11 w-full rounded-2xl bg-surface text-sm font-semibold">
+        <SelectTrigger aria-labelledby={id} className="min-h-11 w-full rounded-2xl bg-surface text-base font-medium">
           <SelectValue />
         </SelectTrigger>
         <SelectContent position="popper" sideOffset={6} className="max-h-80" container={dialog}>

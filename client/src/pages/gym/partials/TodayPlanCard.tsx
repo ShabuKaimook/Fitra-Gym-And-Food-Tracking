@@ -19,7 +19,7 @@ export const TodayPlanCard = ({ workout }: { workout: PlannedWorkout | null }) =
     return (
       <section className={hero} aria-labelledby="today-title">
         <div className="text-xs font-bold text-primary-ink">Today</div>
-        <h2 id="today-title" className="m-0 text-xl font-extrabold tracking-[-0.4px]">
+        <h2 id="today-title" className="m-0 text-xl font-extrabold tracking-tight">
           Rest day
         </h2>
         <p className={`${muted} m-0`}>Nothing planned. Rest up, or start a workout from a template.</p>
@@ -34,7 +34,7 @@ export const TodayPlanCard = ({ workout }: { workout: PlannedWorkout | null }) =
       <div className="text-xs font-bold text-primary-ink">
         Today{planDay && `, week ${planDay.week} day ${planDay.day}`}
       </div>
-      <h2 id="today-title" className="m-0 text-xl font-extrabold tracking-[-0.4px] lg:text-2xl">
+      <h2 id="today-title" className="m-0 text-xl font-extrabold tracking-tight lg:text-2xl">
         {workout.name}
       </h2>
 
@@ -58,7 +58,7 @@ export const TodayPlanCard = ({ workout }: { workout: PlannedWorkout | null }) =
         <tbody>
           {exercises.slice(0, SHOWN).map((e) => (
             <tr key={e.name} className="text-ink-2 tabular-nums">
-              <td className="py-1 pr-4 font-semibold text-ink">{e.name}</td>
+              <td className="py-1 pr-4 font-bold text-ink">{e.name}</td>
               <td className="w-20 py-1">{e.sets} sets</td>
               <td className="w-20 py-1">{e.reps}</td>
               <td className="w-20 py-1">

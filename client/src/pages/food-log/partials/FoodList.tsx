@@ -44,7 +44,7 @@ export const FoodList = ({ foods, emptyText, foodUrl, onQuickAdd, adding }: Prop
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="truncate text-sm font-extrabold">
                   {food.name}
-                  {food.brand && <span className="font-semibold text-ink-2">, {food.brand}</span>}
+                  {food.brand && <span className="font-medium text-ink-2">, {food.brand}</span>}
                 </span>
                 <span className="truncate text-xs text-ink-2 tabular-nums">
                   {food.nutrients.calories.toLocaleString()} kcal · {basisText(food)}

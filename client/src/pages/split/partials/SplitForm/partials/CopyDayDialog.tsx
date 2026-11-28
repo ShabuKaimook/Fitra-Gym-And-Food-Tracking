@@ -47,7 +47,7 @@ export const CopyDayDialog = ({ days, from, onCopy, onClose }: Props) => {
                   <span className="w-10 text-sm font-extrabold">{WEEKDAYS[i]}</span>
                   <span className="min-w-0 flex-1 truncate text-xs text-ink-2">{day ? dayLabel(days, i) : 'Rest'}</span>
                   {to.includes(i) && replaced > 0 && (
-                    <span className="flex-none text-xs font-semibold text-primary-ink">
+                    <span className="flex-none text-xs font-bold text-primary-ink">
                       replaces {replaced} exercise{replaced === 1 ? '' : 's'}
                     </span>
                   )}

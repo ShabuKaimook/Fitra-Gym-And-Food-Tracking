@@ -14,7 +14,7 @@ const ITEMS: { label: string; to: string; icon: LucideIcon; key: string }[] = [
   { label: 'Sleep', to: ROUTE_PATHS.RECOVERY, icon: Moon, key: 's' },
 ]
 
-const kbd = 'rounded-sm border border-line bg-surface-2 px-1.5 text-xs font-semibold text-ink-2'
+const kbd = 'rounded-sm border border-line bg-surface-2 px-1.5 text-xs font-medium text-ink-2'
 // Drops in on open (keyframe, works in every browser); fades back out on close where the browser
 // supports transition-discrete (Chrome/Edge), elsewhere it just disappears.
 const menuMotion =
@@ -72,7 +72,7 @@ export const LogMenu = () => {
         id="log-menu"
         popover="auto"
         aria-label="Log"
-        className={`fixed inset-auto top-15 right-19 m-0 w-72.5 rounded-2xl border border-line bg-surface p-2.5 text-ink shadow-[0_20px_50px_rgba(17,24,39,0.16)] ${menuMotion}`}
+        className={`fixed inset-auto top-15 right-19 m-0 w-72.5 rounded-2xl border border-line bg-surface p-2.5 text-ink shadow-popover ${menuMotion}`}
       >
         <div className="flex items-center gap-1.5 px-2 pt-1 pb-1.5">
           <span className="text-sm font-extrabold">Log</span>
@@ -85,7 +85,7 @@ export const LogMenu = () => {
             to={to}
             aria-keyshortcuts={key.toUpperCase()}
             onClick={() => menuRef.current?.hidePopover()}
-            className="flex min-h-10 items-center gap-2.5 rounded-xl px-2.5 text-sm font-semibold text-ink-2 hover:bg-surface-2 hover:text-ink"
+            className="flex min-h-10 items-center gap-2.5 rounded-xl px-2.5 text-sm font-bold text-ink-2 hover:bg-surface-2 hover:text-ink"
           >
             <Icon size={16} aria-hidden />
             {label}

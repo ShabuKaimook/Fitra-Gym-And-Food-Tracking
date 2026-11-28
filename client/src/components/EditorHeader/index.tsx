@@ -22,14 +22,14 @@ export const EditorHeader = ({ title, crumb, backTo, formId, saving, saveLabel }
   <>
     <TopBarTitle>
       <span className="text-sm text-ink-2">{crumb}</span>
-      <h1 className="m-0 text-xl font-extrabold tracking-[-0.4px]">{title}</h1>
+      <h1 className="m-0 text-xl font-extrabold tracking-tight">{title}</h1>
     </TopBarTitle>
 
     <header className="flex items-center gap-2">
       <IconButton label="Back" size="xl" to={backTo} className="-ml-2.5 lg:hidden">
         <ChevronLeft size={22} aria-hidden />
       </IconButton>
-      <h1 className="m-0 min-w-0 flex-1 truncate text-xl font-extrabold tracking-[-0.4px] lg:hidden">{title}</h1>
+      <h1 className="m-0 min-w-0 flex-1 truncate text-xl font-extrabold tracking-tight lg:hidden">{title}</h1>
       <Button variant="outline" to={backTo} className="ml-auto max-lg:hidden">
         Cancel
       </Button>

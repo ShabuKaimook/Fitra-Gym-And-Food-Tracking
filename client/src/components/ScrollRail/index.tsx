@@ -48,7 +48,7 @@ export const ScrollRail = ({ role, label, scrollLabel, watch, className = '', ro
           type="button"
           aria-label={scrollLabel}
           onClick={() => ref.current?.scrollBy({ left: ref.current.clientWidth * 0.8, behavior: 'smooth' })}
-          className="absolute top-1/2 right-2 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface text-ink-2 shadow-[0_2px_8px_rgba(0,0,0,0.08)] hover:text-ink"
+          className="absolute top-1/2 right-2 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface text-ink-2 shadow-control hover:text-ink"
         >
           <ChevronRight size={18} aria-hidden />
         </button>

@@ -45,7 +45,7 @@ export const LogSheet = ({ ref }: { ref: Ref<HTMLDialogElement> }) => {
     <dialog
       ref={ref}
       aria-labelledby="log-sheet-title"
-      className={`mt-auto mb-0 w-full max-w-none rounded-t-4xl bg-surface text-ink shadow-[0_-10px_40px_rgba(0,0,0,0.12)] backdrop:bg-ink/40 ${sheetMotion}`}
+      className={`mt-auto mb-0 w-full max-w-none rounded-t-4xl bg-surface text-ink shadow-sheet backdrop:bg-ink/40 ${sheetMotion}`}
       // A click on the dialog itself (not its content) is a click on the backdrop.
       onClick={(e) => e.target === e.currentTarget && closeSheet(e.currentTarget)}
       // Esc: animate out instead of the browser's instant close.
@@ -57,7 +57,7 @@ export const LogSheet = ({ ref }: { ref: Ref<HTMLDialogElement> }) => {
     >
       <div className="flex flex-col gap-3 px-4 pt-3.5 pb-[calc(22px+env(safe-area-inset-bottom))]">
         <div className="h-1 w-10 self-center rounded-sm bg-track" aria-hidden />
-        <h2 id="log-sheet-title" className="m-0 text-xl leading-[1.15] font-extrabold tracking-[-0.6px]">
+        <h2 id="log-sheet-title" className="m-0 text-xl leading-tight font-extrabold tracking-tight">
           Log something
         </h2>
 

@@ -27,11 +27,11 @@ const GymPage = () => {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
       <TopBarTitle>
-        <h1 className="m-0 text-xl font-extrabold tracking-[-0.4px]">Gym</h1>
+        <h1 className="m-0 text-xl font-extrabold tracking-tight">Gym</h1>
       </TopBarTitle>
 
       <header className="flex items-center gap-2">
-        <h1 className="m-0 text-2xl leading-7.5 font-extrabold tracking-[-0.4px] lg:hidden">Gym</h1>
+        <h1 className="m-0 text-2xl leading-7.5 font-extrabold tracking-tight lg:hidden">Gym</h1>
         <Button variant="outline" size="sm" className="ml-auto lg:hidden">
           <History size={14} aria-hidden />
           History

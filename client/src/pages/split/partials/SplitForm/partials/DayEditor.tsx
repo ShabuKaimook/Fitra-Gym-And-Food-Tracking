@@ -58,7 +58,7 @@ export const DayEditor = ({
               }`}
             >
               <b className="text-sm font-extrabold">{WEEKDAYS[i]}</b>
-              <span className="max-w-28 truncate text-sm font-semibold">{dayLabel(days, i)}</span>
+              <span className="max-w-28 truncate text-sm font-medium">{dayLabel(days, i)}</span>
             </button>
           ) : null,
         )}

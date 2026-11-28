@@ -28,7 +28,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        'flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-[14px] border border-line bg-surface-2 px-3 text-left text-base whitespace-nowrap text-ink tabular-nums focus-fade disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-2 aria-invalid:border-danger data-placeholder:text-ink-3 *:data-[slot=select-value]:truncate [&_svg]:pointer-events-none [&_svg]:shrink-0',
+        'flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-2xl border border-line bg-surface-2 px-3 text-left text-base whitespace-nowrap text-ink tabular-nums focus-fade disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-2 aria-invalid:border-danger data-placeholder:text-ink-3 *:data-[slot=select-value]:truncate [&_svg]:pointer-events-none [&_svg]:shrink-0',
         className,
       )}
       {...props}
@@ -61,7 +61,7 @@ function SelectContent({
         data-scroll-area
         data-align-trigger={position === 'item-aligned'}
         className={cn(
-          'relative z-50 max-h-(--radix-select-content-available-height) min-w-36 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-2xl bg-surface p-1.5 text-ink shadow-[0_12px_32px_rgb(26_28_32/0.14)] ring-1 ring-line duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+          'relative z-50 max-h-(--radix-select-content-available-height) min-w-36 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-2xl bg-surface p-1.5 text-ink shadow-popover ring-1 ring-line duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
           position === 'popper' &&
             'data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1',
           className,
@@ -101,7 +101,7 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        'relative flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl py-2 pr-9 pl-3 text-sm font-semibold outline-hidden select-none focus:bg-primary-50 focus:text-primary-ink data-[state=checked]:text-primary-ink data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2.5',
+        'relative flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl py-2 pr-9 pl-3 text-sm font-bold outline-hidden select-none focus:bg-primary-50 focus:text-primary-ink data-[state=checked]:text-primary-ink data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2.5',
         className,
       )}
       {...props}

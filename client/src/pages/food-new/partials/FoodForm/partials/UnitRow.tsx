@@ -25,7 +25,7 @@ export const UnitRow = ({ value, onChange }: Props) => {
         onChange={onChange}
         aria-labelledby={labelId}
         align="end"
-        className="min-h-11 w-auto rounded-full bg-surface pr-4 pl-5 font-semibold"
+        className="min-h-11 w-auto rounded-full bg-surface pr-4 pl-5 font-medium"
         groups={GROUPS.map(({ kind, label }) => ({
           label,
           options: units.filter((u) => u.kind === kind).map((u) => ({ value: u.id, label: u.label })),

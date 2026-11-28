@@ -67,7 +67,7 @@ export const StatTile = ({
       </h2>
       {empty ? (
         <>
-          <div className="text-sm leading-6 font-extrabold tracking-[-0.4px] text-ink-2">Not recorded</div>
+          <div className="text-sm leading-6 font-extrabold tracking-tight text-ink-2">Not recorded</div>
           {detail && <div className={muted}>{detail}</div>}
           <Button variant="soft" size="sm" onClick={onEdit} className="self-start">
             <Plus size={13} aria-hidden />
@@ -77,7 +77,7 @@ export const StatTile = ({
       ) : (
         <>
           <div className="truncate">
-            <span className="text-lg leading-6 font-extrabold tracking-[-0.4px] tabular-nums">{value}</span>
+            <span className="text-lg leading-6 font-extrabold tracking-tight tabular-nums">{value}</span>
             {target && <span className={muted}> / {target}</span>}
           </div>
           {detail && <div className={muted}>{detail}</div>}

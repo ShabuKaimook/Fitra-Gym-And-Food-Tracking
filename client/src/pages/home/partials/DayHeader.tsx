@@ -14,11 +14,11 @@ export const DayHeader = ({ date, isToday }: Props) => {
   return (
     <>
       <header className="flex flex-wrap items-baseline gap-2.5 lg:hidden">
-        <h1 className="m-0 text-2xl leading-7.5 font-extrabold tracking-[-0.4px]">{title}</h1>
+        <h1 className="m-0 text-2xl leading-7.5 font-extrabold tracking-tight">{title}</h1>
         <span className={muted}>{formatDate(date, 'short', isToday)}</span>
       </header>
       <TopBarTitle>
-        <h1 className="m-0 truncate text-xl font-extrabold tracking-[-0.4px]">{title}</h1>
+        <h1 className="m-0 truncate text-xl font-extrabold tracking-tight">{title}</h1>
         <span className="text-sm whitespace-nowrap text-ink-2">{formatDate(date, 'long', isToday)}</span>
       </TopBarTitle>
     </>

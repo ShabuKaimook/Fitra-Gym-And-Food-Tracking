@@ -26,7 +26,7 @@ type FieldProps = {
 export const Field = ({ label, unit, hint, inline, children }: FieldProps) =>
   inline ? (
     <label className="grid grid-cols-[1fr_6rem_2.25rem] items-center gap-2 border-b border-line-soft py-1.5 last:border-b-0">
-      <span className="flex min-w-0 items-center gap-1.5 text-sm font-semibold">{label}</span>
+      <span className="flex min-w-0 items-center gap-1.5 text-sm font-bold">{label}</span>
       {children}
       <span className="text-xs text-ink-2">{unit}</span>
     </label>
@@ -95,7 +95,7 @@ export const FormPage = ({
         <ChevronLeft size={22} aria-hidden />
       </IconButton>
       <h1
-        className={`m-0 text-2xl leading-7.5 font-extrabold tracking-[-0.4px] lg:hidden ${headerCenter ? 'sr-only' : ''}`}
+        className={`m-0 text-2xl leading-7.5 font-extrabold tracking-tight lg:hidden ${headerCenter ? 'sr-only' : ''}`}
       >
         {title}
       </h1>
@@ -127,7 +127,7 @@ export const FormPage = ({
           {message}
         </p>
       )}
-      <Button type="submit" size="lg" loading={pending} className="shadow-[0_8px_24px_-6px_rgba(255,122,26,0.45)]">
+      <Button type="submit" size="lg" loading={pending}>
         {pending ? 'Saving' : submitLabel}
       </Button>
     </div>
@@ -135,7 +135,7 @@ export const FormPage = ({
 
   const topBarTitle = (
     <TopBarTitle>
-      <h1 className="m-0 truncate text-xl tracking-[-0.4px]">{title}</h1>
+      <h1 className="m-0 truncate text-xl tracking-tight">{title}</h1>
     </TopBarTitle>
   )
 

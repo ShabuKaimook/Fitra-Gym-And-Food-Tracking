@@ -15,7 +15,7 @@ type Props = {
 export const NutrientCard = ({ icon, label, unit, action, ...inputProps }: Props) => (
   <Card className="flex min-w-0 items-start gap-2 ring-2 ring-transparent transition-shadow duration-300 ease-out focus-within:ring-primary has-user-invalid:border-danger">
     <label className="flex min-w-0 flex-1 flex-col gap-1">
-      <span className="flex items-center gap-1.5 text-sm font-semibold text-ink-2">
+      <span className="flex items-center gap-1.5 text-sm font-bold text-ink-2">
         {icon}
         {label}
       </span>
@@ -30,7 +30,7 @@ export const NutrientCard = ({ icon, label, unit, action, ...inputProps }: Props
           onChange={capAtMax(inputProps.onChange)}
           className="field-sizing-content max-w-full min-w-[2ch] bg-transparent text-lg font-bold tabular-nums placeholder:text-ink-3 focus-visible:outline-none"
         />
-        <span className="text-sm font-semibold text-ink-2">{unit}</span>
+        <span className="text-sm font-medium text-ink-2">{unit}</span>
       </span>
     </label>
     {action}

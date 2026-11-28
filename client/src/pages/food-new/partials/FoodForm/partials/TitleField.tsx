@@ -11,7 +11,7 @@ export const TitleField = ({ label, ...inputProps }: Props) => (
     <input
       placeholder={label}
       {...inputProps}
-      className="min-w-0 flex-1 rounded-sm bg-transparent text-xl leading-tight font-extrabold tracking-[-0.4px] focus-fade placeholder:text-ink-3 user-invalid:border-danger"
+      className="min-w-0 flex-1 rounded-sm bg-transparent text-xl leading-tight font-extrabold tracking-tight focus-fade placeholder:text-ink-3 user-invalid:border-danger"
     />
     <SquarePen size={18} className="flex-none text-ink-2" aria-hidden />
   </label>

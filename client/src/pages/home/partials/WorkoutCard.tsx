@@ -12,7 +12,7 @@ export const WorkoutCard = ({ workout, isToday }: Props) => (
   >
     <div>
       <div className="text-xs font-bold text-primary-ink">{isToday ? "Today's workout" : 'Workout'}</div>
-      <h2 id="workout-title" className="m-0 text-xl leading-6.5 font-extrabold tracking-[-0.4px]">
+      <h2 id="workout-title" className="m-0 text-xl leading-6.5 font-extrabold tracking-tight">
         {workout.name}
       </h2>
       <div className={muted}>

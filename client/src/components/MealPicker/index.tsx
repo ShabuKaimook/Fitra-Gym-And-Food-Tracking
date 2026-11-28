@@ -16,7 +16,7 @@ type Props = {
 const VARIANTS = {
   pill: 'w-auto gap-1.5 rounded-full px-4 font-extrabold [&_svg]:size-4 [&_svg]:text-ink',
   title:
-    'w-auto gap-1.5 rounded-lg border-0 bg-transparent px-1 text-xl font-extrabold tracking-[-0.6px] lg:text-2xl [&_svg]:size-5 [&_svg]:text-ink',
+    'w-auto gap-1.5 rounded-lg border-0 bg-transparent px-1 text-xl font-extrabold tracking-tight lg:text-2xl [&_svg]:size-5 [&_svg]:text-ink',
 }
 
 // Dropdown for Breakfast / Lunch / Dinner / Snacks, shared by the food log title and the new food cover.

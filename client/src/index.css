@@ -44,6 +44,13 @@
   --color-avatar: #f5d9c5;
   --color-avatar-ink: #86431d;
 
+  /* Shadows: only floating things get one (design-system §4). */
+  --shadow-primary: 0 8px 24px -6px rgb(255 122 26 / 0.45); /* the + button */
+  --shadow-float: 0 10px 40px rgb(0 0 0 / 0.12); /* dialogs */
+  --shadow-sheet: 0 -10px 40px rgb(0 0 0 / 0.12); /* bottom sheets */
+  --shadow-popover: 0 12px 32px rgb(26 28 32 / 0.14); /* menus, dropdowns */
+  --shadow-control: 0 4px 14px rgb(0 0 0 / 0.16); /* small controls floating over content or a photo */
+
   --color-danger: #d92d20;
   --color-success: #16a34a;
 

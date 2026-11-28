@@ -37,7 +37,7 @@ export const CaloriesCard = ({ calories, macros }: Props) => {
           <span className="grid place-content-center text-center">
             {calories ? (
               <>
-                <div className="text-2xl leading-none font-extrabold tracking-[-0.8px] tabular-nums lg:text-3xl">
+                <div className="text-2xl leading-none font-extrabold tracking-tight tabular-nums lg:text-3xl">
                   {calories.eaten.toLocaleString()}
                 </div>
                 <div className={muted}>kcal</div>

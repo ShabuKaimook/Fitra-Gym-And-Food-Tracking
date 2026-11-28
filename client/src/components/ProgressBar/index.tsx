@@ -6,14 +6,14 @@ type Props = {
   /** Fill colour, e.g. 'var(--color-protein)'. */
   color: string
   trackColor?: string
-  /** Height defaults to 8px; pass layout classes here (e.g. a grid-area). */
+  /** Height defaults to 10px; pass layout classes here (e.g. a grid-area). */
   className?: string
 }
 
 // Horizontal progress meter (Recharts bar), fully rounded, capped at 100%.
 // Decorative: the numbers next to it carry the meaning for screen readers.
 export const ProgressBar = ({ value, max, color, trackColor = 'var(--color-canvas)', className = '' }: Props) => (
-  <div className={`h-2 min-w-7.5 ${className}`} aria-hidden>
+  <div className={`h-2.5 min-w-7.5 ${className}`} aria-hidden>
     <BarChart
       responsive
       style={{ width: '100%', height: '100%' }}

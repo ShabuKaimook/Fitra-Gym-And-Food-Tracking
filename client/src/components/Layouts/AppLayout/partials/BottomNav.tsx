@@ -41,7 +41,7 @@ export const BottomNav = ({ onLog, hidden }: Props) => (
     {LEFT.map(link)}
     <button
       type="button"
-      className="-mt-6 grid size-14 flex-none place-items-center rounded-full border-4 border-surface bg-primary text-on-primary"
+      className="-mt-6 grid size-14 flex-none place-items-center rounded-full border-4 border-surface bg-primary text-on-primary shadow-primary"
       aria-label="Log something"
       aria-haspopup="dialog"
       onClick={onLog}

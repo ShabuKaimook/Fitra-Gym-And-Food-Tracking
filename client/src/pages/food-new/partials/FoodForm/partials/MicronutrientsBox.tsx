@@ -38,7 +38,7 @@ export const MicronutrientsBox = ({ values, onChange }: Props) => {
 
   return (
     <Card as="section" aria-labelledby={`${idPrefix}-title`} className="flex flex-col px-3.5 pt-3 pb-1.5">
-      <h3 id={`${idPrefix}-title`} className="m-0 flex items-center gap-1.5 pb-1 text-sm font-semibold text-ink-2">
+      <h3 id={`${idPrefix}-title`} className="m-0 flex items-center gap-1.5 pb-1 text-sm font-bold text-ink-2">
         <ListChecks size={15} aria-hidden />
         Micronutrients
       </h3>
@@ -64,7 +64,7 @@ export const MicronutrientsBox = ({ values, onChange }: Props) => {
             onBeforeInput={numbersOnly}
             value={values[key]}
             onChange={capAtMax((e) => onChange({ ...values, [key]: e.target.value }))}
-            className="h-10 w-24 rounded-xl border border-line bg-surface-2 px-2.5 text-right text-base font-semibold tabular-nums focus-fade placeholder:text-ink-3 user-invalid:border-2 user-invalid:border-danger"
+            className="h-10 w-24 rounded-xl border border-line bg-surface-2 px-2.5 text-right text-base font-medium tabular-nums focus-fade placeholder:text-ink-3 user-invalid:border-2 user-invalid:border-danger"
           />
           <span className="w-6 text-xs text-ink-2">{unit}</span>
           <IconButton label={`Remove ${label}`} size="lg" tone="muted" onClick={() => remove(key)} className="-mr-2">

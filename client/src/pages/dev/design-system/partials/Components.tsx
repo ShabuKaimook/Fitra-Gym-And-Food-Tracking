@@ -34,7 +34,7 @@ const Buttons = () => (
     <Demo name="Button" from="@/components/Button">
       {(['primary', 'outline', 'soft', 'ghost'] as const).map((variant) => (
         <Row key={variant}>
-          <span className="w-16 text-sm font-semibold text-ink-2">{variant}</span>
+          <span className="w-16 text-sm font-bold text-ink-2">{variant}</span>
           <Item label="Default">
             <Button variant={variant}>Save</Button>
           </Item>
@@ -186,7 +186,7 @@ const Forms = () => {
           <Field label="Steps">
             <input className={cn(input, 'border-2 border-danger')} aria-invalid placeholder="Required" />
           </Field>
-          <span className="text-sm font-semibold text-danger">Enter your steps</span>
+          <span className="text-sm font-bold text-danger">Enter your steps</span>
         </Demo>
         <Demo name="SearchInput" from="@/components/SearchInput">
           <SearchInput label="Search exercises" value={query} onChange={setQuery} />
