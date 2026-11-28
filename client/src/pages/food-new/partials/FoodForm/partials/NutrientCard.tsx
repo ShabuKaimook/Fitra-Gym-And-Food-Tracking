@@ -1,6 +1,6 @@
-import { Card } from '@/components/Card'
-import { capAtMax, numbersOnly } from '@/utils/numbersOnly'
-import type { InputHTMLAttributes, ReactNode } from 'react'
+import { Card } from "@/components/Card"
+import { capAtMax, numbersOnly } from "@/utils/numbersOnly"
+import type { InputHTMLAttributes, ReactNode } from "react"
 
 type Props = {
   icon: ReactNode

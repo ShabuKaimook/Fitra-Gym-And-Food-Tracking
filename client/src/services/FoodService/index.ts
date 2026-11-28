@@ -1,8 +1,8 @@
-import type { RequestOptions } from '@/types/api/RequestOptions'
-import type { DateKey } from '@/utils/date'
-import { MICROS } from '@/constants/nutrients'
-import { inRange, mockRequest, onDate } from '@/utils/mockRequest'
-import { CALORIES, FOOD_ENTRIES, FOODS, MACROS, MEALS, MICRONUTRIENTS, UNITS, WATER } from '../mockData'
+import type { RequestOptions } from "@/types/api/RequestOptions"
+import type { DateKey } from "@/utils/date"
+import { MICROS } from "@/constants/nutrients"
+import { inRange, mockRequest, onDate } from "@/utils/mockRequest"
+import { CALORIES, FOOD_ENTRIES, FOODS, MACROS, MEALS, MICRONUTRIENTS, UNITS, WATER } from "../mockData"
 import type {
   DailyCalories,
   DailyMacros,
@@ -12,7 +12,7 @@ import type {
   FoodEntry,
   MealOption,
   Unit,
-} from './types/Food'
+} from "./types/Food"
 
 // Range calls return one record per day that has data (from and to inclusive).
 export const FoodService = {
@@ -69,8 +69,8 @@ export const FoodService = {
     let mac = onDate(MACROS, entry.date)
     if (!mac) {
       const last = MACROS.at(-1)
-      const zero = (key: 'protein' | 'carbs' | 'fat') => ({ grams: 0, target: last?.[key].target ?? 0 })
-      mac = { date: entry.date, protein: zero('protein'), carbs: zero('carbs'), fat: zero('fat') }
+      const zero = (key: "protein" | "carbs" | "fat") => ({ grams: 0, target: last?.[key].target ?? 0 })
+      mac = { date: entry.date, protein: zero("protein"), carbs: zero("carbs"), fat: zero("fat") }
       MACROS.push(mac)
     }
     mac.protein.grams += entry.protein ?? 0
@@ -93,7 +93,7 @@ export const FoodService = {
   searchFoods: async (query: string, options?: RequestOptions): Promise<Food[]> => {
     const q = query.trim().toLowerCase()
     return mockRequest(
-      FOODS.filter((f) => `${f.name} ${f.brand ?? ''}`.toLowerCase().includes(q)),
+      FOODS.filter((f) => `${f.name} ${f.brand ?? ""}`.toLowerCase().includes(q)),
       options,
     )
   },
@@ -110,7 +110,7 @@ export const FoodService = {
   getFood: async (id: string, options?: RequestOptions): Promise<Food | null> =>
     mockRequest(FOODS.find((f) => f.id === id) ?? null, options),
 
-  createFood: async (food: Omit<Food, 'id'>): Promise<Food> => {
+  createFood: async (food: Omit<Food, "id">): Promise<Food> => {
     // shortcut: in-memory mock (lost on reload); the API will own this.
     const created = { ...food, id: crypto.randomUUID() }
     FOODS.push(created)

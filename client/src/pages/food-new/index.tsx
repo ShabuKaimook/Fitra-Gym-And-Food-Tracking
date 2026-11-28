@@ -1,4 +1,4 @@
-import { FoodForm } from './partials/FoodForm'
+import { FoodForm } from "./partials/FoodForm"
 
 const FoodNewPage = () => <FoodForm />
 

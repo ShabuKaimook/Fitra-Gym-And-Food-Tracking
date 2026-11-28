@@ -1,7 +1,7 @@
-import { QUERY_KEYS } from '@/constants/queryKeys'
-import { HealthService } from '@/services/HealthService'
-import { toDateKey } from '@/utils/date'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { QUERY_KEYS } from "@/constants/queryKeys"
+import { HealthService } from "@/services/HealthService"
+import { toDateKey } from "@/utils/date"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 // The note written for `date`. data null = no note.
 export const useNote = (date: Date) => {

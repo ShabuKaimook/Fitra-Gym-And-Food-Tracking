@@ -1,17 +1,17 @@
-import type { Food } from '@/services/FoodService/types/Food'
-import { PillInput } from './PillField'
-import { TitleField } from './TitleField'
-import { UnitRow } from './UnitRow'
+import type { Food } from "@/services/FoodService/types/Food"
+import { PillInput } from "./PillField"
+import { TitleField } from "./TitleField"
+import { UnitRow } from "./UnitRow"
 
 type Change = { target: { value: string } }
 
 type Props = {
   name: string
   per: string
-  unit: Food['unit']
+  unit: Food["unit"]
   onName: (e: Change) => void
   onPer: (e: Change) => void
-  onUnit: (unit: Food['unit']) => void
+  onUnit: (unit: Food["unit"]) => void
 }
 
 // What the food is: its name, and the amount + unit its nutrients are for.

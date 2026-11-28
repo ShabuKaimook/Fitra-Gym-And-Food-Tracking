@@ -1,8 +1,8 @@
-import { MACROS } from '@/constants/nutrients'
-import { Flame } from 'lucide-react'
-import type { MacroKey } from '../hooks/useFoodForm'
-import { MicronutrientsBox, type MicroValues } from './MicronutrientsBox'
-import { NutrientCard } from './NutrientCard'
+import { MACROS } from "@/constants/nutrients"
+import { Flame } from "lucide-react"
+import type { MacroKey } from "../hooks/useFoodForm"
+import { MicronutrientsBox, type MicroValues } from "./MicronutrientsBox"
+import { NutrientCard } from "./NutrientCard"
 
 type Change = { target: { value: string } }
 
@@ -27,7 +27,7 @@ export const NutritionFields = ({ values, micros, onMacro, onMicros }: Props) =>
       max={10000}
       step={1}
       value={values.calories}
-      onChange={onMacro('calories')}
+      onChange={onMacro("calories")}
     />
 
     <div className="grid grid-cols-3 gap-2.5">

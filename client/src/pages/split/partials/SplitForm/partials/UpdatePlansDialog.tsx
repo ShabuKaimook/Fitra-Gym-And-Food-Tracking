@@ -1,9 +1,9 @@
-import { Badge } from '@/components/Badge'
-import { ListItem } from '@/components/ListItem'
-import { Button } from '@/components/Button'
-import type { TrainingPlan } from '@/services/WorkoutService/types/Workout'
-import { Dialog } from '@/components/Dialog'
-import { useState } from 'react'
+import { Badge } from "@/components/Badge"
+import { ListItem } from "@/components/ListItem"
+import { Button } from "@/components/Button"
+import type { TrainingPlan } from "@/services/WorkoutService/types/Workout"
+import { Dialog } from "@/components/Dialog"
+import { useState } from "react"
 
 type Props = {
   splitName: string
@@ -16,15 +16,15 @@ type Props = {
 
 // What saving would do to each plan: weeks already played never change.
 const effect = (p: TrainingPlan) =>
-  p.status === 'finished'
-    ? 'Finished, stays as it was'
-    : p.status === 'upcoming'
+  p.status === "finished"
+    ? "Finished, stays as it was"
+    : p.status === "upcoming"
       ? `Not started: all ${p.weeks} weeks`
       : p.currentWeek >= p.weeks
-        ? 'Last week: nothing left to change'
+        ? "Last week: nothing left to change"
         : `From week ${p.currentWeek + 1} (weeks 1–${p.currentWeek} stay as played)`
 
-const canUpdate = (p: TrainingPlan) => p.status !== 'finished' && p.currentWeek < p.weeks
+const canUpdate = (p: TrainingPlan) => p.status !== "finished" && p.currentWeek < p.weeks
 
 // Asked when saving an edited split that plans use: pick which plans take the change. Mount only while
 // open. No <form>: it renders inside the split form, and a nested form would submit (reload) the page.
@@ -36,7 +36,7 @@ export const UpdatePlansDialog = ({ splitName, plans, saving, onSave, onClose }:
   return (
     <Dialog
       title="Update plans too?"
-      subtitle={`${plans.length === 1 ? '1 plan uses' : `${plans.length} plans use`} ${splitName}. Pick which ones get your changes.`}
+      subtitle={`${plans.length === 1 ? "1 plan uses" : `${plans.length} plans use`} ${splitName}. Pick which ones get your changes.`}
       onClose={onClose}
       className="max-w-md"
     >
@@ -47,7 +47,7 @@ export const UpdatePlansDialog = ({ splitName, plans, saving, onSave, onClose }:
             <ListItem
               key={p.id}
               as="label"
-              className={`min-h-14 border-b border-line-soft last:border-b-0 ${can ? 'cursor-pointer' : 'opacity-60'}`}
+              className={`min-h-14 border-b border-line-soft last:border-b-0 ${can ? "cursor-pointer" : "opacity-60"}`}
               start={
                 <input
                   type="checkbox"
@@ -58,7 +58,7 @@ export const UpdatePlansDialog = ({ splitName, plans, saving, onSave, onClose }:
                 />
               }
               title={p.name}
-              badge={p.status === 'active' && <Badge tone="activity">Active</Badge>}
+              badge={p.status === "active" && <Badge tone="activity">Active</Badge>}
               subtitle={effect(p)}
             />
           )
@@ -76,7 +76,7 @@ export const UpdatePlansDialog = ({ splitName, plans, saving, onSave, onClose }:
           }}
           className="whitespace-normal"
         >
-          {saving && !withPlans ? 'Saving' : 'Split only'}
+          {saving && !withPlans ? "Saving" : "Split only"}
         </Button>
         <Button
           loading={saving && withPlans}
@@ -88,10 +88,10 @@ export const UpdatePlansDialog = ({ splitName, plans, saving, onSave, onClose }:
           className="whitespace-normal"
         >
           {saving && withPlans
-            ? 'Saving'
+            ? "Saving"
             : picked.length === 0
-              ? 'Update plans'
-              : `Update ${picked.length} plan${picked.length === 1 ? '' : 's'}`}
+              ? "Update plans"
+              : `Update ${picked.length} plan${picked.length === 1 ? "" : "s"}`}
         </Button>
       </div>
     </Dialog>

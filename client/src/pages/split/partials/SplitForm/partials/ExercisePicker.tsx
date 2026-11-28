@@ -1,14 +1,14 @@
-import { Badge } from '@/components/Badge'
-import { ExerciseThumb } from '@/components/ExerciseThumb'
-import { ListItem } from '@/components/ListItem'
-import { Card } from '@/components/Card'
-import { ToggleChip } from '@/components/ToggleChip'
-import { Button } from '@/components/Button'
-import { SearchInput } from '@/components/SearchInput'
-import { useExerciseOptions } from '@/hooks/queries/useGym'
-import type { Equipment, Exercise, Muscle } from '@/services/WorkoutService/types/Workout'
-import { Plus, Star } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { Badge } from "@/components/Badge"
+import { ExerciseThumb } from "@/components/ExerciseThumb"
+import { ListItem } from "@/components/ListItem"
+import { Card } from "@/components/Card"
+import { ToggleChip } from "@/components/ToggleChip"
+import { Button } from "@/components/Button"
+import { SearchInput } from "@/components/SearchInput"
+import { useExerciseOptions } from "@/hooks/queries/useGym"
+import type { Equipment, Exercise, Muscle } from "@/services/WorkoutService/types/Workout"
+import { Plus, Star } from "lucide-react"
+import { useState, type ReactNode } from "react"
 
 type Props = {
   /** "Mon, Upper" */
@@ -27,7 +27,7 @@ type Props = {
 // any ticked chip in a row matches; the rows and Favourites narrow each other.
 export const ExercisePicker = ({ target, exercises = [], inDay, onAdd, onCustom, header }: Props) => {
   const { data: options } = useExerciseOptions()
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState("")
   const [favourites, setFavourites] = useState(false)
   const [muscles, setMuscles] = useState<Muscle[]>([])
   const [equipment, setEquipment] = useState<Equipment[]>([])
@@ -97,7 +97,7 @@ export const ExercisePicker = ({ target, exercises = [], inDay, onAdd, onCustom,
                 start={<ExerciseThumb src={e.photo} />}
                 title={e.name}
                 subtitle={`${e.muscle}, ${e.equipment.toLowerCase()}`}
-                className={already ? 'opacity-60' : 'cursor-pointer'}
+                className={already ? "opacity-60" : "cursor-pointer"}
                 badge={already && <Badge>In day</Badge>}
                 end={
                   <input
@@ -119,7 +119,7 @@ export const ExercisePicker = ({ target, exercises = [], inDay, onAdd, onCustom,
           {picked.length} selected
         </span>
         <Button disabled={picked.length === 0} onClick={add} className="ml-auto">
-          Add {picked.length || ''} to {target.split(',')[0]}
+          Add {picked.length || ""} to {target.split(",")[0]}
         </Button>
       </div>
     </div>

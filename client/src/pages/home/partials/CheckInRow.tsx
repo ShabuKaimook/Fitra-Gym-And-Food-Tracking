@@ -1,13 +1,13 @@
-import { useSetEnergy } from '@/hooks/queries/useEnergy'
-import { useSetRecovery } from '@/hooks/queries/useRecovery'
-import { useSetWaist } from '@/hooks/queries/useWaist'
-import { useSetWeight } from '@/hooks/queries/useWeight'
-import type { DailyScore, DailyWaist, DailyWeight } from '@/services/HealthService/types/Health'
-import type { Loadable } from '@/types/Loadable'
-import type { DateKey } from '@/utils/date'
-import { BatteryCharging, HeartPulse, Ruler, Scale, type LucideIcon } from 'lucide-react'
-import { MetricTile } from './MetricTile'
-import { row } from './ui'
+import { useSetEnergy } from "@/hooks/queries/useEnergy"
+import { useSetRecovery } from "@/hooks/queries/useRecovery"
+import { useSetWaist } from "@/hooks/queries/useWaist"
+import { useSetWeight } from "@/hooks/queries/useWeight"
+import type { DailyScore, DailyWaist, DailyWeight } from "@/services/HealthService/types/Health"
+import type { Loadable } from "@/types/Loadable"
+import type { DateKey } from "@/utils/date"
+import { BatteryCharging, HeartPulse, Ruler, Scale, type LucideIcon } from "lucide-react"
+import { MetricTile } from "./MetricTile"
+import { row } from "./ui"
 
 type Props = {
   date: Date
@@ -23,7 +23,7 @@ type Props = {
 // "Previous 72.4 kg · 16 Nov"; undefined when there's no earlier record.
 const previous = (row: { date: DateKey } | null | undefined, value: string) =>
   row
-    ? `Previous ${value} · ${new Date(`${row.date}T00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`
+    ? `Previous ${value} · ${new Date(`${row.date}T00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`
     : undefined
 
 // Body (weight, waist) and how the day felt (energy, recovery). null data → the tile's "Not recorded" state.
@@ -47,8 +47,8 @@ export const CheckInRow = ({ date, weight, previousWeight, waist, previousWaist,
         detail={previous(prevKg, `${prevKg?.kg} kg`)}
         addLabel="Add"
         edit={{
-          title: 'Edit weight',
-          rows: [[{ name: 'kg', label: 'Weight', unit: 'kg', min: 20, max: 400, step: 0.1 }]],
+          title: "Edit weight",
+          rows: [[{ name: "kg", label: "Weight", unit: "kg", min: 20, max: 400, step: 0.1 }]],
           initial: weight.data ? { kg: String(weight.data.kg) } : undefined,
           saving: setWeight.isPending,
           save: (v) => setWeight.mutateAsync(v.kg),
@@ -63,8 +63,8 @@ export const CheckInRow = ({ date, weight, previousWeight, waist, previousWaist,
         detail={previous(prevCm, `${prevCm?.cm} cm`)}
         addLabel="Add"
         edit={{
-          title: 'Edit waist',
-          rows: [[{ name: 'cm', label: 'Waist', unit: 'cm', min: 30, max: 250, step: 0.1 }]],
+          title: "Edit waist",
+          rows: [[{ name: "cm", label: "Waist", unit: "cm", min: 30, max: 250, step: 0.1 }]],
           initial: waist.data ? { cm: String(waist.data.cm) } : undefined,
           saving: setWaist.isPending,
           save: (v) => setWaist.mutateAsync(v.cm),
@@ -95,7 +95,7 @@ export const CheckInRow = ({ date, weight, previousWeight, waist, previousWaist,
 type ScoreTileProps = {
   label: string
   icon: LucideIcon
-  tone: 'activity' | 'sleep'
+  tone: "activity" | "sleep"
   area: string
   score: Loadable<DailyScore | null>
   saving: boolean
@@ -118,7 +118,7 @@ const ScoreTile = ({ label, icon, tone, area, score, saving, save }: ScoreTilePr
       addLabel="Rate"
       edit={{
         title: `${label} score`,
-        rows: [[{ name: 'score', label, unit: '/ 10', min: 1, max: 10 }]],
+        rows: [[{ name: "score", label, unit: "/ 10", min: 1, max: 10 }]],
         initial: value === null ? undefined : { score: String(value) },
         saving,
         save: (v) => save(v.score),

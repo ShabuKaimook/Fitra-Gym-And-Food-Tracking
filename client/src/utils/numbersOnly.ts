@@ -1,4 +1,4 @@
-import type { ChangeEvent, InputEvent } from 'react'
+import type { ChangeEvent, InputEvent } from "react"
 
 /** True if typed or pasted text may go into a number input: digits and a decimal point only. */
 export const isNumberText = (data: string | null) => !data || /^[\d.]+$/.test(data)
@@ -10,7 +10,7 @@ export const numbersOnly = (e: InputEvent<HTMLInputElement>) => {
 }
 
 /** True if `value` would go past `max` (an input's max attribute; '' = no limit). */
-export const isOverMax = (value: string, max: string) => max !== '' && Number(value) > Number(max)
+export const isOverMax = (value: string, max: string) => max !== "" && Number(value) > Number(max)
 
 // Wraps a controlled number input's onChange so a keystroke or paste past `max` is dropped: state
 // isn't updated, so React puts the previous value back ("10000" + "0" stays "10000").

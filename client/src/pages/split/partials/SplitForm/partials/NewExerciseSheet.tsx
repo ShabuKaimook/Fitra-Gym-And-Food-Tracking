@@ -1,11 +1,11 @@
-import { IconButton } from '@/components/IconButton'
-import { Button } from '@/components/Button'
-import { ExerciseForm } from '@/components/ExerciseForm'
-import type { Exercise } from '@/services/WorkoutService/types/Workout'
-import { X } from 'lucide-react'
-import { Sheet } from '@/components/Sheet'
+import { IconButton } from "@/components/IconButton"
+import { Button } from "@/components/Button"
+import { ExerciseForm } from "@/components/ExerciseForm"
+import type { Exercise } from "@/services/WorkoutService/types/Workout"
+import { X } from "lucide-react"
+import { Sheet } from "@/components/Sheet"
 
-const FORM_ID = 'new-exercise-form'
+const FORM_ID = "new-exercise-form"
 
 type Props = {
   /** "Mon, Upper": where the new exercise goes once saved. */
@@ -41,7 +41,7 @@ export const NewExerciseSheet = ({ target, onCreated, onClose }: Props) => (
                 <p className="m-0 truncate text-xs text-ink-2">Saved to your library and added to {target}</p>
               </div>
               <Button type="submit" form={FORM_ID} loading={saving} className="min-h-10">
-                {saving ? 'Saving' : 'Save'}
+                {saving ? "Saving" : "Save"}
               </Button>
             </header>
           )}

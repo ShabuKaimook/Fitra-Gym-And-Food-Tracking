@@ -1,5 +1,5 @@
-import { Button } from '@/components/Button'
-import { useRouteError } from 'react-router-dom'
+import { Button } from "@/components/Button"
+import { useRouteError } from "react-router-dom"
 
 // Shown when a route throws. The usual cause is a page chunk that no longer exists (new deploy or
 // dev server restart while the app was open); a reload fetches the current files.

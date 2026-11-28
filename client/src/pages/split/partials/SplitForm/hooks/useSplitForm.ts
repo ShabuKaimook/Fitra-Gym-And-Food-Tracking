@@ -1,12 +1,12 @@
-import { ROUTE_PATHS } from '@/constants/routePaths'
-import { useCreateSplit, usePlansUsingSplit, useUpdatePlansFromSplit, useUpdateSplit } from '@/hooks/queries/useGym'
-import type { Split, SplitDay } from '@/services/WorkoutService/types/Workout'
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { toast } from 'react-toastify'
-import { dayLabel } from '@/pages/split/split'
+import { ROUTE_PATHS } from "@/constants/routePaths"
+import { useCreateSplit, usePlansUsingSplit, useUpdatePlansFromSplit, useUpdateSplit } from "@/hooks/queries/useGym"
+import type { Split, SplitDay } from "@/services/WorkoutService/types/Workout"
+import { useState } from "react"
+import { useNavigate } from "react-router-dom"
+import { toast } from "react-toastify"
+import { dayLabel } from "@/pages/split/split"
 
-const trainingDay = (): SplitDay => ({ name: '', exerciseIds: [] })
+const trainingDay = (): SplitDay => ({ name: "", exerciseIds: [] })
 // Starts as Mon / Wed / Fri; the user taps days to change it.
 const START: (SplitDay | null)[] = [trainingDay(), null, trainingDay(), null, trainingDay(), null, null]
 
@@ -14,14 +14,14 @@ const START: (SplitDay | null)[] = [trainingDay(), null, trainingDay(), null, tr
 // and exercises. `selected` is the weekday being edited; it is always a training day.
 // `split`: edit it (one of the user's own) or start a copy of it (built-in). None: a new split.
 export const useSplitForm = (split?: Split) => {
-  const mode = !split ? 'new' : split.kind === 'builtin' ? 'copy' : 'edit'
+  const mode = !split ? "new" : split.kind === "builtin" ? "copy" : "edit"
   const navigate = useNavigate()
   const createSplit = useCreateSplit()
   const updateSplit = useUpdateSplit()
   const updatePlans = useUpdatePlansFromSplit()
   // Only an edit can touch plans: a new split or a copy has none yet.
-  const plans = usePlansUsingSplit(mode === 'edit' ? split!.id : undefined)
-  const [name, setName] = useState(!split ? '' : mode === 'copy' ? `${split.name} (copy)` : split.name)
+  const plans = usePlansUsingSplit(mode === "edit" ? split!.id : undefined)
+  const [name, setName] = useState(!split ? "" : mode === "copy" ? `${split.name} (copy)` : split.name)
   const [days, setDays] = useState(() => (split ? structuredClone(split.days) : START))
   const [selected, setSelected] = useState(() => Math.max(0, days.findIndex(Boolean)))
   const [askingPlans, setAskingPlans] = useState(false)
@@ -63,11 +63,11 @@ export const useSplitForm = (split?: Split) => {
     toast.success(message)
     navigate(ROUTE_PATHS.GYM, { replace: true })
   }
-  const notSaved = () => toast.error('Split not saved, try again')
+  const notSaved = () => toast.error("Split not saved, try again")
 
   // An edited split with plans on it asks first (UpdatePlansDialog, then saveEdit); otherwise it saves now.
   const save = () => {
-    if (mode !== 'edit') {
+    if (mode !== "edit") {
       return createSplit.mutate(fields(), { onSuccess: (s) => done(`Saved ${s.name}`), onError: notSaved })
     }
     if (plans.data?.length) return setAskingPlans(true)
@@ -82,7 +82,7 @@ export const useSplitForm = (split?: Split) => {
       setAskingPlans(false)
       done(
         planIds.length
-          ? `Saved ${saved.name}, updated ${planIds.length} plan${planIds.length === 1 ? '' : 's'}`
+          ? `Saved ${saved.name}, updated ${planIds.length} plan${planIds.length === 1 ? "" : "s"}`
           : `Saved ${saved.name}`,
       )
     } catch {

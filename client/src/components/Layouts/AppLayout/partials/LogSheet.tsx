@@ -1,38 +1,38 @@
-import { Button } from '@/components/Button'
-import { FormDialog } from '@/components/FormDialog'
-import { ROUTE_PATHS } from '@/constants/routePaths'
-import { Bike, Droplets, Dumbbell, Footprints, Moon, Scale, Utensils, type LucideIcon } from 'lucide-react'
-import { useState, type Ref } from 'react'
-import { Link } from 'react-router-dom'
-import { useTodayWater } from './useTodayWater'
+import { Button } from "@/components/Button"
+import { FormDialog } from "@/components/FormDialog"
+import { ROUTE_PATHS } from "@/constants/routePaths"
+import { Bike, Droplets, Dumbbell, Footprints, Moon, Scale, Utensils, type LucideIcon } from "lucide-react"
+import { useState, type Ref } from "react"
+import { Link } from "react-router-dom"
+import { useTodayWater } from "./useTodayWater"
 
 // shortcut: tiles without a log form yet open their module's page; link each to its form once built.
 const TILES: { label: string; to: string; icon: LucideIcon }[] = [
-  { label: 'Food', to: ROUTE_PATHS.FOOD_LOG, icon: Utensils },
-  { label: 'Workout', to: ROUTE_PATHS.GYM, icon: Dumbbell },
-  { label: 'Cardio', to: ROUTE_PATHS.ACTIVITY, icon: Bike },
-  { label: 'Weight', to: ROUTE_PATHS.BODY, icon: Scale },
-  { label: 'Sleep', to: ROUTE_PATHS.RECOVERY, icon: Moon },
-  { label: 'Steps', to: ROUTE_PATHS.ACTIVITY, icon: Footprints },
+  { label: "Food", to: ROUTE_PATHS.FOOD_LOG, icon: Utensils },
+  { label: "Workout", to: ROUTE_PATHS.GYM, icon: Dumbbell },
+  { label: "Cardio", to: ROUTE_PATHS.ACTIVITY, icon: Bike },
+  { label: "Weight", to: ROUTE_PATHS.BODY, icon: Scale },
+  { label: "Sleep", to: ROUTE_PATHS.RECOVERY, icon: Moon },
+  { label: "Steps", to: ROUTE_PATHS.ACTIVITY, icon: Footprints },
 ]
 
 // Slide up plays each time the dialog is shown (it goes from display:none to visible);
 // data-closing plays the slide down, and closeSheet waits for it before closing.
 const sheetMotion =
-  'animate-sheet-up data-closing:animate-sheet-down backdrop:animate-fade-in data-closing:backdrop:animate-fade-out motion-reduce:animate-none motion-reduce:backdrop:animate-none'
+  "animate-sheet-up data-closing:animate-sheet-down backdrop:animate-fade-in data-closing:backdrop:animate-fade-out motion-reduce:animate-none motion-reduce:backdrop:animate-none"
 
 // Plays the slide down, then really closes. With no animation running (reduced motion) it closes at once.
 const closeSheet = (dialog: HTMLDialogElement | null) => {
   if (!dialog?.open || dialog.dataset.closing !== undefined) return
-  dialog.dataset.closing = ''
+  dialog.dataset.closing = ""
   Promise.all(dialog.getAnimations().map((a) => a.finished)).finally(() => {
     delete dialog.dataset.closing
     dialog.close()
   })
 }
 
-const waterBtn = 'min-h-11 rounded-xl text-sm font-bold disabled:opacity-60'
-const waterQuick = 'min-h-11 rounded-xl px-2 text-sm font-bold bg-water-tint text-water-ink hover:bg-water-tint'
+const waterBtn = "min-h-11 rounded-xl text-sm font-bold disabled:opacity-60"
+const waterQuick = "min-h-11 rounded-xl px-2 text-sm font-bold bg-water-tint text-water-ink hover:bg-water-tint"
 const waterPlain = `${waterBtn} border border-line bg-surface-2 text-ink`
 
 // Mobile logging hub (1d): a bottom sheet opened by the centre + button. Native <dialog> gives
@@ -66,7 +66,7 @@ export const LogSheet = ({ ref }: { ref: Ref<HTMLDialogElement> }) => {
             <Link
               key={label}
               to={to}
-              onClick={(e) => closeSheet(e.currentTarget.closest('dialog'))}
+              onClick={(e) => closeSheet(e.currentTarget.closest("dialog"))}
               className="flex h-19.5 flex-col items-center justify-center gap-1.5 rounded-2xl border border-line/80 bg-surface text-sm font-extrabold"
             >
               <span className="grid size-8.5 place-items-center rounded-xl bg-primary-50 text-primary-ink">
@@ -106,7 +106,7 @@ export const LogSheet = ({ ref }: { ref: Ref<HTMLDialogElement> }) => {
           {custom && (
             <FormDialog
               title="Add water"
-              rows={[[{ name: 'ml', label: 'Water', unit: 'ml', min: 1, max: 5000 }]]}
+              rows={[[{ name: "ml", label: "Water", unit: "ml", min: 1, max: 5000 }]]}
               submitLabel="Add"
               saving={adding}
               onSave={(v) => {

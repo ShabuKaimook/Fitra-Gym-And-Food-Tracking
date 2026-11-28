@@ -1,6 +1,6 @@
-import { QUERY_KEYS } from '@/constants/queryKeys'
-import { FoodService } from '@/services/FoodService'
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { QUERY_KEYS } from "@/constants/queryKeys"
+import { FoodService } from "@/services/FoodService"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 // Foods matching `query`. Keeps the last results on screen while the next ones load.
 export const useFoodSearch = (query: string) =>
@@ -19,7 +19,7 @@ export const useRecentFoods = () =>
 // One food; disabled (data undefined) while id is null.
 export const useFood = (id: string | null) =>
   useQuery({
-    queryKey: QUERY_KEYS.food(id ?? ''),
+    queryKey: QUERY_KEYS.food(id ?? ""),
     queryFn: ({ signal }) => FoodService.getFood(id!, { signal }),
     enabled: id !== null,
   })

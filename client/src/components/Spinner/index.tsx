@@ -6,18 +6,18 @@ type Props = {
 }
 
 // Ease in and out on both halves of the lift.
-const EASE = { calcMode: 'spline', keyTimes: '0;0.5;1', keySplines: '0.42 0 0.58 1;0.42 0 0.58 1' } as const
+const EASE = { calcMode: "spline", keyTimes: "0;0.5;1", keySplines: "0.42 0 0.58 1;0.42 0 0.58 1" } as const
 
 // Loading spinner: a dumbbell being lifted, its floor shadow shrinking as it rises. Draws in currentColor,
 // so it works on any background. Animated with SVG's own <animate> rather than CSS transforms: Firefox
 // draws CSS-animated SVG on its own layer, and that layer's edges showed as faint lines around it.
 // Reduced motion slows it down rather than stopping it, so it still shows something is happening.
-export const Spinner = ({ className = 'size-8 text-primary', label = 'Loading' }: Props) => {
-  const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? '2s' : '1s'
+export const Spinner = ({ className = "size-8 text-primary", label = "Loading" }: Props) => {
+  const dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? "2s" : "1s"
   return (
     <svg
       viewBox="0 0 48 48"
-      {...(label ? { role: 'status', 'aria-label': label } : { 'aria-hidden': true })}
+      {...(label ? { role: "status", "aria-label": label } : { "aria-hidden": true })}
       // Own layer: the browser redraws only this box each frame, never the page around it. Without it,
       // Firefox at fractional zoom (e.g. 110%) left a faint seam where the redrawn patch met the page.
       className={`inline-block flex-none will-change-transform ${className}`}

@@ -1,16 +1,16 @@
-import { IconButton } from '@/components/IconButton'
-import { Button } from '@/components/Button'
-import { TopBarTitle } from '@/components/TopBarTitle'
-import { useFullScreen } from '@/hooks/useFullScreen'
-import { useInlineValidation } from '@/hooks/useInlineValidation'
-import { ChevronLeft } from 'lucide-react'
-import type { FormEvent, ReactNode } from 'react'
+import { IconButton } from "@/components/IconButton"
+import { Button } from "@/components/Button"
+import { TopBarTitle } from "@/components/TopBarTitle"
+import { useFullScreen } from "@/hooks/useFullScreen"
+import { useInlineValidation } from "@/hooks/useInlineValidation"
+import { ChevronLeft } from "lucide-react"
+import type { FormEvent, ReactNode } from "react"
 
 // Inputs and selects (design-system §5 Input). user-invalid: only shows the error after the user
 // touched the field or tried to submit, so an empty form doesn't start out red.
 // inputBase has no font size: add your own, 16px or more, or iOS zooms in on focus.
 export const inputBase =
-  'min-h-11 w-full min-w-0 rounded-2xl border border-line bg-surface-2 px-3 text-ink tabular-nums placeholder:text-ink-3 focus-fade user-invalid:border-2 user-invalid:border-danger'
+  "min-h-11 w-full min-w-0 rounded-2xl border border-line bg-surface-2 px-3 text-ink tabular-nums placeholder:text-ink-3 focus-fade user-invalid:border-2 user-invalid:border-danger"
 export const input = `${inputBase} text-base`
 
 type FieldProps = {
@@ -90,12 +90,12 @@ export const FormPage = ({
         size="xl"
         to={backTo}
         // Over the cover photo: a frosted circle so it shows on any picture.
-        className={cover ? 'bg-surface/70 text-ink backdrop-blur-sm hover:bg-surface' : '-ml-2.5'}
+        className={cover ? "bg-surface/70 text-ink backdrop-blur-sm hover:bg-surface" : "-ml-2.5"}
       >
         <ChevronLeft size={22} aria-hidden />
       </IconButton>
       <h1
-        className={`m-0 text-2xl leading-7.5 font-extrabold tracking-tight lg:hidden ${headerCenter ? 'sr-only' : ''}`}
+        className={`m-0 text-2xl leading-7.5 font-extrabold tracking-tight lg:hidden ${headerCenter ? "sr-only" : ""}`}
       >
         {title}
       </h1>
@@ -120,7 +120,7 @@ export const FormPage = ({
     // Stays at the bottom while the fields scroll: above the mobile bottom nav (72px + safe area),
     // or above the home bar when the page is full screen and the nav is hidden.
     <div
-      className={`sticky flex flex-col gap-2 lg:bottom-6 ${fullScreen ? 'bottom-[calc(12px+env(safe-area-inset-bottom))]' : 'bottom-[calc(84px+env(safe-area-inset-bottom))]'}`}
+      className={`sticky flex flex-col gap-2 lg:bottom-6 ${fullScreen ? "bottom-[calc(12px+env(safe-area-inset-bottom))]" : "bottom-[calc(84px+env(safe-area-inset-bottom))]"}`}
     >
       {message && (
         <p role="alert" className="m-0 rounded-xl bg-surface px-3 py-2 text-sm font-bold text-danger">
@@ -128,7 +128,7 @@ export const FormPage = ({
         </p>
       )}
       <Button type="submit" size="lg" loading={pending}>
-        {pending ? 'Saving' : submitLabel}
+        {pending ? "Saving" : submitLabel}
       </Button>
     </div>
   )

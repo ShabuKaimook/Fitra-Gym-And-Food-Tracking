@@ -1,10 +1,10 @@
-import { Card } from '@/components/Card'
-import type { Macros } from '@/hooks/queries/useMacros'
-import { MACROS } from '@/constants/nutrients'
-import { Flame } from 'lucide-react'
-import { ProgressBar } from '@/components/ProgressBar'
-import { ProgressRing } from '@/components/ProgressRing'
-import { cardLabel, muted } from './ui'
+import { Card } from "@/components/Card"
+import type { Macros } from "@/hooks/queries/useMacros"
+import { MACROS } from "@/constants/nutrients"
+import { Flame } from "lucide-react"
+import { ProgressBar } from "@/components/ProgressBar"
+import { ProgressRing } from "@/components/ProgressRing"
+import { cardLabel, muted } from "./ui"
 
 /** null = nothing logged that day. */
 type Props = { calories: { eaten: number; target: number } | null; macros: Macros | null }
@@ -27,11 +27,11 @@ export const CaloriesCard = ({ calories, macros }: Props) => {
           max={calories?.target ?? 1}
           color="var(--color-primary)"
           // Nothing logged: a grey ring, so missing data doesn't look like an empty orange gauge.
-          trackColor={calories ? 'var(--color-primary-50)' : 'var(--color-line)'}
+          trackColor={calories ? "var(--color-primary-50)" : "var(--color-line)"}
           label={
             calories
               ? `${calories.eaten.toLocaleString()} of ${calories.target.toLocaleString()} kcal eaten`
-              : 'No calories logged'
+              : "No calories logged"
           }
         >
           <span className="grid place-content-center text-center">
@@ -61,7 +61,7 @@ export const CaloriesCard = ({ calories, macros }: Props) => {
                 <span className="text-sm font-bold [grid-area:name] lg:font-medium lg:text-ink-2">{label}</span>
                 <ProgressBar value={m?.grams ?? 0} max={m?.target ?? 1} color={color} className="[grid-area:bar]" />
                 <span className="text-right text-xs whitespace-nowrap text-ink-2 tabular-nums [grid-area:val]">
-                  {m ? `${m.grams} / ${m.target}g` : '–'}
+                  {m ? `${m.grams} / ${m.target}g` : "–"}
                 </span>
               </div>
             )

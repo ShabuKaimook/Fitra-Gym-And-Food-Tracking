@@ -1,5 +1,5 @@
-import { startOfToday, toDateKey } from '@/utils/date'
-import { useSearchParams } from 'react-router-dom'
+import { startOfToday, toDateKey } from "@/utils/date"
+import { useSearchParams } from "react-router-dom"
 
 // Reads ?date=YYYY-MM-DD (local time). Missing, invalid or future → today.
 export const parseDateParam = (param: string | null, today = startOfToday()) => {
@@ -15,7 +15,7 @@ export const parseDateParam = (param: string | null, today = startOfToday()) => 
 export const useSelectedDate = () => {
   const [params, setParams] = useSearchParams()
   const today = startOfToday()
-  const date = parseDateParam(params.get('date'), today)
+  const date = parseDateParam(params.get("date"), today)
   const isToday = date.getTime() === today.getTime()
 
   // Today or later → no param, so the URL stays clean.

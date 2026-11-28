@@ -1,9 +1,9 @@
-import { FormDialog, type DialogField } from '@/components/FormDialog'
-import { Skeleton } from '@/components/Skeleton'
-import { useState, type ComponentProps } from 'react'
-import { toast } from 'react-toastify'
-import { StatTile } from './StatTile'
-import { cardSkeleton } from './ui'
+import { FormDialog, type DialogField } from "@/components/FormDialog"
+import { Skeleton } from "@/components/Skeleton"
+import { useState, type ComponentProps } from "react"
+import { toast } from "react-toastify"
+import { StatTile } from "./StatTile"
+import { cardSkeleton } from "./ui"
 
 type Edit = {
   title: string
@@ -14,7 +14,7 @@ type Edit = {
   save: (values: Record<string, number>) => Promise<unknown>
 }
 
-type Props = Omit<ComponentProps<typeof StatTile>, 'onEdit' | 'className'> & {
+type Props = Omit<ComponentProps<typeof StatTile>, "onEdit" | "className"> & {
   loading: boolean
   /** Mobile placement as a full class Tailwind can find: '[grid-area:steps]', or 'max-lg:hidden' for a
    *  desktop-only tile. Desktop rows place tiles in order. */

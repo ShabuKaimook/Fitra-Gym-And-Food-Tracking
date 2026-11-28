@@ -1,4 +1,4 @@
-import { Dumbbell } from 'lucide-react'
+import { Dumbbell } from "lucide-react"
 
 // An exercise's small square picture: its photo, or a grey dumbbell placeholder.
 // shortcut: built-in exercises have no photos yet (1f note); they get one when the library does.

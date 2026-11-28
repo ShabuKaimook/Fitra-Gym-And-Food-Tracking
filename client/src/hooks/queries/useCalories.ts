@@ -1,8 +1,8 @@
-import { QUERY_KEYS } from '@/constants/queryKeys'
-import { FoodService } from '@/services/FoodService'
-import type { DailyCalories } from '@/services/FoodService/types/Food'
-import { toDateKey } from '@/utils/date'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { QUERY_KEYS } from "@/constants/queryKeys"
+import { FoodService } from "@/services/FoodService"
+import type { DailyCalories } from "@/services/FoodService/types/Food"
+import { toDateKey } from "@/utils/date"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 
 /** total is null when no day in the range has anything logged. */
 export const summarizeCalories = (days: DailyCalories[]) => ({

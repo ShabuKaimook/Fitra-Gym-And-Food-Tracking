@@ -1,9 +1,9 @@
-import { Badge } from '@/components/Badge'
-import { Card } from '@/components/Card'
-import { Button } from '@/components/Button'
-import { ProgressBar } from '@/components/ProgressBar'
-import type { TrainingPlan } from '@/services/WorkoutService/types/Workout'
-import { muted } from '@/pages/home/partials/ui'
+import { Badge } from "@/components/Badge"
+import { Card } from "@/components/Card"
+import { Button } from "@/components/Button"
+import { ProgressBar } from "@/components/ProgressBar"
+import type { TrainingPlan } from "@/services/WorkoutService/types/Workout"
+import { muted } from "@/pages/home/partials/ui"
 
 // The active plan (1e) and how far through it you are. Mobile: stacked. Desktop: one row.
 // plan null = no plan yet.

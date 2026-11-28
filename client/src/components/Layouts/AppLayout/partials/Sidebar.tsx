@@ -1,25 +1,25 @@
-import { IconButton } from '@/components/IconButton'
-import { ROUTE_PATHS } from '@/constants/routePaths'
-import { Activity, Dumbbell, House, Images, Moon, Settings, TrendingUp, Utensils } from 'lucide-react'
-import { Link, NavLink } from 'react-router-dom'
-import { avatar, USER, type NavItem } from './shared'
+import { IconButton } from "@/components/IconButton"
+import { ROUTE_PATHS } from "@/constants/routePaths"
+import { Activity, Dumbbell, House, Images, Moon, Settings, TrendingUp, Utensils } from "lucide-react"
+import { Link, NavLink } from "react-router-dom"
+import { avatar, USER, type NavItem } from "./shared"
 
 const SECTIONS: { section: string; items: NavItem[] }[] = [
   {
-    section: 'Menu',
+    section: "Menu",
     items: [
-      { to: ROUTE_PATHS.HOME, label: 'Home', icon: House },
-      { to: ROUTE_PATHS.GYM, label: 'Gym', icon: Dumbbell },
-      { to: ROUTE_PATHS.FOOD, label: 'Food', icon: Utensils },
+      { to: ROUTE_PATHS.HOME, label: "Home", icon: House },
+      { to: ROUTE_PATHS.GYM, label: "Gym", icon: Dumbbell },
+      { to: ROUTE_PATHS.FOOD, label: "Food", icon: Utensils },
     ],
   },
   {
-    section: 'Progress',
+    section: "Progress",
     items: [
-      { to: ROUTE_PATHS.ACTIVITY, label: 'Activity', icon: Activity },
-      { to: ROUTE_PATHS.RECOVERY, label: 'Recovery', icon: Moon },
-      { to: ROUTE_PATHS.BODY, label: 'Body & photos', icon: Images },
-      { to: ROUTE_PATHS.ANALYSIS, label: 'Analysis', icon: TrendingUp },
+      { to: ROUTE_PATHS.ACTIVITY, label: "Activity", icon: Activity },
+      { to: ROUTE_PATHS.RECOVERY, label: "Recovery", icon: Moon },
+      { to: ROUTE_PATHS.BODY, label: "Body & photos", icon: Images },
+      { to: ROUTE_PATHS.ANALYSIS, label: "Analysis", icon: TrendingUp },
     ],
   },
 ]
@@ -44,7 +44,7 @@ export const Sidebar = () => (
               key={to}
               to={to}
               className={({ isActive }) =>
-                `flex min-h-10 items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-bold ${isActive ? 'bg-primary-50 text-primary-ink [&_svg]:text-primary' : 'text-ink-2 hover:bg-surface-2'}`
+                `flex min-h-10 items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-bold ${isActive ? "bg-primary-50 text-primary-ink [&_svg]:text-primary" : "text-ink-2 hover:bg-surface-2"}`
               }
             >
               <Icon size={17} aria-hidden />

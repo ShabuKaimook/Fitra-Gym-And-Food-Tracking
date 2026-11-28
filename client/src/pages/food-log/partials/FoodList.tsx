@@ -1,11 +1,11 @@
-import { Card } from '@/components/Card'
-import { Skeleton } from '@/components/Skeleton'
-import type { Food } from '@/services/FoodService/types/Food'
-import { MACROS } from '@/constants/nutrients'
-import { Check, Plus } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { basisText, fmt } from '../food'
+import { Card } from "@/components/Card"
+import { Skeleton } from "@/components/Skeleton"
+import type { Food } from "@/services/FoodService/types/Food"
+import { MACROS } from "@/constants/nutrients"
+import { Check, Plus } from "lucide-react"
+import { useEffect, useState } from "react"
+import { Link } from "react-router-dom"
+import { basisText, fmt } from "../food"
 
 type Props = {
   foods: Food[] | undefined
@@ -36,7 +36,7 @@ export const FoodList = ({ foods, emptyText, foodUrl, onQuickAdd, adding }: Prop
           <li key={food.id} className="flex items-center rounded-2xl hover:bg-surface-2">
             <Link to={foodUrl(food)} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl py-2 pl-2 text-left">
               <img
-                src={food.image ?? '/illustrations/food-placeholder.svg'}
+                src={food.image ?? "/illustrations/food-placeholder.svg"}
                 alt=""
                 className="size-15 flex-none rounded-2xl object-cover"
               />
@@ -82,18 +82,18 @@ export const FoodList = ({ foods, emptyText, foodUrl, onQuickAdd, adding }: Prop
 // Phase lengths match spin-45, bump and unspin-45 in index.css. Timers, not animationend, so reduced motion
 // (no animation) still steps through and resets.
 const NEXT = {
-  spin: { to: 'bump', ms: 200 },
-  bump: { to: 'unspin', ms: 400 },
-  unspin: { to: 'idle', ms: 200 },
+  spin: { to: "bump", ms: 200 },
+  bump: { to: "unspin", ms: 400 },
+  unspin: { to: "idle", ms: 200 },
 } as const
-type Phase = 'idle' | keyof typeof NEXT
+type Phase = "idle" | keyof typeof NEXT
 
 // + that spins 45°, then turns into an orange check that bumps 1 → 1.3 → 1, then spins back from 45° to the outline +.
 const QuickAddButton = ({ name, disabled, onClick }: { name: string; disabled: boolean; onClick: () => void }) => {
-  const [phase, setPhase] = useState<Phase>('idle')
+  const [phase, setPhase] = useState<Phase>("idle")
 
   useEffect(() => {
-    if (phase === 'idle') return
+    if (phase === "idle") return
     const timer = setTimeout(() => setPhase(NEXT[phase].to), NEXT[phase].ms)
     return () => clearTimeout(timer)
   }, [phase])
@@ -104,17 +104,17 @@ const QuickAddButton = ({ name, disabled, onClick }: { name: string; disabled: b
       aria-label={`Quick add ${name}`}
       disabled={disabled}
       onClick={() => {
-        setPhase('spin')
+        setPhase("spin")
         onClick()
       }}
       className="grid size-18 flex-none place-items-center"
     >
       <span
         className={`grid size-6 place-items-center rounded-full border-2 border-primary motion-reduce:animate-none ${
-          phase === 'bump' ? 'animate-bump bg-primary text-on-primary' : 'text-primary'
+          phase === "bump" ? "animate-bump bg-primary text-on-primary" : "text-primary"
         }`}
       >
-        {phase === 'bump' ? (
+        {phase === "bump" ? (
           <Check size={14} strokeWidth={3} aria-hidden />
         ) : (
           <Plus
@@ -122,11 +122,11 @@ const QuickAddButton = ({ name, disabled, onClick }: { name: string; disabled: b
             strokeWidth={3}
             aria-hidden
             className={
-              phase === 'spin'
-                ? 'animate-spin-45 motion-reduce:animate-none'
-                : phase === 'unspin'
-                  ? 'animate-unspin-45 motion-reduce:animate-none'
-                  : ''
+              phase === "spin"
+                ? "animate-spin-45 motion-reduce:animate-none"
+                : phase === "unspin"
+                  ? "animate-unspin-45 motion-reduce:animate-none"
+                  : ""
             }
           />
         )}

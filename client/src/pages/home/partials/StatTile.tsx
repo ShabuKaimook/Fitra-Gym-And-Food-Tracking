@@ -1,11 +1,11 @@
-import { Card } from '@/components/Card'
-import { IconButton } from '@/components/IconButton'
-import { Button } from '@/components/Button'
-import { SquarePen, Plus, type LucideIcon } from 'lucide-react'
-import { ProgressBar } from '@/components/ProgressBar'
-import { muted } from './ui'
+import { Card } from "@/components/Card"
+import { IconButton } from "@/components/IconButton"
+import { Button } from "@/components/Button"
+import { SquarePen, Plus, type LucideIcon } from "lucide-react"
+import { ProgressBar } from "@/components/ProgressBar"
+import { muted } from "./ui"
 
-type Tone = 'activity' | 'water' | 'sleep'
+type Tone = "activity" | "water" | "sleep"
 
 type Props = {
   label: string
@@ -26,9 +26,9 @@ type Props = {
 
 // Full class names so Tailwind can find them.
 const ICON_TONE: Record<Tone, string> = {
-  activity: 'bg-activity-tint text-activity-ink',
-  water: 'bg-water-tint text-water-ink',
-  sleep: 'bg-sleep-tint text-sleep-ink',
+  activity: "bg-activity-tint text-activity-ink",
+  water: "bg-water-tint text-water-ink",
+  sleep: "bg-sleep-tint text-sleep-ink",
 }
 
 export const StatTile = ({
@@ -41,13 +41,13 @@ export const StatTile = ({
   tone,
   addLabel,
   onEdit,
-  className = '',
+  className = "",
 }: Props) => {
   const empty = value === null
-  const iconClass = tone && !empty ? ICON_TONE[tone] : 'bg-surface text-ink-2'
+  const iconClass = tone && !empty ? ICON_TONE[tone] : "bg-surface text-ink-2"
 
   return (
-    <Card as="section" tone={empty ? 'dashed' : 'default'} className={`flex min-w-0 flex-col gap-2 ${className}`}>
+    <Card as="section" tone={empty ? "dashed" : "default"} className={`flex min-w-0 flex-col gap-2 ${className}`}>
       <h2 className="m-0 flex items-center gap-2 text-sm font-bold">
         <span className={`grid size-7.5 flex-none place-items-center rounded-xl ${iconClass}`}>
           <Icon size={15} aria-hidden />
@@ -81,7 +81,7 @@ export const StatTile = ({
             {target && <span className={muted}> / {target}</span>}
           </div>
           {detail && <div className={muted}>{detail}</div>}
-          {progress && <ProgressBar {...progress} color={`var(--color-${tone ?? 'primary'})`} />}
+          {progress && <ProgressBar {...progress} color={`var(--color-${tone ?? "primary"})`} />}
         </>
       )}
     </Card>

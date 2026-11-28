@@ -1,11 +1,11 @@
-import { useFullScreen } from '@/hooks/useFullScreen'
-import { useModalScrollLock } from '@/hooks/useModalScrollLock'
-import { useRef, useState } from 'react'
-import { Outlet } from 'react-router-dom'
-import { BottomNav } from './partials/BottomNav'
-import { LogSheet } from './partials/LogSheet'
-import { Sidebar } from './partials/Sidebar'
-import { TopBar } from './partials/TopBar'
+import { useFullScreen } from "@/hooks/useFullScreen"
+import { useModalScrollLock } from "@/hooks/useModalScrollLock"
+import { useRef, useState } from "react"
+import { Outlet } from "react-router-dom"
+import { BottomNav } from "./partials/BottomNav"
+import { LogSheet } from "./partials/LogSheet"
+import { Sidebar } from "./partials/Sidebar"
+import { TopBar } from "./partials/TopBar"
 
 /** Passed to pages through <Outlet context>; read it with TopBarTitle. */
 export type AppLayoutContext = { titleSlot: HTMLElement | null }
@@ -26,7 +26,7 @@ export const AppLayout = () => {
       <div className="min-w-0">
         <TopBar setTitleSlot={setTitleSlot} />
         <main
-          className={`mx-auto max-w-300 px-4 pt-5 lg:px-8 lg:pt-6 lg:pb-8 ${fullScreen ? 'pb-[calc(16px+env(safe-area-inset-bottom))]' : 'pb-[calc(96px+env(safe-area-inset-bottom))]'}`}
+          className={`mx-auto max-w-300 px-4 pt-5 lg:px-8 lg:pt-6 lg:pb-8 ${fullScreen ? "pb-[calc(16px+env(safe-area-inset-bottom))]" : "pb-[calc(96px+env(safe-area-inset-bottom))]"}`}
         >
           <Outlet context={{ titleSlot } satisfies AppLayoutContext} />
         </main>

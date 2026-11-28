@@ -1,7 +1,7 @@
-import { QUERY_KEYS } from '@/constants/queryKeys'
-import { HealthService } from '@/services/HealthService'
-import { toDateKey } from '@/utils/date'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { QUERY_KEYS } from "@/constants/queryKeys"
+import { HealthService } from "@/services/HealthService"
+import { toDateKey } from "@/utils/date"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 // Energy score (1–10) on `date`. data null = not rated that day.
 export const useEnergy = (date: Date) => {

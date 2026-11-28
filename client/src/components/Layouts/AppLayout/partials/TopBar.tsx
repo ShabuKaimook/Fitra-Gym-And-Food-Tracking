@@ -1,5 +1,5 @@
-import { LogMenu } from './LogMenu'
-import { avatar, USER } from './shared'
+import { LogMenu } from "./LogMenu"
+import { avatar, USER } from "./shared"
 
 type Props = {
   /** Receives the left-side element; pages fill it through TopBarTitle. */

@@ -1,7 +1,7 @@
-import { QUERY_KEYS } from '@/constants/queryKeys'
-import { WorkoutService } from '@/services/WorkoutService'
-import { toDateKey } from '@/utils/date'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { QUERY_KEYS } from "@/constants/queryKeys"
+import { WorkoutService } from "@/services/WorkoutService"
+import { toDateKey } from "@/utils/date"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 // The plan being followed. data null = none.
 export const useActivePlan = () =>
@@ -26,7 +26,7 @@ export const useUpdateSplit = () => {
 // Plans built on the split, so saving can ask which to update.
 export const usePlansUsingSplit = (splitId: string | undefined) =>
   useQuery({
-    queryKey: QUERY_KEYS.plansUsingSplit(splitId ?? ''),
+    queryKey: QUERY_KEYS.plansUsingSplit(splitId ?? ""),
     queryFn: ({ signal }) => WorkoutService.getPlansUsingSplit(splitId!, { signal }),
     enabled: splitId !== undefined,
   })

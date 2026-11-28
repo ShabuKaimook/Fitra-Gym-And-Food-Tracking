@@ -1,23 +1,23 @@
-import { cn } from 'cn'
-import { Badge } from '@/components/Badge'
-import { Button } from '@/components/Button'
-import { Card } from '@/components/Card'
-import { Dialog } from '@/components/Dialog'
-import { ExerciseThumb } from '@/components/ExerciseThumb'
-import { Field, input } from '@/components/Form'
-import { IconButton } from '@/components/IconButton'
-import { ListItem } from '@/components/ListItem'
-import { NotFound } from '@/components/NotFound'
-import { ProgressBar } from '@/components/ProgressBar'
-import { ProgressRing } from '@/components/ProgressRing'
-import { SearchInput } from '@/components/SearchInput'
-import { Sheet } from '@/components/Sheet'
-import { Skeleton } from '@/components/Skeleton'
-import { Spinner } from '@/components/Spinner'
-import { ToggleChip } from '@/components/ToggleChip'
-import { ChevronLeft, ChevronRight, LayoutList, Plus, SquarePen, Star, X } from 'lucide-react'
-import { useState } from 'react'
-import { Caption, Demo, Section } from './Section'
+import { cn } from "cn"
+import { Badge } from "@/components/Badge"
+import { Button } from "@/components/Button"
+import { Card } from "@/components/Card"
+import { Dialog } from "@/components/Dialog"
+import { ExerciseThumb } from "@/components/ExerciseThumb"
+import { Field, input } from "@/components/Form"
+import { IconButton } from "@/components/IconButton"
+import { ListItem } from "@/components/ListItem"
+import { NotFound } from "@/components/NotFound"
+import { ProgressBar } from "@/components/ProgressBar"
+import { ProgressRing } from "@/components/ProgressRing"
+import { SearchInput } from "@/components/SearchInput"
+import { Sheet } from "@/components/Sheet"
+import { Skeleton } from "@/components/Skeleton"
+import { Spinner } from "@/components/Spinner"
+import { ToggleChip } from "@/components/ToggleChip"
+import { ChevronLeft, ChevronRight, LayoutList, Plus, SquarePen, Star, X } from "lucide-react"
+import { useState } from "react"
+import { Caption, Demo, Section } from "./Section"
 
 const Row = ({ children }: { children: React.ReactNode }) => (
   <div className="flex flex-wrap items-center gap-3">{children}</div>
@@ -32,7 +32,7 @@ const Item = ({ label, children }: { label: string; children: React.ReactNode })
 const Buttons = () => (
   <Section title="Buttons" id="ds-buttons">
     <Demo name="Button" from="@/components/Button">
-      {(['primary', 'outline', 'soft', 'ghost'] as const).map((variant) => (
+      {(["primary", "outline", "soft", "ghost"] as const).map((variant) => (
         <Row key={variant}>
           <span className="w-16 text-sm font-bold text-ink-2">{variant}</span>
           <Item label="Default">
@@ -124,27 +124,27 @@ const Buttons = () => (
 )
 
 const Selection = () => {
-  const [muscles, setMuscles] = useState(['Back'])
-  const [tab, setTab] = useState('all')
+  const [muscles, setMuscles] = useState(["Back"])
+  const [tab, setTab] = useState("all")
   const toggle = (m: string) => setMuscles((ms) => (ms.includes(m) ? ms.filter((x) => x !== m) : [...ms, m]))
   return (
     <Section title="Chips and badges" id="ds-chips">
       <Demo name="ToggleChip" from="@/components/ToggleChip">
         <div role="group" aria-label="Muscle demo" className="flex flex-wrap gap-1.5">
-          <ToggleChip on={muscles.includes('Fav')} onClick={() => toggle('Fav')}>
+          <ToggleChip on={muscles.includes("Fav")} onClick={() => toggle("Fav")}>
             <Star size={13} aria-hidden />
             Favourites
           </ToggleChip>
-          {['Chest', 'Back', 'Shoulders', 'Legs'].map((m) => (
+          {["Chest", "Back", "Shoulders", "Legs"].map((m) => (
             <ToggleChip key={m} on={muscles.includes(m)} onClick={() => toggle(m)}>
               {m}
             </ToggleChip>
           ))}
         </div>
         <div role="group" aria-label="Show demo" className="flex gap-1.5">
-          {['all', 'recent'].map((t) => (
+          {["all", "recent"].map((t) => (
             <ToggleChip key={t} size="sm" on={tab === t} onClick={() => setTab(t)}>
-              {t === 'all' ? 'All' : 'Recent'}
+              {t === "all" ? "All" : "Recent"}
             </ToggleChip>
           ))}
           <Caption>size="sm"</Caption>
@@ -168,7 +168,7 @@ const Selection = () => {
 }
 
 const Forms = () => {
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState("")
   return (
     <Section title="Forms" id="ds-forms">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -184,7 +184,7 @@ const Forms = () => {
         </Demo>
         <Demo name="Error" from="shown after the user leaves it empty">
           <Field label="Steps">
-            <input className={cn(input, 'border-2 border-danger')} aria-invalid placeholder="Required" />
+            <input className={cn(input, "border-2 border-danger")} aria-invalid placeholder="Required" />
           </Field>
           <span className="text-sm font-bold text-danger">Enter your steps</span>
         </Demo>
@@ -216,10 +216,10 @@ const Surfaces = () => (
   <Section title="Cards and lists" id="ds-cards">
     <Demo name="Card" from="@/components/Card">
       <div className="grid gap-3 sm:grid-cols-3">
-        {(['default', 'muted', 'dashed'] as const).map((tone) => (
+        {(["default", "muted", "dashed"] as const).map((tone) => (
           <Card key={tone} tone={tone} className="flex min-h-24 flex-col gap-1">
             <span className="text-sm font-bold">tone="{tone}"</span>
-            <Caption>{tone === 'default' ? 'Most cards' : tone === 'muted' ? 'Side panel' : 'Not recorded'}</Caption>
+            <Caption>{tone === "default" ? "Most cards" : tone === "muted" ? "Side panel" : "Not recorded"}</Caption>
           </Card>
         ))}
       </div>
@@ -327,20 +327,20 @@ const Feedback = () => (
 )
 
 const Overlays = () => {
-  const [open, setOpen] = useState<'dialog' | 'sheet' | null>(null)
+  const [open, setOpen] = useState<"dialog" | "sheet" | null>(null)
   return (
     <Section title="Overlays and empty states" id="ds-overlays">
       <Demo name="Dialog and Sheet" from="@/components/Dialog · @/components/Sheet">
         <Row>
-          <Button variant="outline" onClick={() => setOpen('dialog')}>
+          <Button variant="outline" onClick={() => setOpen("dialog")}>
             Open Dialog
           </Button>
-          <Button variant="outline" onClick={() => setOpen('sheet')}>
+          <Button variant="outline" onClick={() => setOpen("sheet")}>
             Open Sheet
           </Button>
         </Row>
       </Demo>
-      {open === 'dialog' && (
+      {open === "dialog" && (
         <Dialog title="Copy to other days" subtitle="Mon, Upper, 3 exercises" onClose={() => setOpen(null)}>
           {(close) => (
             <div className="grid grid-cols-2 gap-2">
@@ -352,7 +352,7 @@ const Overlays = () => {
           )}
         </Dialog>
       )}
-      {open === 'sheet' && (
+      {open === "sheet" && (
         <Sheet label="Demo sheet" onClose={() => setOpen(null)}>
           {(close) => (
             <div className="flex flex-col gap-4 p-4">

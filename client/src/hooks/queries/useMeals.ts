@@ -1,7 +1,7 @@
-import { QUERY_KEYS } from '@/constants/queryKeys'
-import { FoodService } from '@/services/FoodService'
-import type { Meal } from '@/services/FoodService/types/Food'
-import { useQuery } from '@tanstack/react-query'
+import { QUERY_KEYS } from "@/constants/queryKeys"
+import { FoodService } from "@/services/FoodService"
+import type { Meal } from "@/services/FoodService/types/Food"
+import { useQuery } from "@tanstack/react-query"
 
 // Meal groups in day order. Fetched once per session: they don't change while the app runs.
 export const useMeals = () =>
@@ -12,4 +12,4 @@ export const useMeals = () =>
   })
 
 // "Lunch" for 'lunch'; '' until the meals load.
-export const useMealLabel = (meal: Meal) => useMeals().data?.find((m) => m.id === meal)?.label ?? ''
+export const useMealLabel = (meal: Meal) => useMeals().data?.find((m) => m.id === meal)?.label ?? ""

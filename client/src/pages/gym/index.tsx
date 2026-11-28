@@ -1,17 +1,17 @@
-import { Button } from '@/components/Button'
-import { Skeleton } from '@/components/Skeleton'
-import { TopBarTitle } from '@/components/TopBarTitle'
-import { useActivePlan, useLastSession, useSplits, useTemplates } from '@/hooks/queries/useGym'
-import { usePlannedWorkout } from '@/hooks/queries/usePlannedWorkout'
-import { muted } from '@/pages/home/partials/ui'
-import { startOfToday } from '@/utils/date'
-import { ROUTE_PATHS } from '@/constants/routePaths'
-import { Link } from 'react-router-dom'
-import { History, Plus } from 'lucide-react'
-import { GymLinks } from './partials/GymLinks'
-import { PlanCard } from './partials/PlanCard'
-import { SplitsRail } from './partials/SplitsRail'
-import { TodayPlanCard } from './partials/TodayPlanCard'
+import { Button } from "@/components/Button"
+import { Skeleton } from "@/components/Skeleton"
+import { TopBarTitle } from "@/components/TopBarTitle"
+import { useActivePlan, useLastSession, useSplits, useTemplates } from "@/hooks/queries/useGym"
+import { usePlannedWorkout } from "@/hooks/queries/usePlannedWorkout"
+import { muted } from "@/pages/home/partials/ui"
+import { startOfToday } from "@/utils/date"
+import { ROUTE_PATHS } from "@/constants/routePaths"
+import { Link } from "react-router-dom"
+import { History, Plus } from "lucide-react"
+import { GymLinks } from "./partials/GymLinks"
+import { PlanCard } from "./partials/PlanCard"
+import { SplitsRail } from "./partials/SplitsRail"
+import { TodayPlanCard } from "./partials/TodayPlanCard"
 
 // Gym overview (wireframe 1e): today's workout, the active plan, splits, then templates and the library.
 // shortcut: the buttons here (start workout, edit plan, templates…) do nothing yet; wire each to its

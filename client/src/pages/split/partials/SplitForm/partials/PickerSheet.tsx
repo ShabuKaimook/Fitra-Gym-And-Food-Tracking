@@ -1,10 +1,10 @@
-import { IconButton } from '@/components/IconButton'
-import { X } from 'lucide-react'
-import { Sheet } from '@/components/Sheet'
-import { type ComponentProps } from 'react'
-import { ExercisePicker } from './ExercisePicker'
+import { IconButton } from "@/components/IconButton"
+import { X } from "lucide-react"
+import { Sheet } from "@/components/Sheet"
+import { type ComponentProps } from "react"
+import { ExercisePicker } from "./ExercisePicker"
 
-type Props = Omit<ComponentProps<typeof ExercisePicker>, 'header'> & { onClose: () => void }
+type Props = Omit<ComponentProps<typeof ExercisePicker>, "header"> & { onClose: () => void }
 
 // Mobile: the picker as a full-screen sheet over the builder (desktop docks it beside the day instead).
 // Mount it only while open: it opens on mount, and onClose is the parent's cue to unmount.

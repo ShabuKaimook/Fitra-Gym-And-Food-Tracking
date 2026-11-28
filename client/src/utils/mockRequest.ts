@@ -1,5 +1,5 @@
-import type { RequestOptions } from '@/types/api/RequestOptions'
-import type { DateKey } from '@/utils/date'
+import type { RequestOptions } from "@/types/api/RequestOptions"
+import type { DateKey } from "@/utils/date"
 
 type Dated = { date: DateKey }
 
@@ -18,7 +18,7 @@ export const lastBefore = <T extends Dated>(rows: T[], date: DateKey) =>
 export const mockRequest = <T>(data: T, options?: RequestOptions) =>
   new Promise<T>((resolve, reject) => {
     const timer = setTimeout(() => resolve(structuredClone(data)), 300)
-    options?.signal?.addEventListener('abort', () => {
+    options?.signal?.addEventListener("abort", () => {
       clearTimeout(timer)
       reject(options.signal!.reason)
     })

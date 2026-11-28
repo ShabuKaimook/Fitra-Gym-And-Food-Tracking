@@ -1,4 +1,4 @@
-import { useMatches } from 'react-router-dom'
+import { useMatches } from "react-router-dom"
 
 /** Set on a route as `handle` (see router). */
 export type RouteHandle = { fullScreen?: boolean }

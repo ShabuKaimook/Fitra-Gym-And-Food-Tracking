@@ -1,6 +1,6 @@
-import { ListItem } from '@/components/ListItem'
-import type { WorkoutSession } from '@/services/WorkoutService/types/Workout'
-import { ChevronRight, History, LayoutList, Library, type LucideIcon } from 'lucide-react'
+import { ListItem } from "@/components/ListItem"
+import type { WorkoutSession } from "@/services/WorkoutService/types/Workout"
+import { ChevronRight, History, LayoutList, Library, type LucideIcon } from "lucide-react"
 
 type Props = {
   templates: number | undefined
@@ -8,7 +8,7 @@ type Props = {
 }
 
 const shortDate = (date: string) =>
-  new Date(`${date}T00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' })
+  new Date(`${date}T00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric" })
 
 // Templates, the exercise library and (desktop; mobile has History in the header) workout history,
 // as tappable rows. Counts show once loaded.
@@ -17,7 +17,7 @@ export const GymLinks = ({ templates, lastSession }: Props) => (
     <LinkRow
       icon={LayoutList}
       title="Templates"
-      detail={templates === undefined ? '' : `${templates} saved workout${templates === 1 ? '' : 's'}`}
+      detail={templates === undefined ? "" : `${templates} saved workout${templates === 1 ? "" : "s"}`}
     />
     <LinkRow icon={Library} title="Exercise library" detail="Browse or create exercises" />
     <LinkRow
@@ -28,8 +28,8 @@ export const GymLinks = ({ templates, lastSession }: Props) => (
         lastSession
           ? `Last: ${lastSession.name}, ${shortDate(lastSession.date)}`
           : lastSession === null
-            ? 'No workouts yet'
-            : ''
+            ? "No workouts yet"
+            : ""
       }
     />
   </div>
@@ -37,7 +37,7 @@ export const GymLinks = ({ templates, lastSession }: Props) => (
 
 type RowProps = { icon: LucideIcon; title: string; detail: string; className?: string }
 
-const LinkRow = ({ icon: Icon, title, detail, className = '' }: RowProps) => (
+const LinkRow = ({ icon: Icon, title, detail, className = "" }: RowProps) => (
   <ListItem
     as="button"
     type="button"

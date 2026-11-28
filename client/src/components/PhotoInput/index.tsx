@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode } from "react"
 
 type Props = {
   /** Read by screen readers on the hidden file input. */
@@ -10,7 +10,7 @@ type Props = {
 
 // Tap target that opens the photo library or camera. The real input is hidden but still takes keyboard focus.
 // className must position it (relative or absolute): the sr-only input is placed against it.
-export const PhotoInput = ({ label, onPick, className = '', children }: Props) => (
+export const PhotoInput = ({ label, onPick, className = "", children }: Props) => (
   <label className={`cursor-pointer has-focus-visible:outline-2 ${className}`}>
     {children}
     <input
@@ -20,9 +20,9 @@ export const PhotoInput = ({ label, onPick, className = '', children }: Props) =
       className="sr-only"
       onChange={(e) => {
         const file = e.target.files?.[0]
-        e.target.value = '' // so picking the same file again still fires change
+        e.target.value = "" // so picking the same file again still fires change
         // shortcut: the object URL lives only in this tab, like the in-memory mock; upload the file once the API exists.
-        if (file?.type.startsWith('image/')) onPick(URL.createObjectURL(file))
+        if (file?.type.startsWith("image/")) onPick(URL.createObjectURL(file))
       }}
     />
   </label>

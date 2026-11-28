@@ -1,7 +1,7 @@
-import { IconButton } from '@/components/IconButton'
-import { cn } from 'cn'
-import { X } from 'lucide-react'
-import { useEffect, useId, useLayoutEffect, useState, type ReactNode } from 'react'
+import { IconButton } from "@/components/IconButton"
+import { cn } from "cn"
+import { X } from "lucide-react"
+import { useEffect, useId, useLayoutEffect, useState, type ReactNode } from "react"
 
 type Props = {
   title: string
@@ -28,7 +28,7 @@ export const Dialog = ({ title, subtitle, onClose, children, className }: Props)
   useLayoutEffect(() => {
     if (!dialog) return
     dialog.showModal()
-    dialog.querySelector('input')?.focus()
+    dialog.querySelector("input")?.focus()
   }, [dialog])
 
   // --kb = how much of the page the keyboard covers, so the phone sheet's bottom sits on top of it.
@@ -37,15 +37,15 @@ export const Dialog = ({ title, subtitle, onClose, children, className }: Props)
     if (!vv || !dialog) return
     const update = () =>
       dialog.style.setProperty(
-        '--kb',
+        "--kb",
         `${Math.max(0, document.documentElement.clientHeight - vv.offsetTop - vv.height)}px`,
       )
     update()
-    vv.addEventListener('resize', update)
-    vv.addEventListener('scroll', update)
+    vv.addEventListener("resize", update)
+    vv.addEventListener("scroll", update)
     return () => {
-      vv.removeEventListener('resize', update)
-      vv.removeEventListener('scroll', update)
+      vv.removeEventListener("resize", update)
+      vv.removeEventListener("scroll", update)
     }
   }, [dialog])
 
@@ -54,7 +54,7 @@ export const Dialog = ({ title, subtitle, onClose, children, className }: Props)
       ref={setDialog}
       aria-labelledby={titleId}
       className={cn(
-        'm-auto w-[calc(100%-2rem)] max-w-sm rounded-4xl bg-surface p-5 text-ink shadow-float backdrop:animate-fade-in backdrop:bg-ink/40 motion-reduce:backdrop:animate-none max-sm:mt-auto max-sm:mb-[calc(var(--kb,0px)+8px)] max-sm:w-[calc(100%-1rem)] max-sm:max-w-none',
+        "m-auto w-[calc(100%-2rem)] max-w-sm rounded-4xl bg-surface p-5 text-ink shadow-float backdrop:animate-fade-in backdrop:bg-ink/40 motion-reduce:backdrop:animate-none max-sm:mt-auto max-sm:mb-[calc(var(--kb,0px)+8px)] max-sm:w-[calc(100%-1rem)] max-sm:max-w-none",
         className,
       )}
       // A click on the dialog itself (not its content) is a click on the backdrop.
@@ -73,7 +73,7 @@ export const Dialog = ({ title, subtitle, onClose, children, className }: Props)
             <X size={18} aria-hidden />
           </IconButton>
         </div>
-        {typeof children === 'function' ? children(close) : children}
+        {typeof children === "function" ? children(close) : children}
       </div>
     </dialog>
   )

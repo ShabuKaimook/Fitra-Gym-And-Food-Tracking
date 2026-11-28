@@ -1,15 +1,15 @@
-import { ExerciseThumb } from '@/components/ExerciseThumb'
-import { ListItem } from '@/components/ListItem'
-import { Card } from '@/components/Card'
-import { IconButton } from '@/components/IconButton'
-import { inputBase } from '@/components/Form'
-import type { Exercise, SplitDay } from '@/services/WorkoutService/types/Workout'
-import { WEEKDAYS } from '@/utils/date'
-import { ScrollRail } from '@/components/ScrollRail'
-import { Copy, Plus, X } from 'lucide-react'
-import { useId, useState } from 'react'
-import { dayLabel } from '@/pages/split/split'
-import { CopyDayDialog } from './CopyDayDialog'
+import { ExerciseThumb } from "@/components/ExerciseThumb"
+import { ListItem } from "@/components/ListItem"
+import { Card } from "@/components/Card"
+import { IconButton } from "@/components/IconButton"
+import { inputBase } from "@/components/Form"
+import type { Exercise, SplitDay } from "@/services/WorkoutService/types/Workout"
+import { WEEKDAYS } from "@/utils/date"
+import { ScrollRail } from "@/components/ScrollRail"
+import { Copy, Plus, X } from "lucide-react"
+import { useId, useState } from "react"
+import { dayLabel } from "@/pages/split/split"
+import { CopyDayDialog } from "./CopyDayDialog"
 
 type Props = {
   days: (SplitDay | null)[]
@@ -53,8 +53,8 @@ export const DayEditor = ({
               onClick={() => onSelect(i)}
               className={`flex min-h-11 flex-none snap-start items-baseline gap-1.5 rounded-2xl border px-4 py-2.5 ${
                 i === selected
-                  ? 'border-primary bg-primary text-on-primary'
-                  : 'border-line bg-surface text-ink-2 hover:bg-surface-2'
+                  ? "border-primary bg-primary text-on-primary"
+                  : "border-line bg-surface text-ink-2 hover:bg-surface-2"
               }`}
             >
               <b className="text-sm font-extrabold">{WEEKDAYS[i]}</b>

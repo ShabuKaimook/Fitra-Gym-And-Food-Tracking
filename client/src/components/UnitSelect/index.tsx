@@ -7,8 +7,8 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
-import type { UnitId } from '@/services/FoodService/types/Food'
+} from "@/components/ui/select"
+import type { UnitId } from "@/services/FoodService/types/Food"
 
 export type UnitOption = { value: UnitId; label: string; hint?: string }
 
@@ -18,9 +18,9 @@ type Props = {
   /** Shown in order with separators between; empty groups are skipped. */
   groups: { label?: string; options: UnitOption[] }[]
   className?: string
-  align?: 'start' | 'end'
-  'aria-label'?: string
-  'aria-labelledby'?: string
+  align?: "start" | "end"
+  "aria-label"?: string
+  "aria-labelledby"?: string
 }
 
 // Unit dropdown shared by the food log amount (1j) and the new food card.

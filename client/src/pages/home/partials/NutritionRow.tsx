@@ -1,11 +1,11 @@
-import type { summarizeCalories } from '@/hooks/queries/useCalories'
-import type { Macros } from '@/hooks/queries/useMacros'
-import type { Micronutrient } from '@/services/FoodService/types/Food'
-import type { Loadable } from '@/types/Loadable'
-import { CaloriesCard } from './CaloriesCard'
-import { Skeleton } from '@/components/Skeleton'
-import { MicronutrientsCard } from './MicronutrientsCard'
-import { cardSkeleton, row } from './ui'
+import type { summarizeCalories } from "@/hooks/queries/useCalories"
+import type { Macros } from "@/hooks/queries/useMacros"
+import type { Micronutrient } from "@/services/FoodService/types/Food"
+import type { Loadable } from "@/types/Loadable"
+import { CaloriesCard } from "./CaloriesCard"
+import { Skeleton } from "@/components/Skeleton"
+import { MicronutrientsCard } from "./MicronutrientsCard"
+import { cardSkeleton, row } from "./ui"
 
 type Props = {
   calories: Loadable<ReturnType<typeof summarizeCalories>>

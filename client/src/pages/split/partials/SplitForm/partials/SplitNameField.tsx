@@ -1,4 +1,4 @@
-import { inputBase } from '@/components/Form'
+import { inputBase } from "@/components/Form"
 
 type Props = {
   value: string
@@ -19,7 +19,7 @@ export const SplitNameField = ({ value, onChange, copyOf }: Props) => (
       <span className="text-sm font-bold text-ink-2">Split name</span>
       <input
         // White on the grey page; inputBase's own grey is swapped out, not overridden (CSS order would win).
-        className={`${inputBase.replace('bg-surface-2', 'bg-surface')} min-h-11 text-base font-bold`}
+        className={`${inputBase.replace("bg-surface-2", "bg-surface")} min-h-11 text-base font-bold`}
         required
         // Spaces only would pass `required` but save an empty name.
         pattern=".*\S.*"

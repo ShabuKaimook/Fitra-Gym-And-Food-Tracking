@@ -1,7 +1,7 @@
-import { QUERY_KEYS } from '@/constants/queryKeys'
-import { WorkoutService } from '@/services/WorkoutService'
-import { toDateKey } from '@/utils/date'
-import { useQuery } from '@tanstack/react-query'
+import { QUERY_KEYS } from "@/constants/queryKeys"
+import { WorkoutService } from "@/services/WorkoutService"
+import { toDateKey } from "@/utils/date"
+import { useQuery } from "@tanstack/react-query"
 
 // The workout planned for `date`. data null = rest day.
 export const usePlannedWorkout = (date: Date) => {

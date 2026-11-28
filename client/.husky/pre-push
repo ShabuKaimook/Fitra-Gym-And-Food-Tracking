@@ -1,0 +1,2 @@
+# Whole project before it leaves the machine: type check, then ESLint on everything.
+cd client && bun run typecheck && bun run lint

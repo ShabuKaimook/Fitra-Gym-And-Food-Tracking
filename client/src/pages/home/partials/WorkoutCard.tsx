@@ -1,7 +1,7 @@
-import { Button } from '@/components/Button'
-import { Play } from 'lucide-react'
-import type { PlannedWorkout } from '@/services/WorkoutService/types/Workout'
-import { muted } from './ui'
+import { Button } from "@/components/Button"
+import { Play } from "lucide-react"
+import type { PlannedWorkout } from "@/services/WorkoutService/types/Workout"
+import { muted } from "./ui"
 
 type Props = { workout: PlannedWorkout; isToday: boolean }
 
@@ -11,7 +11,7 @@ export const WorkoutCard = ({ workout, isToday }: Props) => (
     aria-labelledby="workout-title"
   >
     <div>
-      <div className="text-xs font-bold text-primary-ink">{isToday ? "Today's workout" : 'Workout'}</div>
+      <div className="text-xs font-bold text-primary-ink">{isToday ? "Today's workout" : "Workout"}</div>
       <h2 id="workout-title" className="m-0 text-xl leading-6.5 font-extrabold tracking-tight">
         {workout.name}
       </h2>

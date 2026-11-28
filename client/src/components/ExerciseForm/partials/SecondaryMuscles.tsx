@@ -1,6 +1,6 @@
-import { ToggleChip } from '@/components/ToggleChip'
-import type { SecondaryMuscle } from '@/services/WorkoutService/types/Workout'
-import { useState } from 'react'
+import { ToggleChip } from "@/components/ToggleChip"
+import type { SecondaryMuscle } from "@/services/WorkoutService/types/Workout"
+import { useState } from "react"
 
 type Props = { options: SecondaryMuscle[]; value: SecondaryMuscle[]; onToggle: (m: SecondaryMuscle) => void }
 
@@ -25,7 +25,7 @@ export const SecondaryMuscles = ({ options, value, onToggle }: Props) => {
           onClick={() => setAll((a) => !a)}
           className="min-h-9 rounded-full px-3 text-sm font-bold text-primary-ink hover:bg-primary-50"
         >
-          {all ? 'Fewer' : '+ More'}
+          {all ? "Fewer" : "+ More"}
         </button>
       </div>
     </fieldset>

@@ -1,26 +1,26 @@
-import { ROUTE_PATHS } from '@/constants/routePaths'
-import { Bike, Droplets, Dumbbell, Moon, Plus, Scale, Utensils, type LucideIcon } from 'lucide-react'
-import { useEffect, useRef } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Button } from '@/components/Button'
-import { useTodayWater } from './useTodayWater'
+import { ROUTE_PATHS } from "@/constants/routePaths"
+import { Bike, Droplets, Dumbbell, Moon, Plus, Scale, Utensils, type LucideIcon } from "lucide-react"
+import { useEffect, useRef } from "react"
+import { Link, useNavigate } from "react-router-dom"
+import { Button } from "@/components/Button"
+import { useTodayWater } from "./useTodayWater"
 
 // shortcut: items without a log form yet open their module's page; link each to its form once built.
 const ITEMS: { label: string; to: string; icon: LucideIcon; key: string }[] = [
-  { label: 'Food', to: ROUTE_PATHS.FOOD_LOG, icon: Utensils, key: 'f' },
-  { label: 'Start workout', to: ROUTE_PATHS.GYM, icon: Dumbbell, key: 'w' },
-  { label: 'Cardio or steps', to: ROUTE_PATHS.ACTIVITY, icon: Bike, key: 'c' },
-  { label: 'Body weight', to: ROUTE_PATHS.BODY, icon: Scale, key: 'b' },
-  { label: 'Sleep', to: ROUTE_PATHS.RECOVERY, icon: Moon, key: 's' },
+  { label: "Food", to: ROUTE_PATHS.FOOD_LOG, icon: Utensils, key: "f" },
+  { label: "Start workout", to: ROUTE_PATHS.GYM, icon: Dumbbell, key: "w" },
+  { label: "Cardio or steps", to: ROUTE_PATHS.ACTIVITY, icon: Bike, key: "c" },
+  { label: "Body weight", to: ROUTE_PATHS.BODY, icon: Scale, key: "b" },
+  { label: "Sleep", to: ROUTE_PATHS.RECOVERY, icon: Moon, key: "s" },
 ]
 
-const kbd = 'rounded-sm border border-line bg-surface-2 px-1.5 text-xs font-medium text-ink-2'
+const kbd = "rounded-sm border border-line bg-surface-2 px-1.5 text-xs font-medium text-ink-2"
 // Drops in on open (keyframe, works in every browser); fades back out on close where the browser
 // supports transition-discrete (Chrome/Edge), elsewhere it just disappears.
 const menuMotion =
-  'animate-menu-in opacity-0 -translate-y-1.5 open:opacity-100 open:translate-y-0 transition-[opacity,translate,overlay,display] transition-discrete duration-150 ease-out motion-reduce:animate-none motion-reduce:transition-none'
+  "animate-menu-in opacity-0 -translate-y-1.5 open:opacity-100 open:translate-y-0 transition-[opacity,translate,overlay,display] transition-discrete duration-150 ease-out motion-reduce:animate-none motion-reduce:transition-none"
 
-const waterChip = 'min-h-8 rounded-full bg-water-tint px-3 text-xs font-bold text-water-ink hover:bg-water-tint'
+const waterChip = "min-h-8 rounded-full bg-water-tint px-3 text-xs font-bold text-water-ink hover:bg-water-tint"
 
 // Desktop logging hub (1d): the top bar's Log button opens a popover. The native popover API
 // gives light dismiss and Esc. L toggles it; while open, each item's letter opens it.
@@ -34,24 +34,24 @@ export const LogMenu = () => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
       if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return
       // The top bar only shows from lg (64rem); mobile uses the sheet.
-      if (!window.matchMedia('(min-width: 64rem)').matches) return
+      if (!window.matchMedia("(min-width: 64rem)").matches) return
       const menu = menuRef.current
       if (!menu) return
       const key = e.key.toLowerCase()
-      if (key === 'l') {
+      if (key === "l") {
         e.preventDefault()
         menu.togglePopover()
         return
       }
-      const item = menu.matches(':popover-open') && ITEMS.find((i) => i.key === key)
+      const item = menu.matches(":popover-open") && ITEMS.find((i) => i.key === key)
       if (item) {
         e.preventDefault()
         menu.hidePopover()
         navigate(item.to)
       }
     }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    document.addEventListener("keydown", onKey)
+    return () => document.removeEventListener("keydown", onKey)
   }, [navigate])
 
   return (

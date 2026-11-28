@@ -1,4 +1,4 @@
-import type { DateKey } from '@/utils/date'
+import type { DateKey } from "@/utils/date"
 
 /** quality: 1–10, null = not rated. */
 export type DailySleep = { date: DateKey; minutes: number; target: number; quality: number | null }

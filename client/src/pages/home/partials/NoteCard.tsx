@@ -1,8 +1,8 @@
-import { Card } from '@/components/Card'
-import { Button } from '@/components/Button'
-import { NotebookPen } from 'lucide-react'
-import { useId, useState } from 'react'
-import { cardLabel } from './ui'
+import { Card } from "@/components/Card"
+import { Button } from "@/components/Button"
+import { NotebookPen } from "lucide-react"
+import { useId, useState } from "react"
+import { cardLabel } from "./ui"
 
 type Props = { note: string; saving: boolean; onSave: (note: string) => void }
 
@@ -42,7 +42,7 @@ export const NoteCard = ({ note, saving, onSave }: Props) => {
             Discard
           </Button>
           <Button type="submit" size="sm" loading={saving}>
-            {saving ? 'Saving' : 'Save note'}
+            {saving ? "Saving" : "Save note"}
           </Button>
         </div>
       )}

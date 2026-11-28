@@ -1,9 +1,9 @@
-import { Button } from '@/components/Button'
-import { Field, input } from '@/components/Form'
-import { useInlineValidation } from '@/hooks/useInlineValidation'
-import { capAtMax, numbersOnly } from '@/utils/numbersOnly'
-import { Dialog } from '@/components/Dialog'
-import { useState } from 'react'
+import { Button } from "@/components/Button"
+import { Field, input } from "@/components/Form"
+import { useInlineValidation } from "@/hooks/useInlineValidation"
+import { capAtMax, numbersOnly } from "@/utils/numbersOnly"
+import { Dialog } from "@/components/Dialog"
+import { useState } from "react"
 
 export type DialogField = {
   name: string
@@ -31,7 +31,7 @@ type Props = {
 
 // Dialog with number fields laid out in rows. Mount it only while open: it opens on mount, and onClose
 // is the parent's cue to unmount.
-export const FormDialog = ({ title, rows, initial = {}, submitLabel = 'Save', saving, onSave, onClose }: Props) => {
+export const FormDialog = ({ title, rows, initial = {}, submitLabel = "Save", saving, onSave, onClose }: Props) => {
   const [values, setValues] = useState(initial)
   const { attach, message, clear } = useInlineValidation()
 
@@ -57,13 +57,13 @@ export const FormDialog = ({ title, rows, initial = {}, submitLabel = 'Save', sa
                 <Field key={name} label={label} unit={unit}>
                   <input
                     type="number"
-                    inputMode={step < 1 ? 'decimal' : 'numeric'}
+                    inputMode={step < 1 ? "decimal" : "numeric"}
                     onBeforeInput={numbersOnly}
                     min={min}
                     max={max}
                     step={step}
                     required
-                    value={values[name] ?? ''}
+                    value={values[name] ?? ""}
                     onChange={capAtMax((e) => setValues((v) => ({ ...v, [name]: e.target.value })))}
                     className={input}
                   />

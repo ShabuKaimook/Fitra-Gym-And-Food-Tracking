@@ -1,21 +1,21 @@
-import { MICROS } from '@/constants/nutrients'
-import { ROUTE_PATHS } from '@/constants/routePaths'
-import { useCreateFood, useUpdateFood } from '@/hooks/queries/useFoods'
-import { fmt, nutrientsFor } from '@/pages/food-log/food'
-import { useFoodLog } from '@/pages/food-log/hooks/useFoodLog'
-import type { Food } from '@/services/FoodService/types/Food'
-import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { toast } from 'react-toastify'
-import type { MicroValues } from '../partials/MicronutrientsBox'
+import { MICROS } from "@/constants/nutrients"
+import { ROUTE_PATHS } from "@/constants/routePaths"
+import { useCreateFood, useUpdateFood } from "@/hooks/queries/useFoods"
+import { fmt, nutrientsFor } from "@/pages/food-log/food"
+import { useFoodLog } from "@/pages/food-log/hooks/useFoodLog"
+import type { Food } from "@/services/FoodService/types/Food"
+import { useState } from "react"
+import { useNavigate, useSearchParams } from "react-router-dom"
+import { toast } from "react-toastify"
+import type { MicroValues } from "../partials/MicronutrientsBox"
 
-export type MacroKey = 'calories' | 'protein' | 'carbs' | 'fat'
+export type MacroKey = "calories" | "protein" | "carbs" | "fat"
 type Change = { target: { value: string } }
 
 // Blank stays null (no data), never 0.
-const optionalNumber = (v: string) => (v === '' ? null : Number(v))
+const optionalNumber = (v: string) => (v === "" ? null : Number(v))
 // null (no data) shows as blank, the same way it was typed. fmt trims float noise from scaling.
-const text = (v: number | null | undefined) => (v == null ? '' : fmt(v))
+const text = (v: number | null | undefined) => (v == null ? "" : fmt(v))
 
 // State and saving for the food form. New food (no `food`): Save creates it, then opens it filled in.
 // Existing food: "Nutrition per" is the amount eaten and scales every nutrient by the food's ratio;
@@ -41,9 +41,9 @@ export const useFoodForm = (food?: Food) => {
     ),
   )
   const [form, setForm] = useState({
-    name: food?.name ?? params.get('name') ?? '',
-    per: food ? String(food.per) : '100',
-    unit: food?.unit ?? ('g' as Food['unit']),
+    name: food?.name ?? params.get("name") ?? "",
+    per: food ? String(food.per) : "100",
+    unit: food?.unit ?? ("g" as Food["unit"]),
     calories: text(food?.nutrients.calories),
     protein: text(food?.nutrients.protein),
     carbs: text(food?.nutrients.carbs),
@@ -51,7 +51,7 @@ export const useFoodForm = (food?: Food) => {
   })
 
   const setName = (e: Change) => setForm((f) => ({ ...f, name: e.target.value }))
-  const setUnit = (unit: Food['unit']) => setForm((f) => ({ ...f, unit }))
+  const setUnit = (unit: Food["unit"]) => setForm((f) => ({ ...f, unit }))
   const setMacro = (key: MacroKey) => (e: Change) => {
     setForm((f) => ({ ...f, [key]: e.target.value }))
     setDirty(true)
@@ -97,7 +97,7 @@ export const useFoodForm = (food?: Food) => {
   }
 
   const logUrl = `${ROUTE_PATHS.FOOD_LOG}?${new URLSearchParams({ meal })}`
-  const notSaved = () => toast.error('Food not saved, try again')
+  const notSaved = () => toast.error("Food not saved, try again")
 
   const save = () => {
     if (!food) {
@@ -127,7 +127,7 @@ export const useFoodForm = (food?: Food) => {
     image,
     meal,
     logUrl,
-    submitLabel: food ? `Add to ${mealLabel}` : 'Save',
+    submitLabel: food ? `Add to ${mealLabel}` : "Save",
     pending: createFood.isPending || updateFood.isPending || adding,
     setName,
     setPer,

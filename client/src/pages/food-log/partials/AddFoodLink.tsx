@@ -1,5 +1,5 @@
-import { Plus } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Plus } from "lucide-react"
+import { Link } from "react-router-dom"
 
 // "+ Add food": opens the New food form.
 export const AddFoodLink = ({ to }: { to: string }) => (

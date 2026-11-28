@@ -1,10 +1,10 @@
-import { IconButton } from '@/components/IconButton'
-import { MealPicker } from '@/components/MealPicker'
-import { TopBarTitle } from '@/components/TopBarTitle'
-import { ROUTE_PATHS } from '@/constants/routePaths'
-import { ChevronLeft } from 'lucide-react'
-import type { Meal } from '@/services/FoodService/types/Food'
-import { useMealLabel } from '@/hooks/queries/useMeals'
+import { IconButton } from "@/components/IconButton"
+import { MealPicker } from "@/components/MealPicker"
+import { TopBarTitle } from "@/components/TopBarTitle"
+import { ROUTE_PATHS } from "@/constants/routePaths"
+import { ChevronLeft } from "lucide-react"
+import type { Meal } from "@/services/FoodService/types/Food"
+import { useMealLabel } from "@/hooks/queries/useMeals"
 
 type Props = { meal: Meal; onMeal: (meal: Meal) => void }
 

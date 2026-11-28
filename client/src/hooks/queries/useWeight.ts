@@ -1,7 +1,7 @@
-import { QUERY_KEYS } from '@/constants/queryKeys'
-import { HealthService } from '@/services/HealthService'
-import { toDateKey } from '@/utils/date'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { QUERY_KEYS } from "@/constants/queryKeys"
+import { HealthService } from "@/services/HealthService"
+import { toDateKey } from "@/utils/date"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 // Body weight logged on `date`. data null = not weighed that day.
 export const useWeight = (date: Date) => {
@@ -28,6 +28,6 @@ export const useSetWeight = (date: Date) => {
   return useMutation({
     mutationFn: (kg: number) => HealthService.setWeight({ date: key, kg }),
     // Every weight query: a change can also be another day's "previous".
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['weight'] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["weight"] }),
   })
 }

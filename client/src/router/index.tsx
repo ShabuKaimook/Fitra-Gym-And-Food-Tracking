@@ -1,10 +1,10 @@
-import { AppLayout } from '@/components/Layouts/AppLayout'
-import { RouteError } from '@/components/RouteError'
-import { MAIN_ROUTE_ID, ROUTE_PATHS } from '@/constants/routePaths'
-import type { RouteHandle } from '@/hooks/useFullScreen'
-import type { ComponentType } from 'react'
-import type { NonIndexRouteObject, RouteObject } from 'react-router-dom'
-import { createBrowserRouter, Navigate } from 'react-router-dom'
+import { AppLayout } from "@/components/Layouts/AppLayout"
+import { RouteError } from "@/components/RouteError"
+import { MAIN_ROUTE_ID, ROUTE_PATHS } from "@/constants/routePaths"
+import type { RouteHandle } from "@/hooks/useFullScreen"
+import type { ComponentType } from "react"
+import type { NonIndexRouteObject, RouteObject } from "react-router-dom"
+import { createBrowserRouter, Navigate } from "react-router-dom"
 
 type PageLoader = () => Promise<{ default: ComponentType }>
 
@@ -29,17 +29,17 @@ export const router = createBrowserRouter([
     HydrateFallback: () => null,
     children: [
       redirect(ROUTE_PATHS.ROOT, ROUTE_PATHS.HOME),
-      page(ROUTE_PATHS.HOME, () => import('@/pages/home')),
-      page(ROUTE_PATHS.GYM, () => import('@/pages/gym')),
-      page(ROUTE_PATHS.SPLIT_NEW, () => import('@/pages/split/new'), { fullScreen: true }),
-      page(ROUTE_PATHS.SPLIT_EDIT, () => import('@/pages/split/edit'), { fullScreen: true }),
-      page(ROUTE_PATHS.EXERCISE_NEW, () => import('@/pages/exercise/new'), { fullScreen: true }),
-      page(ROUTE_PATHS.FOOD_LOG, () => import('@/pages/food-log')),
-      page(ROUTE_PATHS.FOOD_NEW, () => import('@/pages/food-new'), { fullScreen: true }),
-      page(ROUTE_PATHS.FOOD_EDIT, () => import('@/pages/food-edit'), { fullScreen: true }),
+      page(ROUTE_PATHS.HOME, () => import("@/pages/home")),
+      page(ROUTE_PATHS.GYM, () => import("@/pages/gym")),
+      page(ROUTE_PATHS.SPLIT_NEW, () => import("@/pages/split/new"), { fullScreen: true }),
+      page(ROUTE_PATHS.SPLIT_EDIT, () => import("@/pages/split/edit"), { fullScreen: true }),
+      page(ROUTE_PATHS.EXERCISE_NEW, () => import("@/pages/exercise/new"), { fullScreen: true }),
+      page(ROUTE_PATHS.FOOD_LOG, () => import("@/pages/food-log")),
+      page(ROUTE_PATHS.FOOD_NEW, () => import("@/pages/food-new"), { fullScreen: true }),
+      page(ROUTE_PATHS.FOOD_EDIT, () => import("@/pages/food-edit"), { fullScreen: true }),
       // Dev only: import.meta.env.DEV is false in production builds, so this page isn't even bundled there.
-      ...(import.meta.env.DEV ? [page(ROUTE_PATHS.DEV_DESIGN_SYSTEM, () => import('@/pages/dev/design-system'))] : []),
-      page(ROUTE_PATHS.NOT_FOUND, () => import('@/pages/not-found')),
+      ...(import.meta.env.DEV ? [page(ROUTE_PATHS.DEV_DESIGN_SYSTEM, () => import("@/pages/dev/design-system"))] : []),
+      page(ROUTE_PATHS.NOT_FOUND, () => import("@/pages/not-found")),
     ],
   },
 ])

@@ -1,7 +1,7 @@
-import { IconButton } from '@/components/IconButton'
-import { Button } from '@/components/Button'
-import { TopBarTitle } from '@/components/TopBarTitle'
-import { ChevronLeft } from 'lucide-react'
+import { IconButton } from "@/components/IconButton"
+import { Button } from "@/components/Button"
+import { TopBarTitle } from "@/components/TopBarTitle"
+import { ChevronLeft } from "lucide-react"
 
 type Props = {
   title: string
@@ -35,7 +35,7 @@ export const EditorHeader = ({ title, crumb, backTo, formId, saving, saveLabel }
       </Button>
       <Button type="submit" form={formId} loading={saving} className="max-lg:min-h-10">
         {saving ? (
-          'Saving'
+          "Saving"
         ) : (
           <>
             <span className="max-lg:hidden">{saveLabel}</span>

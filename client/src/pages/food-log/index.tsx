@@ -1,30 +1,30 @@
-import { SearchInput } from '@/components/SearchInput'
-import { ROUTE_PATHS } from '@/constants/routePaths'
-import { useFoodSearch, useRecentFoods } from '@/hooks/queries/useFoods'
-import { useDeferredValue, useState } from 'react'
-import { useFoodLog } from './hooks/useFoodLog'
-import { AddFoodLink } from './partials/AddFoodLink'
-import { FilterChips } from './partials/FilterChips'
-import { FoodList } from './partials/FoodList'
-import { SearchHeader } from './partials/SearchHeader'
+import { SearchInput } from "@/components/SearchInput"
+import { ROUTE_PATHS } from "@/constants/routePaths"
+import { useFoodSearch, useRecentFoods } from "@/hooks/queries/useFoods"
+import { useDeferredValue, useState } from "react"
+import { useFoodLog } from "./hooks/useFoodLog"
+import { AddFoodLink } from "./partials/AddFoodLink"
+import { FilterChips } from "./partials/FilterChips"
+import { FoodList } from "./partials/FoodList"
+import { SearchHeader } from "./partials/SearchHeader"
 
 const TABS = [
-  { value: 'all', label: 'All' },
-  { value: 'recent', label: 'Recent' },
+  { value: "all", label: "All" },
+  { value: "recent", label: "Recent" },
 ] as const
 
 // Food log (wireframe 1j): search, then a food opens its form to set the amount and add it to a meal.
 const FoodLogPage = () => {
   const log = useFoodLog()
   const { meal } = log
-  const [query, setQuery] = useState('')
-  const [tab, setTab] = useState<'all' | 'recent'>('all')
+  const [query, setQuery] = useState("")
+  const [tab, setTab] = useState<"all" | "recent">("all")
   const search = useFoodSearch(useDeferredValue(query))
   const recent = useRecentFoods()
 
   const q = query.trim().toLowerCase()
   const foods =
-    tab === 'all' ? search.data : recent.data?.filter((f) => `${f.name} ${f.brand ?? ''}`.toLowerCase().includes(q))
+    tab === "all" ? search.data : recent.data?.filter((f) => `${f.name} ${f.brand ?? ""}`.toLowerCase().includes(q))
   const newFoodUrl = `${ROUTE_PATHS.FOOD_NEW}?${new URLSearchParams({ meal, ...(q && { name: query.trim() }) })}`
 
   return (
@@ -45,7 +45,7 @@ const FoodLogPage = () => {
 
         <FoodList
           foods={foods}
-          emptyText={tab === 'recent' && !q ? 'Nothing logged yet' : `No foods match “${query.trim()}”`}
+          emptyText={tab === "recent" && !q ? "Nothing logged yet" : `No foods match “${query.trim()}”`}
           foodUrl={(f) => `${ROUTE_PATHS.FOOD_EDIT}?${new URLSearchParams({ food: f.id, meal })}`}
           onQuickAdd={log.quickAdd}
           adding={log.adding}

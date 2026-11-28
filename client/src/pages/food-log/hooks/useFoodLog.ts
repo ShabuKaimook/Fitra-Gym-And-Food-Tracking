@@ -1,16 +1,16 @@
-import { useAddFood } from '@/hooks/queries/useAddFood'
-import type { Food, Meal } from '@/services/FoodService/types/Food'
-import { startOfToday, toDateKey } from '@/utils/date'
-import { useMealLabel } from '@/hooks/queries/useMeals'
-import { useUnits } from '@/hooks/queries/useUnits'
-import { useSearchParams } from 'react-router-dom'
-import { toast } from 'react-toastify'
-import { defaultAmount, nutrientsFor, parseMeal, toBase, type AmountUnit } from '../food'
+import { useAddFood } from "@/hooks/queries/useAddFood"
+import type { Food, Meal } from "@/services/FoodService/types/Food"
+import { startOfToday, toDateKey } from "@/utils/date"
+import { useMealLabel } from "@/hooks/queries/useMeals"
+import { useUnits } from "@/hooks/queries/useUnits"
+import { useSearchParams } from "react-router-dom"
+import { toast } from "react-toastify"
+import { defaultAmount, nutrientsFor, parseMeal, toBase, type AmountUnit } from "../food"
 
 // Meal lives in the URL (?meal=lunch) so refresh keeps it. Used by the food log and the food form.
 export const useFoodLog = () => {
   const [params, setParams] = useSearchParams()
-  const meal = parseMeal(params.get('meal'))
+  const meal = parseMeal(params.get("meal"))
   const mealLabel = useMealLabel(meal)
   const units = useUnits().data
   const addFood = useAddFood()
@@ -18,7 +18,7 @@ export const useFoodLog = () => {
   const setMeal = (m: Meal) =>
     setParams(
       (p) => {
-        p.set('meal', m)
+        p.set("meal", m)
         return p
       },
       { replace: true },

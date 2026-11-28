@@ -1,15 +1,15 @@
-import { ROUTE_PATHS } from '@/constants/routePaths'
-import { ChartNoAxesColumn, Dumbbell, House, Plus, Utensils } from 'lucide-react'
-import { NavLink } from 'react-router-dom'
-import type { NavItem } from './shared'
+import { ROUTE_PATHS } from "@/constants/routePaths"
+import { ChartNoAxesColumn, Dumbbell, House, Plus, Utensils } from "lucide-react"
+import { NavLink } from "react-router-dom"
+import type { NavItem } from "./shared"
 
 const LEFT: NavItem[] = [
-  { to: ROUTE_PATHS.HOME, label: 'Home', icon: House },
-  { to: ROUTE_PATHS.GYM, label: 'Gym', icon: Dumbbell },
+  { to: ROUTE_PATHS.HOME, label: "Home", icon: House },
+  { to: ROUTE_PATHS.GYM, label: "Gym", icon: Dumbbell },
 ]
 const RIGHT: NavItem[] = [
-  { to: ROUTE_PATHS.FOOD, label: 'Food', icon: Utensils },
-  { to: ROUTE_PATHS.ANALYSIS, label: 'Progress', icon: ChartNoAxesColumn },
+  { to: ROUTE_PATHS.FOOD, label: "Food", icon: Utensils },
+  { to: ROUTE_PATHS.ANALYSIS, label: "Progress", icon: ChartNoAxesColumn },
 ]
 
 const link = ({ to, label, icon: Icon }: NavItem) => (
@@ -17,7 +17,7 @@ const link = ({ to, label, icon: Icon }: NavItem) => (
     key={to}
     to={to}
     className={({ isActive }) =>
-      `flex min-h-11 min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-0.5 text-xs leading-3.5 font-bold ${isActive ? 'text-ink [&_svg]:text-primary' : 'text-ink-2'}`
+      `flex min-h-11 min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-0.5 text-xs leading-3.5 font-bold ${isActive ? "text-ink [&_svg]:text-primary" : "text-ink-2"}`
     }
   >
     <Icon size={20} aria-hidden />
@@ -35,7 +35,7 @@ type Props = {
 // Mobile only (below lg): two links each side of a raised + button.
 export const BottomNav = ({ onLog, hidden }: Props) => (
   <nav
-    className={`fixed inset-x-0 bottom-0 ${hidden ? 'hidden' : 'flex'} h-[calc(72px+env(safe-area-inset-bottom))] items-center border-t border-line bg-surface px-2 pb-[env(safe-area-inset-bottom)] lg:hidden`}
+    className={`fixed inset-x-0 bottom-0 ${hidden ? "hidden" : "flex"} h-[calc(72px+env(safe-area-inset-bottom))] items-center border-t border-line bg-surface px-2 pb-[env(safe-area-inset-bottom)] lg:hidden`}
     aria-label="Main"
   >
     {LEFT.map(link)}

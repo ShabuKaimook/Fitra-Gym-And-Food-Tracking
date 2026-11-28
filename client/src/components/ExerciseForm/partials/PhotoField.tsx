@@ -1,12 +1,12 @@
-import { PhotoInput } from '@/components/PhotoInput'
-import { ImagePlus } from 'lucide-react'
+import { PhotoInput } from "@/components/PhotoInput"
+import { ImagePlus } from "lucide-react"
 
 type Props = { photo: string | undefined; onPick: (url: string) => void }
 
 // Optional photo of the exercise (e.g. the machine), shown as its thumbnail everywhere it's listed.
 export const PhotoField = ({ photo, onPick }: Props) => (
   <PhotoInput
-    label={photo ? 'Change photo' : 'Add photo'}
+    label={photo ? "Change photo" : "Add photo"}
     onPick={onPick}
     className="relative flex size-24 flex-none flex-col items-center justify-center gap-1 overflow-hidden rounded-2xl border border-dashed border-ink-3 bg-surface text-xs font-bold text-ink-2 hover:bg-surface-2"
   >

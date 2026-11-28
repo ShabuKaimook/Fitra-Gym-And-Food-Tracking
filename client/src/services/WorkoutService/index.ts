@@ -1,9 +1,17 @@
-import type { RequestOptions } from '@/types/api/RequestOptions'
-import type { DateKey } from '@/utils/date'
-import { lastBefore, mockRequest, onDate } from '@/utils/mockRequest'
-import { EXERCISE_OPTIONS, EXERCISES, PLANS, SESSIONS, SPLITS, TEMPLATES, WORKOUTS } from '../mockData'
-import { planScheduleAfter } from './plans'
-import type { Exercise, ExerciseOptions, PlannedWorkout, Split, TrainingPlan, WorkoutSession, WorkoutTemplate } from './types/Workout'
+import type { RequestOptions } from "@/types/api/RequestOptions"
+import type { DateKey } from "@/utils/date"
+import { lastBefore, mockRequest, onDate } from "@/utils/mockRequest"
+import { EXERCISE_OPTIONS, EXERCISES, PLANS, SESSIONS, SPLITS, TEMPLATES, WORKOUTS } from "../mockData"
+import { planScheduleAfter } from "./plans"
+import type {
+  Exercise,
+  ExerciseOptions,
+  PlannedWorkout,
+  Split,
+  TrainingPlan,
+  WorkoutSession,
+  WorkoutTemplate,
+} from "./types/Workout"
 
 export const WorkoutService = {
   /** null = rest day, nothing planned. */
@@ -12,7 +20,7 @@ export const WorkoutService = {
 
   /** The plan being followed; null = none. */
   getActivePlan: async (options?: RequestOptions): Promise<TrainingPlan | null> =>
-    mockRequest(PLANS.find((p) => p.status === 'active') ?? null, options),
+    mockRequest(PLANS.find((p) => p.status === "active") ?? null, options),
 
   /** Every plan built on the split, whatever its status. */
   getPlansUsingSplit: async (splitId: string, options?: RequestOptions): Promise<TrainingPlan[]> =>
@@ -45,7 +53,7 @@ export const WorkoutService = {
   updateSplit: async (split: Split): Promise<Split> => {
     // shortcut: in-memory mock (lost on reload); the API will own this.
     const i = SPLITS.findIndex((s) => s.id === split.id)
-    if (i === -1 || SPLITS[i].kind !== 'custom') throw new Error(`Split ${split.id} can't be edited`)
+    if (i === -1 || SPLITS[i].kind !== "custom") throw new Error(`Split ${split.id} can't be edited`)
     SPLITS[i] = split
     return mockRequest(split)
   },
@@ -53,20 +61,20 @@ export const WorkoutService = {
   /** The user's own splits first, then the built-in ones. */
   getSplits: async (options?: RequestOptions): Promise<Split[]> =>
     mockRequest(
-      [...SPLITS].sort((a, b) => Number(a.kind === 'builtin') - Number(b.kind === 'builtin')),
+      [...SPLITS].sort((a, b) => Number(a.kind === "builtin") - Number(b.kind === "builtin")),
       options,
     ),
 
   /** Saves a new split of the user's own. */
-  createSplit: async (split: Omit<Split, 'id' | 'kind'>): Promise<Split> => {
+  createSplit: async (split: Omit<Split, "id" | "kind">): Promise<Split> => {
     // shortcut: in-memory mock (lost on reload); the API will own this.
-    const created: Split = { ...split, id: crypto.randomUUID(), kind: 'custom' }
+    const created: Split = { ...split, id: crypto.randomUUID(), kind: "custom" }
     SPLITS.push(created)
     return mockRequest(created)
   },
 
   /** Saves an exercise of the user's own (1n). */
-  createExercise: async (exercise: Omit<Exercise, 'id' | 'custom' | 'favourite'>): Promise<Exercise> => {
+  createExercise: async (exercise: Omit<Exercise, "id" | "custom" | "favourite">): Promise<Exercise> => {
     // shortcut: in-memory mock (lost on reload); the API will own this.
     const created: Exercise = { ...exercise, id: crypto.randomUUID(), custom: true, favourite: false }
     EXERCISES.push(created)

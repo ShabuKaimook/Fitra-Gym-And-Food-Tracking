@@ -1,9 +1,9 @@
-import type { SplitDay } from '@/services/WorkoutService/types/Workout'
-import { WEEKDAYS } from '@/utils/date'
-import { Info } from 'lucide-react'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { useRef, useState } from 'react'
-import { dayLabel } from '@/pages/split/split'
+import type { SplitDay } from "@/services/WorkoutService/types/Workout"
+import { WEEKDAYS } from "@/utils/date"
+import { Info } from "lucide-react"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { useRef, useState } from "react"
+import { dayLabel } from "@/pages/split/split"
 
 type Props = { days: (SplitDay | null)[]; onToggle: (i: number) => void }
 
@@ -11,7 +11,7 @@ type Props = { days: (SplitDay | null)[]; onToggle: (i: number) => void }
 export const WeekRow = ({ days, onToggle }: Props) => {
   const trainingCount = days.filter(Boolean).length
   const [showHint, setShowHint] = useState(false)
-  const lastPointer = useRef('mouse')
+  const lastPointer = useRef("mouse")
   // Open or not when the press began; null for a click with no press (keyboard Enter / Space).
   const openOnPress = useRef<boolean | null>(null)
   return (
@@ -22,7 +22,7 @@ export const WeekRow = ({ days, onToggle }: Props) => {
           open={showHint}
           // Radix opens it on hover and focus; a tap also focuses the button, so only a mouse may open it
           // that way. Taps toggle it in onClick. Closing (tap outside, Esc, mouse away) always goes through.
-          onOpenChange={(open) => (!open || lastPointer.current === 'mouse') && setShowHint(open)}
+          onOpenChange={(open) => (!open || lastPointer.current === "mouse") && setShowHint(open)}
         >
           <TooltipTrigger asChild>
             <button
@@ -41,7 +41,7 @@ export const WeekRow = ({ days, onToggle }: Props) => {
                 setShowHint(!(openOnPress.current ?? showHint))
                 openOnPress.current = null
               }}
-              className={`-my-2 ml-0.5 grid size-8 place-items-center rounded-full hover:bg-surface-2 ${showHint ? 'text-primary-ink' : 'text-ink-3'}`}
+              className={`-my-2 ml-0.5 grid size-8 place-items-center rounded-full hover:bg-surface-2 ${showHint ? "text-primary-ink" : "text-ink-3"}`}
             >
               <Info size={15} aria-hidden />
             </button>
@@ -56,15 +56,15 @@ export const WeekRow = ({ days, onToggle }: Props) => {
             key={WEEKDAYS[i]}
             type="button"
             aria-pressed={!!day}
-            aria-label={`${WEEKDAYS[i]}, ${day ? dayLabel(days, i) : 'rest'}`}
+            aria-label={`${WEEKDAYS[i]}, ${day ? dayLabel(days, i) : "rest"}`}
             onClick={() => onToggle(i)}
             className={`flex min-h-13 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl border px-0.5 ${
-              day ? 'border-primary-100 bg-primary-50 text-primary-ink' : 'border-dashed border-ink-3 text-ink-2'
+              day ? "border-primary-100 bg-primary-50 text-primary-ink" : "border-dashed border-ink-3 text-ink-2"
             }`}
           >
             <b className="text-sm">{WEEKDAYS[i]}</b>
             <small className="w-full truncate text-center text-xs font-medium">
-              {day ? dayLabel(days, i) : 'Rest'}
+              {day ? dayLabel(days, i) : "Rest"}
             </small>
           </button>
         ))}

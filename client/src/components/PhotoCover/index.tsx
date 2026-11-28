@@ -1,5 +1,5 @@
-import { PhotoInput } from '@/components/PhotoInput'
-import { ImagePlus } from 'lucide-react'
+import { PhotoInput } from "@/components/PhotoInput"
+import { ImagePlus } from "lucide-react"
 
 type Props = {
   /** The picked photo; missing = `fallback`. */
@@ -12,11 +12,11 @@ type Props = {
 // A cover image (e.g. FormPage's `cover`) with an "Add photo" / "Change photo" button at its bottom right.
 // The parent must be positioned (FormPage's cover band is).
 export const PhotoCover = ({ image, fallback, onPick }: Props) => {
-  const label = image ? 'Change photo' : 'Add photo'
+  const label = image ? "Change photo" : "Add photo"
   return (
     <>
       {/* The illustration's subject sits low, so anchor it to the bottom; photos stay centred. */}
-      <img src={image ?? fallback} alt="" className={`size-full object-cover ${image ? '' : 'object-bottom'}`} />
+      <img src={image ?? fallback} alt="" className={`size-full object-cover ${image ? "" : "object-bottom"}`} />
       <PhotoInput
         label={label}
         onPick={onPick}

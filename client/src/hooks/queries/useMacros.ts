@@ -1,10 +1,10 @@
-import { QUERY_KEYS } from '@/constants/queryKeys'
-import { FoodService } from '@/services/FoodService'
-import type { DailyMacros, MacroAmount } from '@/services/FoodService/types/Food'
-import { toDateKey } from '@/utils/date'
-import { useQuery } from '@tanstack/react-query'
+import { QUERY_KEYS } from "@/constants/queryKeys"
+import { FoodService } from "@/services/FoodService"
+import type { DailyMacros, MacroAmount } from "@/services/FoodService/types/Food"
+import { toDateKey } from "@/utils/date"
+import { useQuery } from "@tanstack/react-query"
 
-export type Macros = Record<'protein' | 'carbs' | 'fat', MacroAmount>
+export type Macros = Record<"protein" | "carbs" | "fat", MacroAmount>
 
 const add = (a: MacroAmount, b: MacroAmount): MacroAmount => ({ grams: a.grams + b.grams, target: a.target + b.target })
 

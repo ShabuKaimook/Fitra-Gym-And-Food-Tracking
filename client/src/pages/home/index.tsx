@@ -1,22 +1,22 @@
-import { WeekStrip } from '@/components/WeekStrip'
-import { useActivity } from '@/hooks/queries/useActivity'
-import { useCalories } from '@/hooks/queries/useCalories'
-import { useEnergy } from '@/hooks/queries/useEnergy'
-import { useMacros } from '@/hooks/queries/useMacros'
-import { useMicronutrients } from '@/hooks/queries/useMicronutrients'
-import { useNote } from '@/hooks/queries/useNote'
-import { usePlannedWorkout } from '@/hooks/queries/usePlannedWorkout'
-import { useRecovery } from '@/hooks/queries/useRecovery'
-import { useSleep } from '@/hooks/queries/useSleep'
-import { usePreviousWaist, useWaist } from '@/hooks/queries/useWaist'
-import { useWater } from '@/hooks/queries/useWater'
-import { usePreviousWeight, useWeight } from '@/hooks/queries/useWeight'
-import { useSelectedDate } from './hooks/useSelectedDate'
-import { CheckInRow } from './partials/CheckInRow'
-import { DayHeader } from './partials/DayHeader'
-import { NutritionRow } from './partials/NutritionRow'
-import { StatsRow } from './partials/StatsRow'
-import { WorkoutNotesRow } from './partials/WorkoutNotesRow'
+import { WeekStrip } from "@/components/WeekStrip"
+import { useActivity } from "@/hooks/queries/useActivity"
+import { useCalories } from "@/hooks/queries/useCalories"
+import { useEnergy } from "@/hooks/queries/useEnergy"
+import { useMacros } from "@/hooks/queries/useMacros"
+import { useMicronutrients } from "@/hooks/queries/useMicronutrients"
+import { useNote } from "@/hooks/queries/useNote"
+import { usePlannedWorkout } from "@/hooks/queries/usePlannedWorkout"
+import { useRecovery } from "@/hooks/queries/useRecovery"
+import { useSleep } from "@/hooks/queries/useSleep"
+import { usePreviousWaist, useWaist } from "@/hooks/queries/useWaist"
+import { useWater } from "@/hooks/queries/useWater"
+import { usePreviousWeight, useWeight } from "@/hooks/queries/useWeight"
+import { useSelectedDate } from "./hooks/useSelectedDate"
+import { CheckInRow } from "./partials/CheckInRow"
+import { DayHeader } from "./partials/DayHeader"
+import { NutritionRow } from "./partials/NutritionRow"
+import { StatsRow } from "./partials/StatsRow"
+import { WorkoutNotesRow } from "./partials/WorkoutNotesRow"
 
 // Home (wireframe 1a): the page fetches, each row renders its cards or their skeletons.
 const HomePage = () => {

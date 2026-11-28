@@ -1,7 +1,7 @@
-import { QUERY_KEYS } from '@/constants/queryKeys'
-import { HealthService } from '@/services/HealthService'
-import { toDateKey } from '@/utils/date'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { QUERY_KEYS } from "@/constants/queryKeys"
+import { HealthService } from "@/services/HealthService"
+import { toDateKey } from "@/utils/date"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 // Steps and cardio on `date`. data null = nothing recorded.
 export const useActivity = (date: Date) => {

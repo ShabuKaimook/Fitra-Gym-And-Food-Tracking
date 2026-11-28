@@ -1,12 +1,12 @@
-import { inputBase } from '@/components/Form'
-import { useExerciseOptions } from '@/hooks/queries/useGym'
-import type { Exercise, ExerciseOptions } from '@/services/WorkoutService/types/Workout'
-import type { ReactNode } from 'react'
-import { useExerciseForm } from './hooks/useExerciseForm'
-import { ExercisePreview } from './partials/ExercisePreview'
-import { OptionSelect } from './partials/OptionSelect'
-import { PhotoField } from './partials/PhotoField'
-import { SecondaryMuscles } from './partials/SecondaryMuscles'
+import { inputBase } from "@/components/Form"
+import { useExerciseOptions } from "@/hooks/queries/useGym"
+import type { Exercise, ExerciseOptions } from "@/services/WorkoutService/types/Workout"
+import type { ReactNode } from "react"
+import { useExerciseForm } from "./hooks/useExerciseForm"
+import { ExercisePreview } from "./partials/ExercisePreview"
+import { OptionSelect } from "./partials/OptionSelect"
+import { PhotoField } from "./partials/PhotoField"
+import { SecondaryMuscles } from "./partials/SecondaryMuscles"
 
 type Props = {
   /** The form's id, for a Save button in the header that sits outside it. */
@@ -17,7 +17,7 @@ type Props = {
 }
 
 // White fields on the grey page; inputBase's own grey is swapped out, not overridden (CSS order would win).
-const field = inputBase.replace('bg-surface-2', 'bg-surface')
+const field = inputBase.replace("bg-surface-2", "bg-surface")
 
 // New custom exercise (wireframe 1n): photo, name, muscles, equipment, and what a set records.
 // Desktop adds a live preview beside it. Used by its own page and by the split builder's sheet.
@@ -66,7 +66,7 @@ const LoadedForm = ({ formId, header, onSaved, options }: Props & { options: Exe
           <SecondaryMuscles options={options.secondaryMuscles} value={f.secondary} onToggle={f.toggleSecondary} />
           <OptionSelect label="Equipment" value={f.equipment} options={options.equipment} onChange={f.setEquipment} />
           <OptionSelect label="What you record" value={f.record} options={options.recordTypes} onChange={f.setRecord} />
-          {f.record === 'weight-reps' && (
+          {f.record === "weight-reps" && (
             <OptionSelect
               label="Weight unit"
               value={f.weightUnit}

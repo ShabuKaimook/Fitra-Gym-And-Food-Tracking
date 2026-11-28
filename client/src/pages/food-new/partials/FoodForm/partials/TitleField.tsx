@@ -1,5 +1,5 @@
-import { SquarePen } from 'lucide-react'
-import type { InputHTMLAttributes } from 'react'
+import { SquarePen } from "lucide-react"
+import type { InputHTMLAttributes } from "react"
 
 type Props = { label: string } & InputHTMLAttributes<HTMLInputElement>
 

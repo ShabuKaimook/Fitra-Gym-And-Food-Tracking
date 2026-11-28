@@ -1,9 +1,9 @@
-import { Button } from '@/components/Button'
-import type { SplitDay } from '@/services/WorkoutService/types/Workout'
-import { WEEKDAYS } from '@/utils/date'
-import { Dialog } from '@/components/Dialog'
-import { useState } from 'react'
-import { dayLabel } from '@/pages/split/split'
+import { Button } from "@/components/Button"
+import type { SplitDay } from "@/services/WorkoutService/types/Workout"
+import { WEEKDAYS } from "@/utils/date"
+import { Dialog } from "@/components/Dialog"
+import { useState } from "react"
+import { dayLabel } from "@/pages/split/split"
 
 type Props = {
   days: (SplitDay | null)[]
@@ -24,7 +24,7 @@ export const CopyDayDialog = ({ days, from, onCopy, onClose }: Props) => {
     // No <form>: this dialog renders inside the split form, and a nested form would submit (reload) the page.
     <Dialog
       title="Copy to other days"
-      subtitle={`${source}, ${count} exercise${count === 1 ? '' : 's'}`}
+      subtitle={`${source}, ${count} exercise${count === 1 ? "" : "s"}`}
       onClose={onClose}
     >
       {(close) => (
@@ -45,10 +45,10 @@ export const CopyDayDialog = ({ days, from, onCopy, onClose }: Props) => {
                     onChange={() => setTo((t) => (t.includes(i) ? t.filter((x) => x !== i) : [...t, i]))}
                   />
                   <span className="w-10 text-sm font-extrabold">{WEEKDAYS[i]}</span>
-                  <span className="min-w-0 flex-1 truncate text-xs text-ink-2">{day ? dayLabel(days, i) : 'Rest'}</span>
+                  <span className="min-w-0 flex-1 truncate text-xs text-ink-2">{day ? dayLabel(days, i) : "Rest"}</span>
                   {to.includes(i) && replaced > 0 && (
                     <span className="flex-none text-xs font-bold text-primary-ink">
-                      replaces {replaced} exercise{replaced === 1 ? '' : 's'}
+                      replaces {replaced} exercise{replaced === 1 ? "" : "s"}
                     </span>
                   )}
                 </label>
@@ -67,7 +67,7 @@ export const CopyDayDialog = ({ days, from, onCopy, onClose }: Props) => {
                 close()
               }}
             >
-              {to.length > 1 ? `Copy to ${to.length} days` : to.length === 1 ? `Copy to ${WEEKDAYS[to[0]]}` : 'Copy'}
+              {to.length > 1 ? `Copy to ${to.length} days` : to.length === 1 ? `Copy to ${WEEKDAYS[to[0]]}` : "Copy"}
             </Button>
           </div>
         </>

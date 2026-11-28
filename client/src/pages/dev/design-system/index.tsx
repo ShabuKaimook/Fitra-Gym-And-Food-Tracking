@@ -1,6 +1,6 @@
-import { TopBarTitle } from '@/components/TopBarTitle'
-import { Components } from './partials/Components'
-import { Foundations } from './partials/Foundations'
+import { TopBarTitle } from "@/components/TopBarTitle"
+import { Components } from "./partials/Components"
+import { Foundations } from "./partials/Foundations"
 
 // Dev only (registered in the router only when import.meta.env.DEV): the design system's tokens and every
 // shared component, live, so changes to index.css or components/ show up here first. Not linked from the nav.

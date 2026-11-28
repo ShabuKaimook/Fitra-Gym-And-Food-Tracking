@@ -1,5 +1,5 @@
-import { cn } from 'cn'
-import { useEffect, useState, type ReactNode } from 'react'
+import { cn } from "cn"
+import { useEffect, useState, type ReactNode } from "react"
 
 type Props = {
   /** Read by screen readers as the sheet's name, e.g. "New exercise". */
@@ -26,9 +26,9 @@ export const Sheet = ({ label, onClose, children, className }: Props) => {
       ref={setDialog}
       aria-label={label}
       onClose={onClose}
-      className={cn('m-0 h-dvh max-h-none w-full max-w-none bg-canvas p-0 text-ink backdrop:bg-ink/40', className)}
+      className={cn("m-0 h-dvh max-h-none w-full max-w-none bg-canvas p-0 text-ink backdrop:bg-ink/40", className)}
     >
-      {typeof children === 'function' ? children(close) : children}
+      {typeof children === "function" ? children(close) : children}
     </dialog>
   )
 }

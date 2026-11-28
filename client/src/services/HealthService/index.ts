@@ -1,8 +1,8 @@
-import type { RequestOptions } from '@/types/api/RequestOptions'
-import type { DateKey } from '@/utils/date'
-import { lastBefore, mockRequest, onDate } from '@/utils/mockRequest'
-import { ACTIVITY, ENERGY, NOTES, RECOVERY, SLEEP, WAIST, WEIGHT } from '../mockData'
-import type { DailyActivity, DailyNote, DailyScore, DailySleep, DailyWaist, DailyWeight } from './types/Health'
+import type { RequestOptions } from "@/types/api/RequestOptions"
+import type { DateKey } from "@/utils/date"
+import { lastBefore, mockRequest, onDate } from "@/utils/mockRequest"
+import { ACTIVITY, ENERGY, NOTES, RECOVERY, SLEEP, WAIST, WEIGHT } from "../mockData"
+import type { DailyActivity, DailyNote, DailyScore, DailySleep, DailyWaist, DailyWeight } from "./types/Health"
 
 // shortcut: edits the in-memory mock (lost on reload); the API will own this.
 const upsert = <T extends { date: DateKey }>(rows: T[], row: T) => {

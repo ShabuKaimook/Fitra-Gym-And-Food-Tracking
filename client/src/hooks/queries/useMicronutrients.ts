@@ -1,8 +1,8 @@
-import { QUERY_KEYS } from '@/constants/queryKeys'
-import { FoodService } from '@/services/FoodService'
-import type { DailyMicronutrients, Micronutrient } from '@/services/FoodService/types/Food'
-import { toDateKey } from '@/utils/date'
-import { useQuery } from '@tanstack/react-query'
+import { QUERY_KEYS } from "@/constants/queryKeys"
+import { FoodService } from "@/services/FoodService"
+import type { DailyMicronutrients, Micronutrient } from "@/services/FoodService/types/Food"
+import { toDateKey } from "@/utils/date"
+import { useQuery } from "@tanstack/react-query"
 
 // null means "not tracked", so it only wins when both sides are null.
 const addNullable = (a: number | null, b: number | null) => (a === null ? b : b === null ? a : a + b)

@@ -1,10 +1,10 @@
-import { FormPage } from '@/components/Form'
-import { MealPicker } from '@/components/MealPicker'
-import { PhotoCover } from '@/components/PhotoCover'
-import type { Food } from '@/services/FoodService/types/Food'
-import { useFoodForm } from './hooks/useFoodForm'
-import { FoodDetails } from './partials/FoodDetails'
-import { NutritionFields } from './partials/NutritionFields'
+import { FormPage } from "@/components/Form"
+import { MealPicker } from "@/components/MealPicker"
+import { PhotoCover } from "@/components/PhotoCover"
+import type { Food } from "@/services/FoodService/types/Food"
+import { useFoodForm } from "./hooks/useFoodForm"
+import { FoodDetails } from "./partials/FoodDetails"
+import { NutritionFields } from "./partials/NutritionFields"
 
 // The food card form (1j's third screen), blank for a new food or filled in to log and edit `food`.
 // Layout only; the state and saving live in useFoodForm.
@@ -13,7 +13,7 @@ export const FoodForm = ({ food }: { food?: Food }) => {
 
   return (
     <FormPage
-      title={food ? 'Edit food' : 'New food'}
+      title={food ? "Edit food" : "New food"}
       backTo={f.logUrl}
       submitLabel={f.submitLabel}
       onSubmit={f.save}

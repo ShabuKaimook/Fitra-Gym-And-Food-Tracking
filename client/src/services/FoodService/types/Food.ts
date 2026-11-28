@@ -1,4 +1,4 @@
-import type { DateKey } from '@/utils/date'
+import type { DateKey } from "@/utils/date"
 
 /** One day's calories. A day with nothing logged has no record at all. */
 export type DailyCalories = { date: DateKey; eaten: number; target: number }
@@ -12,42 +12,42 @@ export type DailyMicronutrients = { date: DateKey; items: Micronutrient[] }
 
 export type DailyWater = { date: DateKey; liters: number; target: number }
 
-export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snacks'
+export type Meal = "breakfast" | "lunch" | "dinner" | "snacks"
 export type MealOption = { id: Meal; label: string }
 
 /** Weight and volume. */
-export type BaseUnit = 'g' | 'ml'
+export type BaseUnit = "g" | "ml"
 /** A named amount; as a serving its size is set per food (a plate of rice ≠ a plate of salad). */
 export type PortionUnit =
-  | 'serving'
-  | 'bowl'
-  | 'can'
-  | 'piece'
-  | 'plate'
-  | 'slice'
-  | 'teaspoon'
-  | 'tablespoon'
-  | 'pack'
-  | 'box'
-  | 'bottle'
-  | 'cup'
+  | "serving"
+  | "bowl"
+  | "can"
+  | "piece"
+  | "plate"
+  | "slice"
+  | "teaspoon"
+  | "tablespoon"
+  | "pack"
+  | "box"
+  | "bottle"
+  | "cup"
 export type UnitId = BaseUnit | PortionUnit
 /** `size`: typical g (or ml) in one, used when a food has no size of its own for this unit. */
-export type Unit = { id: UnitId; label: string; kind: 'base' | 'portion'; size: number }
+export type Unit = { id: UnitId; label: string; kind: "base" | "portion"; size: number }
 
 export type MicroKey =
-  | 'fiber'
-  | 'sugar'
-  | 'sodium'
-  | 'potassium'
-  | 'saturatedFat'
-  | 'cholesterol'
-  | 'calcium'
-  | 'iron'
-  | 'vitaminC'
-  | 'vitaminD'
-  | 'magnesium'
-  | 'zinc'
+  | "fiber"
+  | "sugar"
+  | "sodium"
+  | "potassium"
+  | "saturatedFat"
+  | "cholesterol"
+  | "calcium"
+  | "iron"
+  | "vitaminC"
+  | "vitaminD"
+  | "magnesium"
+  | "zinc"
 
 /** Macros in grams; micros in the unit MICROS gives them. null or missing = no data, never counted as 0. */
 export type Nutrients = {
@@ -79,5 +79,5 @@ export type FoodEntry = Nutrients & {
   foodId: string
   name: string
   amount: number
-  unit: Food['unit']
+  unit: Food["unit"]
 }

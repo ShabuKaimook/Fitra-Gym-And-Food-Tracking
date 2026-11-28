@@ -1,4 +1,4 @@
-import { SplitForm } from '../partials/SplitForm'
+import { SplitForm } from "../partials/SplitForm"
 
 const SplitNewPage = () => <SplitForm />
 

@@ -1,6 +1,6 @@
-import { MICROS } from '@/constants/nutrients'
-import type { UnitOption } from '@/components/UnitSelect'
-import type { Food, Meal, Nutrients, Unit, UnitId } from '@/services/FoodService/types/Food'
+import { MICROS } from "@/constants/nutrients"
+import type { UnitOption } from "@/components/UnitSelect"
+import type { Food, Meal, Nutrients, Unit, UnitId } from "@/services/FoodService/types/Food"
 
 // Record<Meal, …> so a new meal in the type fails to compile here until it's added.
 const MEAL_IDS: Record<Meal, true> = { breakfast: true, lunch: true, dinner: true, snacks: true }
@@ -10,12 +10,12 @@ export const parseMeal = (param: string | null, hour = new Date().getHours()): M
   param !== null && Object.hasOwn(MEAL_IDS, param)
     ? (param as Meal)
     : hour < 11
-      ? 'breakfast'
+      ? "breakfast"
       : hour < 15
-        ? 'lunch'
+        ? "lunch"
         : hour < 21
-          ? 'dinner'
-          : 'snacks'
+          ? "dinner"
+          : "snacks"
 
 /** Any unit can be picked for any food; see toBase for how it converts. */
 export type AmountUnit = UnitId
@@ -37,7 +37,7 @@ export const toBase = (food: Food, amount: number, unit: AmountUnit, units?: Uni
 // Labels fall back to ids ("plate") until useUnits() loads.
 export const amountUnits = (food: Food, units: Unit[] | undefined): { own: UnitOption[]; other: UnitOption[] } => {
   const label = (id: UnitId) => unitOf(units, id)?.label ?? id
-  const grams = food.unit === 'ml' ? 'ml' : 'g'
+  const grams = food.unit === "ml" ? "ml" : "g"
   return {
     own: [
       { value: food.unit, label: label(food.unit) },
@@ -47,7 +47,7 @@ export const amountUnits = (food: Food, units: Unit[] | undefined): { own: UnitO
     ],
     other: (units ?? [])
       .filter((u) => !isExact(food, u.id))
-      .map((u) => ({ value: u.id, label: u.label, hint: u.kind === 'base' ? undefined : `≈${u.size} ${grams}` })),
+      .map((u) => ({ value: u.id, label: u.label, hint: u.kind === "base" ? undefined : `≈${u.size} ${grams}` })),
   }
 }
 

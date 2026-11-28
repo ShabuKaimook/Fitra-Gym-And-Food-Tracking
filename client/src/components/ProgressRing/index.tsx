@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { PolarAngleAxis, RadialBar, RadialBarChart } from 'recharts'
+import type { ReactNode } from "react"
+import { PolarAngleAxis, RadialBar, RadialBarChart } from "recharts"
 
 type Props = {
   value: number
@@ -25,18 +25,18 @@ export const ProgressRing = ({
   trackColor,
   thickness = 0.2,
   label,
-  className = '',
+  className = "",
   children,
 }: Props) => {
   const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0
 
   return (
     // Spans, not divs, so it can sit inside a button.
-    <span className={`relative block ${className}`} role={label ? 'img' : undefined} aria-label={label}>
+    <span className={`relative block ${className}`} role={label ? "img" : undefined} aria-label={label}>
       <span className="block size-full" aria-hidden>
         <RadialBarChart
           responsive
-          style={{ width: '100%', height: '100%' }}
+          style={{ width: "100%", height: "100%" }}
           data={[{ pct }]}
           innerRadius={`${(1 - thickness) * 100}%`}
           outerRadius="100%"

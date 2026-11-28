@@ -1,11 +1,11 @@
-import { Card } from '@/components/Card'
-import { IconButton } from '@/components/IconButton'
-import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
-import { MICROS } from '@/constants/nutrients'
-import type { MicroKey } from '@/services/FoodService/types/Food'
-import { capAtMax, numbersOnly } from '@/utils/numbersOnly'
-import { ListChecks, Plus, X } from 'lucide-react'
-import { useId, useRef } from 'react'
+import { Card } from "@/components/Card"
+import { IconButton } from "@/components/IconButton"
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select"
+import { MICROS } from "@/constants/nutrients"
+import type { MicroKey } from "@/services/FoodService/types/Food"
+import { capAtMax, numbersOnly } from "@/utils/numbersOnly"
+import { ListChecks, Plus, X } from "lucide-react"
+import { useId, useRef } from "react"
 
 /** Typed text per added micro; a key being present means its row is shown. */
 export type MicroValues = Partial<Record<MicroKey, string>>
@@ -28,7 +28,7 @@ export const MicronutrientsBox = ({ values, onChange }: Props) => {
 
   const add = (key: MicroKey) => {
     justAdded.current = key
-    onChange({ ...values, [key]: '' })
+    onChange({ ...values, [key]: "" })
   }
   const remove = (key: MicroKey) => {
     const rest = { ...values }

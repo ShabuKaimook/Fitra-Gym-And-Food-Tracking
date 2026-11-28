@@ -1,4 +1,4 @@
-import { Bar, BarChart, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, XAxis, YAxis } from "recharts"
 
 type Props = {
   value: number
@@ -12,11 +12,11 @@ type Props = {
 
 // Horizontal progress meter (Recharts bar), fully rounded, capped at 100%.
 // Decorative: the numbers next to it carry the meaning for screen readers.
-export const ProgressBar = ({ value, max, color, trackColor = 'var(--color-canvas)', className = '' }: Props) => (
+export const ProgressBar = ({ value, max, color, trackColor = "var(--color-canvas)", className = "" }: Props) => (
   <div className={`h-2.5 min-w-7.5 ${className}`} aria-hidden>
     <BarChart
       responsive
-      style={{ width: '100%', height: '100%' }}
+      style={{ width: "100%", height: "100%" }}
       layout="vertical"
       data={[{ value: Math.min(Math.max(0, value), max) }]}
       barCategoryGap={0}

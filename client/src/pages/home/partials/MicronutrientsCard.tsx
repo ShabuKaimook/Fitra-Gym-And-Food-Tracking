@@ -1,8 +1,8 @@
-import { Card } from '@/components/Card'
-import type { Micronutrient } from '@/services/FoodService/types/Food'
-import { ChevronDown, ListChecks } from 'lucide-react'
-import { useState } from 'react'
-import { cardLabel, muted } from './ui'
+import { Card } from "@/components/Card"
+import type { Micronutrient } from "@/services/FoodService/types/Food"
+import { ChevronDown, ListChecks } from "lucide-react"
+import { useState } from "react"
+import { cardLabel, muted } from "./ui"
 
 type Props = { micros: Micronutrient[] }
 
@@ -47,7 +47,7 @@ export const MicronutrientsCard = ({ micros }: Props) => {
           {/* Rows past 4 open with a height animation: grid rows 0fr → 1fr. invisible keeps the
               collapsed rows away from screen readers once they have slid shut. Desktop always shows them. */}
           <div
-            className={`grid grid-rows-[1fr] transition-[grid-template-rows,visibility] duration-300 ease-out motion-reduce:transition-none ${collapsed ? 'max-lg:invisible max-lg:grid-rows-[0fr]' : ''}`}
+            className={`grid grid-rows-[1fr] transition-[grid-template-rows,visibility] duration-300 ease-out motion-reduce:transition-none ${collapsed ? "max-lg:invisible max-lg:grid-rows-[0fr]" : ""}`}
           >
             <ul className="min-h-0 overflow-hidden">{micros.slice(MOBILE_ROWS).map(row)}</ul>
           </div>
@@ -59,13 +59,13 @@ export const MicronutrientsCard = ({ micros }: Props) => {
           className="-mb-1.5 grid min-h-8 place-items-center rounded-lg text-ink-2 hover:bg-surface-2 lg:hidden"
           aria-expanded={expanded}
           aria-controls="micros-list"
-          aria-label={expanded ? 'Show fewer micronutrients' : 'Show all micronutrients'}
+          aria-label={expanded ? "Show fewer micronutrients" : "Show all micronutrients"}
           onClick={() => setExpanded(!expanded)}
         >
           <ChevronDown
             size={18}
             aria-hidden
-            className={`transition-transform duration-300 motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`}
+            className={`transition-transform duration-300 motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
           />
         </button>
       )}

@@ -1,12 +1,12 @@
-import type { DailyWater } from '@/services/FoodService/types/Food'
-import type { DailyActivity, DailySleep } from '@/services/HealthService/types/Health'
-import type { Loadable } from '@/types/Loadable'
-import { Bike, Droplets, Footprints, Moon } from 'lucide-react'
-import { useSetCardio, useSetSteps } from '@/hooks/queries/useActivity'
-import { useSetSleep } from '@/hooks/queries/useSleep'
-import { useSetWater } from '@/hooks/queries/useWater'
-import { MetricTile } from './MetricTile'
-import { row } from './ui'
+import type { DailyWater } from "@/services/FoodService/types/Food"
+import type { DailyActivity, DailySleep } from "@/services/HealthService/types/Health"
+import type { Loadable } from "@/types/Loadable"
+import { Bike, Droplets, Footprints, Moon } from "lucide-react"
+import { useSetCardio, useSetSteps } from "@/hooks/queries/useActivity"
+import { useSetSleep } from "@/hooks/queries/useSleep"
+import { useSetWater } from "@/hooks/queries/useWater"
+import { MetricTile } from "./MetricTile"
+import { row } from "./ui"
 
 type Props = {
   date: Date
@@ -15,7 +15,7 @@ type Props = {
   sleep: Loadable<DailySleep | null>
 }
 
-const formatSleep = (min: number) => `${Math.floor(min / 60)}h${min % 60 ? ` ${min % 60}m` : ''}`
+const formatSleep = (min: number) => `${Math.floor(min / 60)}h${min % 60 ? ` ${min % 60}m` : ""}`
 
 // Steps, water, sleep (hours and quality) and cardio tiles. null data → the tile's "Not recorded" state.
 export const StatsRow = ({ date, activity, water, sleep }: Props) => {
@@ -40,8 +40,8 @@ export const StatsRow = ({ date, activity, water, sleep }: Props) => {
         progress={act ? { value: act.steps, max: act.stepsTarget } : undefined}
         addLabel="Add steps"
         edit={{
-          title: 'Edit steps',
-          rows: [[{ name: 'steps', label: 'Steps', max: 100000 }]],
+          title: "Edit steps",
+          rows: [[{ name: "steps", label: "Steps", max: 100000 }]],
           initial: act ? { steps: String(act.steps) } : undefined,
           saving: setSteps.isPending,
           save: (v) => setSteps.mutateAsync(v.steps),
@@ -58,8 +58,8 @@ export const StatsRow = ({ date, activity, water, sleep }: Props) => {
         progress={wat ? { value: wat.liters, max: wat.target } : undefined}
         addLabel="Add water"
         edit={{
-          title: 'Edit water',
-          rows: [[{ name: 'liters', label: 'Water', unit: 'L', max: 10, step: 0.01 }]],
+          title: "Edit water",
+          rows: [[{ name: "liters", label: "Water", unit: "L", max: 10, step: 0.01 }]],
           initial: wat ? { liters: String(wat.liters) } : undefined,
           saving: setWater.isPending,
           save: (v) => setWater.mutateAsync(v.liters),
@@ -73,17 +73,17 @@ export const StatsRow = ({ date, activity, water, sleep }: Props) => {
         tone="sleep"
         value={slp ? formatSleep(slp.minutes) : null}
         target={slp ? formatSleep(slp.target) : undefined}
-        detail={slp ? `Quality ${slp.quality === null ? '–' : `${slp.quality}/10`}` : undefined}
+        detail={slp ? `Quality ${slp.quality === null ? "–" : `${slp.quality}/10`}` : undefined}
         progress={slp ? { value: slp.minutes, max: slp.target } : undefined}
         addLabel="Add sleep"
         edit={{
-          title: 'Edit sleep',
+          title: "Edit sleep",
           rows: [
             [
-              { name: 'hours', label: 'Hours', unit: 'h', max: 24 },
-              { name: 'minutes', label: 'Minutes', unit: 'm', max: 59 },
+              { name: "hours", label: "Hours", unit: "h", max: 24 },
+              { name: "minutes", label: "Minutes", unit: "m", max: 59 },
             ],
-            [{ name: 'quality', label: 'Quality', unit: '/ 10', min: 1, max: 10 }],
+            [{ name: "quality", label: "Quality", unit: "/ 10", min: 1, max: 10 }],
           ],
           initial: slp
             ? {
@@ -106,8 +106,8 @@ export const StatsRow = ({ date, activity, water, sleep }: Props) => {
         value={act?.cardioMinutes != null ? `${act.cardioMinutes} min` : null}
         addLabel="Add cardio"
         edit={{
-          title: 'Edit cardio',
-          rows: [[{ name: 'minutes', label: 'Cardio', unit: 'min', max: 1440 }]],
+          title: "Edit cardio",
+          rows: [[{ name: "minutes", label: "Cardio", unit: "min", max: 1440 }]],
           initial: act?.cardioMinutes != null ? { minutes: String(act.cardioMinutes) } : undefined,
           saving: setCardio.isPending,
           save: (v) => setCardio.mutateAsync(v.minutes),

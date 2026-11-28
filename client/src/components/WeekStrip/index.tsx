@@ -1,8 +1,8 @@
-import { useCalories } from '@/hooks/queries/useCalories'
-import { addDays, mondayOf, toDateKey } from '@/utils/date'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ProgressRing } from '../ProgressRing'
+import { useCalories } from "@/hooks/queries/useCalories"
+import { addDays, mondayOf, toDateKey } from "@/utils/date"
+import { ChevronLeft, ChevronRight } from "lucide-react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { ProgressRing } from "../ProgressRing"
 
 // The caller owns the selected date; this component only shows it and reports taps.
 // Each day's ring is calories eaten vs target, fetched here for every loaded week.
@@ -13,7 +13,7 @@ type Props = {
   onSelect: (d: Date) => void
 }
 
-const arrow = 'grid h-11 w-6 place-items-center text-ink-2 hover:enabled:text-ink disabled:text-line'
+const arrow = "grid h-11 w-6 place-items-center text-ink-2 hover:enabled:text-ink disabled:text-line"
 
 const BATCH = 8 // older weeks added each time you reach the oldest one
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
@@ -54,9 +54,9 @@ export const WeekStrip = ({ date, today, onSelect }: Props) => {
   useLayoutEffect(() => {
     const el = track.current!
     if (prevWidth.current) {
-      el.style.scrollSnapType = 'none' // Safari re-snaps mid-adjust otherwise
+      el.style.scrollSnapType = "none" // Safari re-snaps mid-adjust otherwise
       el.scrollLeft += el.scrollWidth - prevWidth.current
-      el.style.scrollSnapType = ''
+      el.style.scrollSnapType = ""
     }
     prevWidth.current = el.scrollWidth
   }, [count])
@@ -94,8 +94,8 @@ export const WeekStrip = ({ date, today, onSelect }: Props) => {
   // Arrows only scroll (snap lines it up); they don't change the selected day.
   const step = (dir: number) => {
     const el = track.current!
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-    el.scrollBy({ left: dir * weekWidth(el), behavior: reduce ? 'auto' : 'smooth' })
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
+    el.scrollBy({ left: dir * weekWidth(el), behavior: reduce ? "auto" : "smooth" })
   }
 
   return (
@@ -125,9 +125,9 @@ export const WeekStrip = ({ date, today, onSelect }: Props) => {
                 <button
                   key={j}
                   type="button"
-                  className={`flex flex-col items-center gap-1.5 rounded-xl px-1 pt-2 pb-2.5 text-sm font-extrabold tabular-nums ${selected ? 'bg-line text-primary-ink' : 'text-ink-2'}`}
+                  className={`flex flex-col items-center gap-1.5 rounded-xl px-1 pt-2 pb-2.5 text-sm font-extrabold tabular-nums ${selected ? "bg-line text-primary-ink" : "text-ink-2"}`}
                   aria-pressed={selected}
-                  aria-label={d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
+                  aria-label={d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
                   disabled={future}
                   onClick={() => onSelect(d)}
                 >
@@ -141,7 +141,7 @@ export const WeekStrip = ({ date, today, onSelect }: Props) => {
                     thickness={0.25}
                   >
                     <span className="grid size-3/4 place-items-center rounded-full bg-canvas">
-                      {d.toLocaleDateString('en-GB', { weekday: 'narrow' })}
+                      {d.toLocaleDateString("en-GB", { weekday: "narrow" })}
                     </span>
                   </ProgressRing>
                   {d.getDate()}

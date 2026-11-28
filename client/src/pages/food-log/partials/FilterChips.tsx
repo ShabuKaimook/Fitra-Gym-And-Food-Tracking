@@ -1,4 +1,4 @@
-import { ToggleChip } from '@/components/ToggleChip'
+import { ToggleChip } from "@/components/ToggleChip"
 type Props<T extends string> = {
   label: string
   options: readonly { value: T; label: string }[]

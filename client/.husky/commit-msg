@@ -1,0 +1,4 @@
+# Commit message must be `type(scope): subject` (see client/commitlint.config.js).
+# Resolve the message file before cd: git passes a path relative to the repo root.
+MSG_FILE="$(realpath "$1")"
+cd client && bunx commitlint --edit "$MSG_FILE"

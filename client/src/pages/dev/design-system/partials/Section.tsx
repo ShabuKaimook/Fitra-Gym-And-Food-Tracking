@@ -1,5 +1,5 @@
-import { Card } from '@/components/Card'
-import type { ReactNode } from 'react'
+import { Card } from "@/components/Card"
+import type { ReactNode } from "react"
 
 // One block of the page, like "Colour" or "Buttons": a title rule, then its demos.
 export const Section = ({ title, id, children }: { title: string; id: string; children: ReactNode }) => (

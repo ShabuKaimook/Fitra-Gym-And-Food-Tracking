@@ -1,11 +1,11 @@
-import { cn } from 'cn'
-import type { ComponentProps, ElementType, ReactNode } from 'react'
+import { cn } from "cn"
+import type { ComponentProps, ElementType, ReactNode } from "react"
 
 const VARIANTS = {
   /** A line in a list; put dividers between rows with className. */
-  row: 'py-2.5',
+  row: "py-2.5",
   /** A bordered card on its own, e.g. a link tile. */
-  card: 'min-h-16 rounded-2xl border border-line/80 bg-surface px-3.5 py-3',
+  card: "min-h-16 rounded-2xl border border-line/80 bg-surface px-3.5 py-3",
 }
 
 type Props<T extends ElementType> = {
@@ -21,13 +21,13 @@ type Props<T extends ElementType> = {
   badge?: ReactNode
   /** Right: a checkbox, a remove button, a chevron. */
   end?: ReactNode
-} & Omit<ComponentProps<T>, 'as' | 'title'>
+} & Omit<ComponentProps<T>, "as" | "title">
 
 // One item in a list or a tile: something on the left, title and subtitle in the middle, an action on
 // the right. Every slot but the title is optional.
-export const ListItem = <T extends ElementType = 'div'>({
+export const ListItem = <T extends ElementType = "div">({
   as,
-  variant = 'row',
+  variant = "row",
   start,
   title,
   subtitle,
@@ -36,9 +36,9 @@ export const ListItem = <T extends ElementType = 'div'>({
   className,
   ...props
 }: Props<T>) => {
-  const Comp: ElementType = as ?? 'div'
+  const Comp: ElementType = as ?? "div"
   return (
-    <Comp className={cn('flex items-center gap-3 text-left', VARIANTS[variant], className)} {...props}>
+    <Comp className={cn("flex items-center gap-3 text-left", VARIANTS[variant], className)} {...props}>
       {start}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-1.5 text-sm font-extrabold">

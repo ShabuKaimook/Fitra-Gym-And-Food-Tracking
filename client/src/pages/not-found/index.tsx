@@ -1,5 +1,5 @@
-import { NotFound } from '@/components/NotFound'
-import { ROUTE_PATHS } from '@/constants/routePaths'
+import { NotFound } from "@/components/NotFound"
+import { ROUTE_PATHS } from "@/constants/routePaths"
 
 const NotFoundPage = () => (
   <NotFound

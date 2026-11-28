@@ -1,16 +1,16 @@
-import { Button } from '@/components/Button'
-import type { PlannedWorkout } from '@/services/WorkoutService/types/Workout'
-import { muted } from '@/pages/home/partials/ui'
-import { Play, Timer } from 'lucide-react'
+import { Button } from "@/components/Button"
+import type { PlannedWorkout } from "@/services/WorkoutService/types/Workout"
+import { muted } from "@/pages/home/partials/ui"
+import { Play, Timer } from "lucide-react"
 
 // How many exercises the card lists before "+3 more".
 const SHOWN = 3
 
 // 120 → "2:00", 90 → "90s": two minutes or more reads as a clock, less as seconds (as in 1e).
-const formatRest = (s: number) => (s >= 120 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s}s`)
+const formatRest = (s: number) => (s >= 120 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : `${s}s`)
 
 const hero =
-  'flex flex-col gap-1.5 rounded-4xl border border-primary-100 bg-linear-120 from-primary-50 to-surface to-72% p-4 lg:px-5'
+  "flex flex-col gap-1.5 rounded-4xl border border-primary-100 bg-linear-120 from-primary-50 to-surface to-72% p-4 lg:px-5"
 
 // Today's planned workout (1e). Mobile: names in one line. Desktop: sets, reps and rest per exercise.
 // workout null = rest day.
@@ -42,7 +42,7 @@ export const TodayPlanCard = ({ workout }: { workout: PlannedWorkout | null }) =
         {exercises
           .slice(0, SHOWN)
           .map((e) => e.name)
-          .join(', ')}
+          .join(", ")}
         {more > 0 && ` and ${more} more`}
       </p>
 

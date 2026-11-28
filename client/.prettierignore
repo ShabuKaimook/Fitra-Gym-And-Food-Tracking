@@ -1,3 +1,16 @@
+# Build output
 dist
-bun.lock
 dev-dist
+coverage
+
+# Dependencies
+node_modules
+
+# Lock files
+bun.lock
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Static assets
+public

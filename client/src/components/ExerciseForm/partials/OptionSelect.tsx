@@ -1,5 +1,5 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { useEffect, useId, useRef, useState } from 'react'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useEffect, useId, useRef, useState } from "react"
 
 type Props<T extends string> = {
   label: string
@@ -15,7 +15,7 @@ export const OptionSelect = <T extends string>({ label, value, options, onChange
   const ref = useRef<HTMLDivElement>(null)
   // In the split builder's sheet the list must render inside the dialog, or it can't be clicked.
   const [dialog, setDialog] = useState<HTMLElement | null>(null)
-  useEffect(() => setDialog(ref.current?.closest('dialog') ?? null), [])
+  useEffect(() => setDialog(ref.current?.closest("dialog") ?? null), [])
   return (
     <div ref={ref} className="flex flex-col gap-1.5">
       <span id={id} className="text-sm font-bold text-ink-2">
@@ -27,7 +27,7 @@ export const OptionSelect = <T extends string>({ label, value, options, onChange
         </SelectTrigger>
         <SelectContent position="popper" sideOffset={6} className="max-h-80" container={dialog}>
           {options.map((o) => {
-            const { value: v, label: l } = typeof o === 'string' ? { value: o, label: o } : o
+            const { value: v, label: l } = typeof o === "string" ? { value: o, label: o } : o
             return (
               <SelectItem key={v} value={v}>
                 {l}

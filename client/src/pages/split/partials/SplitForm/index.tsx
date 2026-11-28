@@ -1,21 +1,21 @@
-import { Card } from '@/components/Card'
-import { EditorHeader } from '@/components/EditorHeader'
-import { ROUTE_PATHS } from '@/constants/routePaths'
-import { useExercises } from '@/hooks/queries/useGym'
-import { dayLabel } from '@/pages/split/split'
-import type { Split } from '@/services/WorkoutService/types/Workout'
-import { WEEKDAYS } from '@/utils/date'
-import { useMemo, useState } from 'react'
-import { useSplitForm } from './hooks/useSplitForm'
-import { DayEditor } from './partials/DayEditor'
-import { ExercisePicker } from './partials/ExercisePicker'
-import { NewExerciseSheet } from './partials/NewExerciseSheet'
-import { PickerSheet } from './partials/PickerSheet'
-import { SplitNameField } from './partials/SplitNameField'
-import { UpdatePlansDialog } from './partials/UpdatePlansDialog'
-import { WeekRow } from './partials/WeekRow'
+import { Card } from "@/components/Card"
+import { EditorHeader } from "@/components/EditorHeader"
+import { ROUTE_PATHS } from "@/constants/routePaths"
+import { useExercises } from "@/hooks/queries/useGym"
+import { dayLabel } from "@/pages/split/split"
+import type { Split } from "@/services/WorkoutService/types/Workout"
+import { WEEKDAYS } from "@/utils/date"
+import { useMemo, useState } from "react"
+import { useSplitForm } from "./hooks/useSplitForm"
+import { DayEditor } from "./partials/DayEditor"
+import { ExercisePicker } from "./partials/ExercisePicker"
+import { NewExerciseSheet } from "./partials/NewExerciseSheet"
+import { PickerSheet } from "./partials/PickerSheet"
+import { SplitNameField } from "./partials/SplitNameField"
+import { UpdatePlansDialog } from "./partials/UpdatePlansDialog"
+import { WeekRow } from "./partials/WeekRow"
 
-const FORM_ID = 'split-form'
+const FORM_ID = "split-form"
 
 // The split builder (wireframe 1f): name it, pick the training days, then give each day a name and
 // exercises. Mobile: the exercise picker opens as a sheet. Desktop: it's docked beside the day.
@@ -28,7 +28,7 @@ export const SplitForm = ({ split }: { split?: Split }) => {
   const [picking, setPicking] = useState(false)
   const [creating, setCreating] = useState(false)
 
-  const title = f.mode === 'new' ? 'New split' : f.mode === 'copy' ? `Copy of ${split!.name}` : 'Edit split'
+  const title = f.mode === "new" ? "New split" : f.mode === "copy" ? `Copy of ${split!.name}` : "Edit split"
   const label = dayLabel(f.days, f.selected)
   const picker = {
     target: `${WEEKDAYS[f.selected]}, ${label}`,
@@ -59,7 +59,7 @@ export const SplitForm = ({ split }: { split?: Split }) => {
             f.save()
           }}
         >
-          <SplitNameField value={f.name} onChange={f.setName} copyOf={f.mode === 'copy' ? split!.name : undefined} />
+          <SplitNameField value={f.name} onChange={f.setName} copyOf={f.mode === "copy" ? split!.name : undefined} />
           <WeekRow days={f.days} onToggle={f.toggleDay} />
           <DayEditor
             days={f.days}

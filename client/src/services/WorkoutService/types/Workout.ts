@@ -1,4 +1,4 @@
-import type { DateKey } from '@/utils/date'
+import type { DateKey } from "@/utils/date"
 
 /** One exercise of a planned workout. reps is a range as written, e.g. '8–12'. */
 export type PlannedExercise = { name: string; sets: number; reps: string; restSeconds: number }
@@ -16,7 +16,7 @@ export type PlannedWorkout = {
 export type SplitDay = { name: string; exerciseIds: string[] }
 
 /** A weekly split. days: Mon … Sun, null = a rest day. */
-export type Split = { id: string; name: string; kind: 'custom' | 'builtin'; days: (SplitDay | null)[] }
+export type Split = { id: string; name: string; kind: "custom" | "builtin"; days: (SplitDay | null)[] }
 
 /** The plan's own copy of its split's days, used from `fromWeek` on (until a later entry). */
 export type PlanScheduleEntry = { fromWeek: number; days: (SplitDay | null)[] }
@@ -28,7 +28,7 @@ export type TrainingPlan = {
   name: string
   splitId: string
   split: string
-  status: 'active' | 'upcoming' | 'finished'
+  status: "active" | "upcoming" | "finished"
   weeks: number
   currentWeek: number
   schedule: PlanScheduleEntry[]
@@ -41,9 +41,9 @@ export type Equipment = string
 export type SecondaryMuscle = string
 
 /** What a set of it records. */
-export type RecordType = 'weight-reps' | 'reps' | 'time'
+export type RecordType = "weight-reps" | "reps" | "time"
 /** level = a machine's pin number, for stacks without kg or lb. */
-export type WeightUnit = 'kg' | 'lb' | 'level'
+export type WeightUnit = "kg" | "lb" | "level"
 
 /** The choices for an exercise, in display order: the picker's filters (1f) and the new exercise form (1n).
  * Record types and weight units keep fixed values because the app treats each one differently. */

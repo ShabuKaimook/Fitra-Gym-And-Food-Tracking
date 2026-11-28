@@ -1,11 +1,11 @@
-import { capAtMax, numbersOnly } from '@/utils/numbersOnly'
-import type { InputHTMLAttributes } from 'react'
+import { capAtMax, numbersOnly } from "@/utils/numbersOnly"
+import type { InputHTMLAttributes } from "react"
 
 // Label on the left, a rounded pill control on the right.
-export const row = 'flex items-center justify-between gap-3'
-export const labelText = 'text-sm font-bold'
+export const row = "flex items-center justify-between gap-3"
+export const labelText = "text-sm font-bold"
 const pill =
-  'focus-fade h-11 rounded-full border border-line bg-surface text-base font-medium tabular-nums user-invalid:border-2 user-invalid:border-danger'
+  "focus-fade h-11 rounded-full border border-line bg-surface text-base font-medium tabular-nums user-invalid:border-2 user-invalid:border-danger"
 
 type InputProps = { label: string } & InputHTMLAttributes<HTMLInputElement>
 

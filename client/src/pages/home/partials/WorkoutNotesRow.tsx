@@ -1,13 +1,13 @@
-import { Skeleton } from '@/components/Skeleton'
-import { useSetNote } from '@/hooks/queries/useNote'
-import type { DailyNote } from '@/services/HealthService/types/Health'
-import type { PlannedWorkout } from '@/services/WorkoutService/types/Workout'
-import type { Loadable } from '@/types/Loadable'
-import { toDateKey } from '@/utils/date'
-import { toast } from 'react-toastify'
-import { NoteCard } from './NoteCard'
-import { WorkoutCard } from './WorkoutCard'
-import { cardSkeleton, row } from './ui'
+import { Skeleton } from "@/components/Skeleton"
+import { useSetNote } from "@/hooks/queries/useNote"
+import type { DailyNote } from "@/services/HealthService/types/Health"
+import type { PlannedWorkout } from "@/services/WorkoutService/types/Workout"
+import type { Loadable } from "@/types/Loadable"
+import { toDateKey } from "@/utils/date"
+import { toast } from "react-toastify"
+import { NoteCard } from "./NoteCard"
+import { WorkoutCard } from "./WorkoutCard"
+import { cardSkeleton, row } from "./ui"
 
 type Props = {
   date: Date
@@ -34,12 +34,12 @@ export const WorkoutNotesRow = ({ date, isToday, workout, note }: Props) => {
         // key: the card copies the note into its text box once, so a new day needs a fresh card.
         <NoteCard
           key={toDateKey(date)}
-          note={note.data?.text ?? ''}
+          note={note.data?.text ?? ""}
           saving={setNote.isPending}
           onSave={(text) =>
             setNote.mutate(text, {
-              onSuccess: () => toast.success('Note saved'),
-              onError: () => toast.error('Note not saved, try again'),
+              onSuccess: () => toast.success("Note saved"),
+              onError: () => toast.error("Note not saved, try again"),
             })
           }
         />

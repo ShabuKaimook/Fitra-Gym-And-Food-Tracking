@@ -1,6 +1,6 @@
-import { Button } from '@/components/Button'
-import { SearchX } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { Button } from "@/components/Button"
+import { SearchX } from "lucide-react"
+import type { ReactNode } from "react"
 
 type Props = {
   /** "Split not found" */
