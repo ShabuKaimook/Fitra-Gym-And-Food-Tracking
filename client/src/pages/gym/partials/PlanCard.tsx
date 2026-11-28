@@ -4,47 +4,56 @@ import { Button } from "@/components/Button"
 import { ProgressBar } from "@/components/ProgressBar"
 import type { TrainingPlan } from "@/services/WorkoutService/types/Workout"
 import { muted } from "@/pages/home/partials/ui"
+import { Plus } from "lucide-react"
 
-// The active plan (1e) and how far through it you are. Mobile: stacked. Desktop: one row.
-// plan null = no plan yet.
+// The active plan (1e): an orange header with the name and Edit, then a white body with the split and how
+// far through it you are; the same on every screen. Sits under the Gym page's "Plan" header (New plan).
+// plan null = no plan yet: a dashed empty slot with Start a plan, like Home's "Not recorded" tiles.
+// shortcut: Start a plan and Edit do nothing yet; wire them to the plan screens once built.
 export const PlanCard = ({ plan }: { plan: TrainingPlan | null }) => {
   if (!plan) {
     return (
-      <Card as="section" className="flex min-w-0 flex-col gap-2 lg:flex-row lg:items-center">
-        <p className={`${muted} m-0 flex-1`}>No active plan. A plan runs a split for a set number of weeks.</p>
-        <Button variant="soft" size="sm" className="self-start">
-          Create plan
+      // Dashed like Home's "Not recorded" tiles: an empty slot waiting to be filled.
+      <Card tone="dashed" className="flex min-w-0 flex-col items-start gap-2">
+        <div className="flex flex-col gap-0.5">
+          <h3 className="m-0 text-sm leading-6 font-extrabold tracking-tight text-ink-2">No active plan</h3>
+          <p className={`${muted} m-0`}>A plan runs one of your splits for a set number of weeks.</p>
+        </div>
+        <Button variant="soft" size="sm">
+          <Plus size={13} aria-hidden />
+          Start a plan
         </Button>
       </Card>
     )
   }
 
-  const progress = `Week ${plan.currentWeek} of ${plan.weeks}`
   return (
-    <Card
-      as="section"
-      aria-label="Active plan"
-      className="flex min-w-0 flex-col gap-2 lg:flex-row lg:items-center lg:gap-4 lg:px-5"
-    >
-      <div className="flex items-center justify-between">
-        <Badge tone="activity">Active plan</Badge>
-        <Button variant="ghost" size="sm" className="px-1 text-ink-2 hover:bg-transparent hover:text-ink lg:hidden">
+    <Card className="min-w-0 overflow-hidden p-0">
+      {/* Orange header: the plan is "you" (design-system §1). Small text on orange stays bold. */}
+      <div className="flex items-start gap-3 bg-linear-to-r from-primary from-80% to-primary/80 p-4 text-on-primary">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <Badge className="bg-on-primary/20 text-on-primary">Active plan</Badge>
+          <h3 className="m-0 truncate text-lg font-extrabold tracking-tight">{plan.name}</h3>
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="border border-on-primary/70 text-on-primary hover:bg-on-primary/15"
+        >
           Edit<span className="sr-only"> plan</span>
         </Button>
       </div>
-      <div className="min-w-0">
-        <h2 className="m-0 truncate text-sm font-extrabold">{plan.name}</h2>
+      <div className="flex flex-col gap-2 px-4 py-3">
         <div className={muted}>
           {plan.split}, {plan.weeks} weeks
         </div>
+        <div className="flex items-center gap-2.5">
+          <ProgressBar value={plan.currentWeek} max={plan.weeks} color="var(--color-activity)" className="flex-1" />
+          <span className={`${muted} whitespace-nowrap`}>
+            Week {plan.currentWeek} of {plan.weeks}
+          </span>
+        </div>
       </div>
-      <div className="flex items-center gap-2.5 lg:max-w-60 lg:flex-1">
-        <ProgressBar value={plan.currentWeek} max={plan.weeks} color="var(--color-activity)" className="flex-1" />
-        <span className={`${muted} whitespace-nowrap`}>{progress}</span>
-      </div>
-      <Button variant="outline" size="sm" className="ml-auto max-lg:hidden">
-        Edit plan
-      </Button>
     </Card>
   )
 }

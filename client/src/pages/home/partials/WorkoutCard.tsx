@@ -1,25 +1,27 @@
 import { Button } from "@/components/Button"
 import { Play } from "lucide-react"
 import type { PlannedWorkout } from "@/services/WorkoutService/types/Workout"
-import { muted } from "./ui"
 
 type Props = { workout: PlannedWorkout; isToday: boolean }
 
+// The day's planned workout on Home: solid orange with a white Start workout, like Gym's Today card.
+// shortcut: Start workout does nothing yet; wire it to the workout screen once built.
 export const WorkoutCard = ({ workout, isToday }: Props) => (
   <section
-    className="flex min-w-0 items-center justify-between gap-3 rounded-4xl border border-primary-100 bg-linear-120 from-primary-50 to-surface to-72% px-4 py-4 [grid-area:workout] lg:[grid-area:auto]"
+    className="flex min-w-0 items-center justify-between gap-3 rounded-3xl bg-linear-to-r from-primary from-30% to-primary/65 px-4 py-4 text-on-primary [grid-area:workout] lg:[grid-area:auto]"
     aria-labelledby="workout-title"
   >
     <div>
-      <div className="text-xs font-bold text-primary-ink">{isToday ? "Today's workout" : "Workout"}</div>
+      <div className="text-xs font-bold">{isToday ? "Today's workout" : "Workout"}</div>
       <h2 id="workout-title" className="m-0 text-xl leading-6.5 font-extrabold tracking-tight">
         {workout.name}
       </h2>
-      <div className={muted}>
+      {/* Bold: white on orange is only 2.9:1, so small text here stays heavy (design-system §2). */}
+      <div className="text-xs font-bold tabular-nums">
         {workout.exercises.length} exercises, about {workout.minutes} min
       </div>
     </div>
-    <Button>
+    <Button variant="inverse">
       <Play size={14} aria-hidden />
       Start workout
     </Button>

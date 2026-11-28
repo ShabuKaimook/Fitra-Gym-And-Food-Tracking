@@ -10,7 +10,7 @@ type Props = {
 const shortDate = (date: string) =>
   new Date(`${date}T00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric" })
 
-// Templates, the exercise library and (desktop; mobile has History in the header) workout history,
+// Templates, the exercise library and workout history,
 // as tappable rows. Counts show once loaded.
 export const GymLinks = ({ templates, lastSession }: Props) => (
   <div className="grid gap-2 lg:grid-cols-3 lg:gap-3">
@@ -21,7 +21,6 @@ export const GymLinks = ({ templates, lastSession }: Props) => (
     />
     <LinkRow icon={Library} title="Exercise library" detail="Browse or create exercises" />
     <LinkRow
-      className="max-lg:hidden"
       icon={History}
       title="Workout history"
       detail={

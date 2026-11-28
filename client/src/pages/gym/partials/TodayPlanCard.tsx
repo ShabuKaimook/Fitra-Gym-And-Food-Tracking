@@ -1,4 +1,5 @@
 import { Button } from "@/components/Button"
+import { Card } from "@/components/Card"
 import type { PlannedWorkout } from "@/services/WorkoutService/types/Workout"
 import { muted } from "@/pages/home/partials/ui"
 import { Play, Timer } from "lucide-react"
@@ -9,44 +10,40 @@ const SHOWN = 3
 // 120 → "2:00", 90 → "90s": two minutes or more reads as a clock, less as seconds (as in 1e).
 const formatRest = (s: number) => (s >= 120 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : `${s}s`)
 
-const hero =
-  "flex flex-col gap-1.5 rounded-4xl border border-primary-100 bg-linear-120 from-primary-50 to-surface to-72% p-4 lg:px-5"
-
-// Today's planned workout (1e). Mobile: names in one line. Desktop: sets, reps and rest per exercise.
-// workout null = rest day.
+// Today's planned workout (1e), under the Gym page's "Today" header: a white card with the workout name,
+// Start workout and the exercises with sets, reps and rest; the same on every screen.
+// workout null = rest day: just "Rest day" and a note.
+// shortcut: Start workout does nothing yet; wire it to the workout screen once built.
 export const TodayPlanCard = ({ workout }: { workout: PlannedWorkout | null }) => {
   if (!workout) {
     return (
-      <section className={hero} aria-labelledby="today-title">
-        <div className="text-xs font-bold text-primary-ink">Today</div>
-        <h2 id="today-title" className="m-0 text-xl font-extrabold tracking-tight">
-          Rest day
-        </h2>
+      <Card className="flex flex-col gap-0.5">
+        <h3 className="m-0 text-lg font-extrabold tracking-tight">Rest day</h3>
         <p className={`${muted} m-0`}>Nothing planned. Rest up, or start a workout from a template.</p>
-      </section>
+      </Card>
     )
   }
 
   const { planDay, exercises } = workout
   const more = exercises.length - SHOWN
   return (
-    <section className={hero} aria-labelledby="today-title">
-      <div className="text-xs font-bold text-primary-ink">
-        Today{planDay && `, week ${planDay.week} day ${planDay.day}`}
+    <Card className="flex flex-col gap-3">
+      <div className="flex items-center gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          {planDay && (
+            <div className="text-xs font-bold text-ink-2">
+              Week {planDay.week} day {planDay.day}
+            </div>
+          )}
+          <h3 className="m-0 truncate text-xl font-extrabold tracking-tight">{workout.name}</h3>
+        </div>
+        <Button className="flex-none">
+          <Play size={14} aria-hidden />
+          Start workout
+        </Button>
       </div>
-      <h2 id="today-title" className="m-0 text-xl font-extrabold tracking-tight lg:text-2xl">
-        {workout.name}
-      </h2>
 
-      <p className={`${muted} m-0 lg:hidden`}>
-        {exercises
-          .slice(0, SHOWN)
-          .map((e) => e.name)
-          .join(", ")}
-        {more > 0 && ` and ${more} more`}
-      </p>
-
-      <table className="my-1.5 border-collapse text-sm max-lg:hidden">
+      <table className="w-full border-collapse text-sm">
         <thead className="sr-only">
           <tr>
             <th>Exercise</th>
@@ -58,10 +55,10 @@ export const TodayPlanCard = ({ workout }: { workout: PlannedWorkout | null }) =
         <tbody>
           {exercises.slice(0, SHOWN).map((e) => (
             <tr key={e.name} className="text-ink-2 tabular-nums">
-              <td className="py-1 pr-4 font-bold text-ink">{e.name}</td>
-              <td className="w-20 py-1">{e.sets} sets</td>
-              <td className="w-20 py-1">{e.reps}</td>
-              <td className="w-20 py-1">
+              <td className="py-1 pr-3 font-bold text-ink">{e.name}</td>
+              <td className="w-16 py-1 whitespace-nowrap">{e.sets} sets</td>
+              <td className="w-14 py-1 whitespace-nowrap">{e.reps}</td>
+              <td className="w-14 py-1 whitespace-nowrap">
                 <span className="inline-flex items-center gap-1">
                   <Timer size={13} aria-hidden />
                   <span className="sr-only">rest</span>
@@ -77,11 +74,6 @@ export const TodayPlanCard = ({ workout }: { workout: PlannedWorkout | null }) =
           )}
         </tbody>
       </table>
-
-      <Button className="mt-1 self-start">
-        <Play size={14} aria-hidden />
-        Start workout
-      </Button>
-    </section>
+    </Card>
   )
 }

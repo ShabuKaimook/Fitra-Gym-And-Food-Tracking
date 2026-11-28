@@ -1,3 +1,4 @@
+import { SaveBar } from "@/components/SaveBar"
 import { Card } from "@/components/Card"
 import { EditorHeader } from "@/components/EditorHeader"
 import { ROUTE_PATHS } from "@/constants/routePaths"
@@ -40,14 +41,7 @@ export const SplitForm = ({ split }: { split?: Split }) => {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
-      <EditorHeader
-        title={title}
-        crumb="Gym /"
-        backTo={ROUTE_PATHS.GYM}
-        formId={FORM_ID}
-        saving={f.saving}
-        saveLabel="Save split"
-      />
+      <EditorHeader title={title} crumb="Gym /" backTo={ROUTE_PATHS.GYM} formId={FORM_ID} saving={f.saving} />
 
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_24rem]">
         {/* The picker sits outside the form, so Enter in its search box can't save the split. */}
@@ -74,11 +68,20 @@ export const SplitForm = ({ split }: { split?: Split }) => {
           />
         </form>
 
-        <Card as="aside" tone="muted" className="sticky top-20 flex h-[calc(100dvh-9.5rem)] flex-col max-lg:hidden">
+        <Card as="aside" tone="muted" className="sticky top-20 flex h-[calc(100dvh-11rem)] flex-col max-lg:hidden">
           {/* key: a fresh picker (no ticks left over) for each day. */}
           <ExercisePicker key={f.selected} {...picker} />
         </Card>
       </div>
+
+      <SaveBar
+        formId={FORM_ID}
+        backTo={ROUTE_PATHS.GYM}
+        saving={f.saving}
+        label="Save split"
+        dirty={f.dirty}
+        status={`${f.days.filter(Boolean).length} training days`}
+      />
 
       {picking && <PickerSheet {...picker} onClose={() => setPicking(false)} />}
       {creating && (

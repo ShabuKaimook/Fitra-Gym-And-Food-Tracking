@@ -347,6 +347,8 @@ export const WORKOUTS: PlannedWorkout[] = [
   workout("2026-11-26", "Push day", 55, PUSH, 3, 4),
   workout("2026-11-27", "Pull day", 50, PULL, 3, 5),
   workout("2026-11-28", "Leg day", 60, LEGS, 3, 6),
+  // Sunday too, so "today" (29 Nov) shows a workout on Gym and Home while developing.
+  workout("2026-11-29", "Push day", 55, PUSH, 3, 7),
 ]
 
 // One letter per weekday, Mon first: '-' = rest, any other letter = that day of `names` ('a' = names[0]).

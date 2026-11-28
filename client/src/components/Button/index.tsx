@@ -17,6 +17,8 @@ const buttonVariants = cva(
         soft: "bg-primary-50 text-primary-ink hover:bg-primary-100",
         /** Text-only: Fewer, Edit. */
         ghost: "text-primary-ink hover:bg-primary-50",
+        /** The main action on an orange (primary) background: Start workout on the workout card. */
+        inverse: "bg-surface text-primary-ink hover:bg-primary-50",
       },
       size: {
         sm: "min-h-9 rounded-xl px-3 text-sm",

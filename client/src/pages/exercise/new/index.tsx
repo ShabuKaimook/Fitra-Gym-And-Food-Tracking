@@ -1,5 +1,6 @@
 import { EditorHeader } from "@/components/EditorHeader"
 import { ExerciseForm } from "@/components/ExerciseForm"
+import { SaveBar } from "@/components/SaveBar"
 import { ROUTE_PATHS } from "@/constants/routePaths"
 import { useNavigate } from "react-router-dom"
 
@@ -19,9 +20,9 @@ const ExerciseNewPage = () => {
           backTo={ROUTE_PATHS.GYM}
           formId={FORM_ID}
           saving={saving}
-          saveLabel="Save exercise"
         />
       )}
+      footer={(saving) => <SaveBar formId={FORM_ID} backTo={ROUTE_PATHS.GYM} saving={saving} label="Save exercise" />}
       onSaved={() => navigate(ROUTE_PATHS.GYM, { replace: true })}
     />
   )

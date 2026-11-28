@@ -90,9 +90,13 @@ export const useSplitForm = (split?: Split) => {
     }
   }
 
+  // Anything to save? A new split or a copy always; an edit once its name or days differ from the saved one.
+  const dirty = mode !== "edit" || name !== split!.name || JSON.stringify(days) !== JSON.stringify(split!.days)
+
   return {
     name,
     setName,
+    dirty,
     days,
     selected,
     setSelected,

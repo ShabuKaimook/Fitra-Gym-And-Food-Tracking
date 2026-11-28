@@ -13,6 +13,8 @@ type Props = {
   formId: string
   /** The page's or sheet's own header; gets whether it's saving. */
   header: (saving: boolean) => ReactNode
+  /** Optional footer after the form, e.g. the page's SaveBar; gets whether it's saving. */
+  footer?: (saving: boolean) => ReactNode
   onSaved: (exercise: Exercise) => void
 }
 
@@ -28,7 +30,7 @@ export const ExerciseForm = (props: Props) => {
   return <LoadedForm {...props} options={options} />
 }
 
-const LoadedForm = ({ formId, header, onSaved, options }: Props & { options: ExerciseOptions }) => {
+const LoadedForm = ({ formId, header, footer, onSaved, options }: Props & { options: ExerciseOptions }) => {
   const f = useExerciseForm(options, onSaved)
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
@@ -98,6 +100,7 @@ const LoadedForm = ({ formId, header, onSaved, options }: Props & { options: Exe
           photo={f.photo}
         />
       </div>
+      {footer?.(f.saving)}
     </div>
   )
 }
