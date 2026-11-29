@@ -24,8 +24,10 @@ export const SplitsRail = ({ splits }: { splits: Split[] }) => (
   </ScrollRail>
 )
 
-// Name, how many days a week, and which days, as seven little bars (Mon … Sun). Opens the split's editor.
+// Name, how many days a week, and which days, as seven little bars (Mon … Sun). A flexible split has no
+// set days: "3 days a week" and just three bars. Opens the split's editor.
 const SplitCard = ({ split }: { split: Split }) => {
+  const flexible = split.schedule === "flexible"
   const trainingDays = split.days.flatMap((day, i) => (day ? WEEKDAYS[i] : []))
   return (
     <Link
@@ -38,11 +40,12 @@ const SplitCard = ({ split }: { split: Split }) => {
       <span className="flex flex-col gap-0.5">
         <span className="truncate type-card-title font-extrabold">{split.name}</span>
         <span className="text-xs text-ink-2">
-          {trainingDays.length} days<span className="sr-only">: {trainingDays.join(", ")}</span>
+          {trainingDays.length} days
+          {flexible ? " a week" : <span className="sr-only">: {trainingDays.join(", ")}</span>}
         </span>
       </span>
       <span className="flex gap-1" aria-hidden>
-        {split.days.map((day, i) => (
+        {(flexible ? split.days.filter(Boolean) : split.days).map((day, i) => (
           <i key={i} className={`h-1.5 flex-1 rounded-full ${day ? "bg-primary" : "bg-line"}`} />
         ))}
       </span>

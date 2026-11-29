@@ -1,10 +1,10 @@
 import { ROUTE_PATHS } from "@/constants/routePaths"
 import { useCreateSplit, usePlansUsingSplit, useUpdatePlansFromSplit, useUpdateSplit } from "@/hooks/queries/useGym"
-import type { Split, SplitDay } from "@/services/WorkoutService/types/Workout"
+import type { Split, SplitDay, SplitSchedule } from "@/services/WorkoutService/types/Workout"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
-import { dayLabel } from "@/pages/split/split"
+import { dayLabel, SPREAD } from "@/pages/split/split"
 
 const trainingDay = (): SplitDay => ({ name: "", exerciseIds: [] })
 // Starts as Mon / Wed / Fri; the user taps days to change it.
@@ -22,6 +22,7 @@ export const useSplitForm = (split?: Split) => {
   // Only an edit can touch plans: a new split or a copy has none yet.
   const plans = usePlansUsingSplit(mode === "edit" ? split!.id : undefined)
   const [name, setName] = useState(!split ? "" : mode === "copy" ? `${split.name} (copy)` : split.name)
+  const [schedule, setScheduleState] = useState<SplitSchedule>(split?.schedule ?? "fixed")
   const [days, setDays] = useState(() => (split ? structuredClone(split.days) : START))
   const [selected, setSelected] = useState(() => Math.max(0, days.findIndex(Boolean)))
   const [askingPlans, setAskingPlans] = useState(false)
@@ -37,6 +38,30 @@ export const useSplitForm = (split?: Split) => {
     setDays(next)
     if (!next[i] && selected === i) setSelected(next.findIndex(Boolean))
     if (next[i]) setSelected(i)
+  }
+
+  // Fixed ↔ flexible keeps the training days, their names and exercises, in order. To flexible they move to
+  // the front (Day 1, Day 2…); to fixed they spread over the week (3 days → Mon, Wed, Fri).
+  const setSchedule = (next: SplitSchedule) => {
+    if (next === schedule) return
+    const training = days.filter((d): d is SplitDay => !!d)
+    const slots = next === "flexible" ? training.map((_, i) => i) : SPREAD[training.length]
+    const placed: (SplitDay | null)[] = Array(7).fill(null)
+    training.forEach((d, i) => (placed[slots[i]] = d))
+    setScheduleState(next)
+    setDays(placed)
+    setSelected(slots[days.slice(0, selected + 1).filter(Boolean).length - 1] ?? slots[0])
+  }
+
+  // Flexible: how many days a week. More adds empty days at the end; fewer drops the last ones.
+  const setCount = (n: number) => {
+    const training = days.filter((d): d is SplitDay => !!d)
+    const kept =
+      n > training.length
+        ? [...training, ...Array.from({ length: n - training.length }, trainingDay)]
+        : training.slice(0, n)
+    setDays([...kept, ...Array(7 - n).fill(null)])
+    setSelected((s) => Math.min(s, n - 1))
   }
 
   const renameDay = (dayName: string) => updateDay(selected, (d) => ({ ...d, name: dayName }))
@@ -58,7 +83,11 @@ export const useSplitForm = (split?: Split) => {
   }
 
   // Unnamed days get the label they show ("Day 2").
-  const fields = () => ({ name: name.trim(), days: days.map((d, i) => d && { ...d, name: dayLabel(days, i) }) })
+  const fields = () => ({
+    name: name.trim(),
+    schedule,
+    days: days.map((d, i) => d && { ...d, name: dayLabel(days, i) }),
+  })
   const done = (message: string) => {
     toast.success(message)
     navigate(ROUTE_PATHS.GYM, { replace: true })
@@ -91,13 +120,21 @@ export const useSplitForm = (split?: Split) => {
   }
 
   // Anything to save? A new split or a copy always; an edit once its name or days differ from the saved one.
-  const dirty = mode !== "edit" || name !== split!.name || JSON.stringify(days) !== JSON.stringify(split!.days)
+  const dirty =
+    mode !== "edit" ||
+    name !== split!.name ||
+    schedule !== (split!.schedule ?? "fixed") ||
+    JSON.stringify(days) !== JSON.stringify(split!.days)
 
   return {
     name,
     setName,
     dirty,
     days,
+    schedule,
+    flexible: schedule === "flexible",
+    setSchedule,
+    setCount,
     selected,
     setSelected,
     day: days[selected]!,

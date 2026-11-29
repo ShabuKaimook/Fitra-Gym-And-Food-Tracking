@@ -4,12 +4,13 @@ import { Button } from "@/components/Button"
 import { ProgressBar } from "@/components/ProgressBar"
 import type { TrainingPlan } from "@/services/WorkoutService/types/Workout"
 import { muted } from "@/pages/home/partials/ui"
+import { ROUTE_PATHS } from "@/constants/routePaths"
 import { Plus } from "lucide-react"
 
 // The active plan (1e): an orange header with the name and Edit, then a white body with the split and how
 // far through it you are; the same on every screen. Sits under the Gym page's "Plan" header (New plan).
 // plan null = no plan yet: a dashed empty slot with Start a plan, like Home's "Not recorded" tiles.
-// shortcut: Start a plan and Edit do nothing yet; wire them to the plan screens once built.
+// shortcut: Edit does nothing yet; wire it to an edit plan screen once built.
 export const PlanCard = ({ plan }: { plan: TrainingPlan | null }) => {
   if (!plan) {
     return (
@@ -19,7 +20,7 @@ export const PlanCard = ({ plan }: { plan: TrainingPlan | null }) => {
           <h3 className="m-0 text-sm leading-6 font-extrabold tracking-tight text-ink-2">No active plan</h3>
           <p className={`${muted} m-0`}>A plan runs one of your splits for a set number of weeks.</p>
         </div>
-        <Button variant="soft" size="sm">
+        <Button variant="soft" size="sm" to={ROUTE_PATHS.PLAN_NEW}>
           <Plus size={13} aria-hidden />
           Start a plan
         </Button>

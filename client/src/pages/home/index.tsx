@@ -11,7 +11,7 @@ import { useSleep } from "@/hooks/queries/useSleep"
 import { usePreviousWaist, useWaist } from "@/hooks/queries/useWaist"
 import { useWater } from "@/hooks/queries/useWater"
 import { usePreviousWeight, useWeight } from "@/hooks/queries/useWeight"
-import { useSelectedDate } from "./hooks/useSelectedDate"
+import { useSelectedDate } from "@/hooks/useSelectedDate"
 import { CheckInRow } from "./partials/CheckInRow"
 import { DayHeader } from "./partials/DayHeader"
 import { NutritionRow } from "./partials/NutritionRow"
@@ -40,7 +40,7 @@ const HomePage = () => {
 
   return (
     <div className="flex flex-col gap-4">
-      <DayHeader date={date} isToday={isToday} />
+      <DayHeader date={date} today={today} isToday={isToday} onSelect={select} />
 
       <WeekStrip date={date} today={today} onSelect={select} />
 

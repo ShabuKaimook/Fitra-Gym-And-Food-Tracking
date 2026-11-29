@@ -23,7 +23,7 @@ export const EditorHeader = ({ title, crumb, backTo, formId, saving }: Props) =>
       <h1 className="m-0 text-xl font-extrabold tracking-tight">{title}</h1>
     </TopBarTitle>
 
-    <header className="flex items-center gap-2 lg:hidden">
+    <header className="page-header flex items-center gap-2 lg:hidden">
       <IconButton label="Back" size="xl" to={backTo} className="-ml-2.5">
         <ChevronLeft size={22} aria-hidden />
       </IconButton>

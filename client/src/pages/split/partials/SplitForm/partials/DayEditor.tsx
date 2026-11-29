@@ -4,11 +4,10 @@ import { Card } from "@/components/Card"
 import { IconButton } from "@/components/IconButton"
 import { inputBase } from "@/components/Form"
 import type { Exercise, SplitDay } from "@/services/WorkoutService/types/Workout"
-import { WEEKDAYS } from "@/utils/date"
-import { ScrollRail } from "@/components/ScrollRail"
+import { dayTag } from "@/pages/split/split"
+import { DayTabs } from "@/components/DayTabs"
 import { Copy, Plus, X } from "lucide-react"
 import { useId, useState } from "react"
-import { dayLabel } from "@/pages/split/split"
 import { CopyDayDialog } from "./CopyDayDialog"
 
 type Props = {
@@ -22,6 +21,8 @@ type Props = {
   /** Mobile: opens the picker sheet. Desktop has the picker beside the day instead. */
   onAddExercises: () => void
   onCopy: (to: number[]) => void
+  /** A flexible split: days are "Day 1", "Day 2", not weekdays. */
+  flexible: boolean
 }
 
 // Tabs for the training days, then the selected day: its name and exercises.
@@ -35,34 +36,15 @@ export const DayEditor = ({
   onRemove,
   onAddExercises,
   onCopy,
+  flexible,
 }: Props) => {
   const day = days[selected]!
-  const weekday = WEEKDAYS[selected]
+  const weekday = dayTag(days, selected, flexible)
   const nameId = useId()
   const [copying, setCopying] = useState(false)
   return (
-    <section aria-label={`${weekday}, ${label}`} className="flex flex-col gap-2.5">
-      <ScrollRail role="tablist" label="Training days" scrollLabel="More days" watch={days} rowClassName="gap-2">
-        {days.map((d, i) =>
-          d ? (
-            <button
-              key={WEEKDAYS[i]}
-              type="button"
-              role="tab"
-              aria-selected={i === selected}
-              onClick={() => onSelect(i)}
-              className={`flex min-h-11 flex-none snap-start items-baseline gap-1.5 rounded-2xl border px-4 py-2.5 ${
-                i === selected
-                  ? "border-primary bg-primary text-on-primary"
-                  : "border-line bg-surface text-ink-2 hover:bg-surface-2"
-              }`}
-            >
-              <b className="text-sm font-extrabold">{WEEKDAYS[i]}</b>
-              <span className="max-w-28 truncate text-sm font-medium">{dayLabel(days, i)}</span>
-            </button>
-          ) : null,
-        )}
-      </ScrollRail>
+    <section aria-label={weekday === label ? label : `${weekday}, ${label}`} className="flex flex-col gap-2.5">
+      <DayTabs days={days} selected={selected} onSelect={onSelect} flexible={flexible} />
 
       <Card className="flex flex-col px-3.5 py-1">
         <div className="flex flex-col gap-1.5 border-b border-line-soft py-2.5">
@@ -124,7 +106,15 @@ export const DayEditor = ({
         Add exercises to {weekday}
       </button>
       <p className="m-0 text-center text-xs text-ink-2">Sets, reps and rest are set in the plan</p>
-      {copying && <CopyDayDialog days={days} from={selected} onCopy={onCopy} onClose={() => setCopying(false)} />}
+      {copying && (
+        <CopyDayDialog
+          days={days}
+          from={selected}
+          flexible={flexible}
+          onCopy={onCopy}
+          onClose={() => setCopying(false)}
+        />
+      )}
     </section>
   )
 }

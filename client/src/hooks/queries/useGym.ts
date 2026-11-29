@@ -7,6 +7,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 export const useActivePlan = () =>
   useQuery({ queryKey: QUERY_KEYS.activePlan, queryFn: ({ signal }) => WorkoutService.getActivePlan({ signal }) })
 
+export const useCreatePlan = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: WorkoutService.createPlan,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.plans }),
+  })
+}
+
 // The user's splits, their own first.
 export const useSplits = () =>
   useQuery({ queryKey: QUERY_KEYS.splits, queryFn: ({ signal }) => WorkoutService.getSplits({ signal }) })

@@ -1,3 +1,6 @@
+import { Checkbox } from "@/components/Checkbox"
+import { DateField } from "@/components/DateField"
+import { Stepper } from "@/components/Stepper"
 import { cn } from "cn"
 import { Badge } from "@/components/Badge"
 import { Button } from "@/components/Button"
@@ -169,6 +172,8 @@ const Selection = () => {
 
 const Forms = () => {
   const [query, setQuery] = useState("")
+  const [date, setDate] = useState("2026-11-30")
+  const [sets, setSets] = useState(3)
   return (
     <Section title="Forms" id="ds-forms">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -191,20 +196,17 @@ const Forms = () => {
         <Demo name="SearchInput" from="@/components/SearchInput">
           <SearchInput label="Search exercises" value={query} onChange={setQuery} />
         </Demo>
-        <Demo name="Checkbox">
+        <Demo name="DateField" from="@/components/DateField">
+          <DateField aria-label="Start date" value={date} onChange={setDate} className="max-w-xs" />
+        </Demo>
+        <Demo name="Stepper" from="@/components/Stepper">
+          <Stepper label="Sets" value={sets} onChange={setSets} min={1} max={10} className="w-36" />
+        </Demo>
+        <Demo name="Checkbox" from="@/components/Checkbox">
           <Row>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" className="size-5 accent-primary" />
-              Off
-            </label>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" className="size-5 accent-primary" defaultChecked />
-              On
-            </label>
-            <label className="flex items-center gap-2 text-sm opacity-60">
-              <input type="checkbox" className="size-5 accent-primary" disabled />
-              Disabled
-            </label>
+            <Checkbox>Off</Checkbox>
+            <Checkbox defaultChecked>On</Checkbox>
+            <Checkbox disabled>Disabled</Checkbox>
           </Row>
         </Demo>
       </div>
@@ -233,7 +235,7 @@ const Surfaces = () => (
             start={<ExerciseThumb />}
             title="Bench press"
             subtitle="Chest, barbell"
-            end={<input type="checkbox" className="size-5 accent-primary" aria-label="Pick Bench press" />}
+            end={<Checkbox aria-label="Pick Bench press" />}
           />
           <ListItem
             as="li"

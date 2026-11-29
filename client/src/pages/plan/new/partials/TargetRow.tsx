@@ -1,0 +1,263 @@
+import { cn } from "cn"
+import { ExerciseThumb } from "@/components/ExerciseThumb"
+import { inputBase } from "@/components/Form"
+import { IconButton } from "@/components/IconButton"
+import { Stepper } from "@/components/Stepper"
+import { ToggleChip } from "@/components/ToggleChip"
+import { formatRest } from "@/utils/date"
+import type { Exercise, PlanRest } from "@/services/WorkoutService/types/Workout"
+import { ChevronDown, RotateCcw, Timer } from "lucide-react"
+import { useRef, useState, type ReactNode } from "react"
+import type { TargetDraft } from "../hooks/usePlanForm"
+import { TARGET_COLUMNS } from "./TargetsCard"
+
+type Props = {
+  id: string
+  exercise?: Exercise
+  target: TargetDraft
+  onChange: (change: Partial<TargetDraft>) => void
+  rest: PlanRest
+  /** Phones: the fields show only while open. Desktop: always. */
+  open: boolean
+  onToggle: () => void
+}
+
+const box = `${inputBase} min-h-11 text-center text-base font-extrabold`
+
+// Label above on phones; desktop has the column headings instead.
+const Cell = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div className="flex min-w-0 flex-col gap-1.5">
+    <span className="text-sm font-bold text-ink-2 lg:sr-only">{label}</span>
+    {children}
+  </div>
+)
+
+// The rep range as one field that reads like the plan does, "8 – 12": two bare number boxes inside one
+// input-shaped frame. The frame takes the focus outline, and turns red when the low end is above the high end.
+const RepsRange = ({
+  name,
+  min,
+  max,
+  onChange,
+}: {
+  name: string
+  min: string
+  max: string
+  onChange: (min: string, max: string) => void
+}) => {
+  const backwards = Number(min) > Number(max) && max !== ""
+  const part =
+    "w-full min-w-0 appearance-none border-0 bg-transparent p-0 text-center text-base font-extrabold tabular-nums outline-none placeholder:text-ink-3"
+  return (
+    <div
+      className={cn(
+        "flex min-h-11 items-center rounded-2xl border bg-surface-2 px-3 outline-2 outline-transparent transition-[outline-color] duration-300 has-focus-visible:outline-primary",
+        backwards ? "border-2 border-danger" : "border-line",
+      )}
+    >
+      <input
+        className={part}
+        aria-label={`${name} reps, from`}
+        aria-invalid={backwards || undefined}
+        inputMode="numeric"
+        pattern="[1-9][0-9]{0,2}"
+        maxLength={3}
+        required
+        value={min}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, ""), max)}
+      />
+      <span className="flex-none px-1 text-base font-bold text-ink-3" aria-hidden>
+        –
+      </span>
+      <input
+        className={part}
+        aria-label={`${name} reps, to`}
+        aria-invalid={backwards || undefined}
+        inputMode="numeric"
+        pattern="[1-9][0-9]{0,2}"
+        maxLength={3}
+        required
+        value={max}
+        onChange={(e) => onChange(min, e.target.value.replace(/\D/g, ""))}
+      />
+    </div>
+  )
+}
+
+// The usual rep ranges, one tap each; Custom opens the "8 – 12" field for anything else.
+const PRESETS = [
+  ["3", "5"],
+  ["6", "8"],
+  ["8", "12"],
+  ["12", "15"],
+  ["15", "20"],
+] as const
+
+const RepsPicker = ({
+  name,
+  min,
+  max,
+  onChange,
+}: {
+  name: string
+  min: string
+  max: string
+  onChange: (min: string, max: string) => void
+}) => {
+  const preset = PRESETS.findIndex(([a, b]) => a === min && b === max)
+  // Custom stays open while you type, even if what you type matches a preset.
+  const [custom, setCustom] = useState(preset < 0)
+  const field = useRef<HTMLDivElement>(null)
+  const chip = "min-h-11 justify-center lg:min-h-9"
+  return (
+    <div className="flex flex-col gap-2">
+      <div role="group" aria-label={`${name} reps`} className="grid grid-cols-3 gap-2 lg:gap-1.5">
+        {PRESETS.map(([a, b], i) => (
+          <ToggleChip
+            key={a}
+            on={!custom && i === preset}
+            onClick={() => {
+              setCustom(false)
+              onChange(a, b)
+            }}
+            className={chip}
+          >
+            {a}–{b}
+          </ToggleChip>
+        ))}
+        <ToggleChip
+          on={custom}
+          onClick={() => {
+            setCustom(true)
+            // After the field renders: straight to typing the low end, replacing what's there.
+            setTimeout(() => {
+              const input = field.current?.querySelector("input")
+              input?.focus()
+              input?.select()
+            })
+          }}
+          className={cn(chip, !custom && "border-dashed border-ink-3")}
+        >
+          Custom
+        </ToggleChip>
+      </div>
+      {custom && (
+        <div ref={field}>
+          <RepsRange name={name} min={min} max={max} onChange={onChange} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+// One exercise's targets. Phones: a summary row ("3 × 8–12, 60 kg" and its rest) that opens to the fields.
+// Desktop: a table row with every field showing (the fields box turns into the row's cells).
+export const TargetRow = ({ id, exercise, target: t, onChange, rest, open, onToggle }: Props) => {
+  const name = exercise?.name ?? id
+  const unit = exercise?.weightUnit
+  const restDefault = rest.seconds
+  const restNow = t.rest ?? restDefault
+  const restChanged = t.rest !== null
+  const weight = !unit ? "" : unit === "level" ? `, level ${t.weight}` : `, ${t.weight} ${unit}`
+  const summary = `${t.sets} × ${t.repsMin}–${t.repsMax}${t.weight ? weight : ""}`
+
+  return (
+    <div
+      data-exercise={id}
+      className={`border-b border-line-soft py-3 last:border-b-0 lg:grid lg:items-center lg:gap-3 lg:py-2.5 ${TARGET_COLUMNS}`}
+    >
+      <div className="flex min-w-0 items-center gap-3">
+        <ExerciseThumb src={exercise?.photo} />
+        <div className="min-w-0 flex-1">
+          <div className="truncate type-body font-extrabold">{name}</div>
+          <div className="truncate text-xs text-ink-2 tabular-nums lg:hidden">{summary}</div>
+        </div>
+        <span
+          className={`inline-flex flex-none items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold tabular-nums lg:hidden ${
+            restChanged ? "bg-primary-50 text-primary-ink" : "bg-surface-2 text-ink-2"
+          }`}
+        >
+          <Timer size={12} aria-hidden />
+          {formatRest(restNow)}
+          <span className="sr-only"> rest</span>
+        </span>
+        <IconButton
+          label={`${open ? "Hide" : "Edit"} ${name} targets`}
+          aria-expanded={open}
+          onClick={onToggle}
+          className="-mr-2 lg:hidden"
+        >
+          <ChevronDown size={18} aria-hidden className={`transition-transform ${open ? "rotate-180" : ""}`} />
+        </IconButton>
+      </div>
+
+      <div className={`${open ? "flex" : "hidden"} flex-col gap-4 pt-3 lg:contents`}>
+        {/* Phones: label and stepper on one line. */}
+        <div className="flex items-center gap-3 lg:block">
+          <span className="flex-1 text-sm font-bold text-ink-2 lg:sr-only">Sets</span>
+          <Stepper
+            label={`${name} sets`}
+            value={t.sets}
+            onChange={(sets) => onChange({ sets })}
+            min={1}
+            max={100}
+            className="w-36 flex-none lg:w-auto"
+          />
+        </div>
+        <Cell label="Reps">
+          <RepsPicker
+            name={name}
+            min={t.repsMin}
+            max={t.repsMax}
+            onChange={(repsMin, repsMax) => onChange({ repsMin, repsMax })}
+          />
+        </Cell>
+        <div className="grid grid-cols-2 gap-3 lg:contents">
+          <Cell label={unit && unit !== "level" ? `Start weight (${unit})` : "Start weight"}>
+            {unit ? (
+              <input
+                className={box}
+                aria-label={`${name} start weight${unit === "level" ? ", level" : `, ${unit}`}`}
+                inputMode="decimal"
+                pattern="[0-9]+([.,][0-9]+)?"
+                placeholder={unit === "level" ? "Level" : unit}
+                value={t.weight}
+                onChange={(e) => onChange({ weight: e.target.value.replace(",", ".") })}
+              />
+            ) : (
+              <span className="flex min-h-11 items-center text-sm text-ink-3">Bodyweight</span>
+            )}
+          </Cell>
+          <Cell label="Rest">
+            <div className="flex items-center gap-1">
+              <Stepper
+                label={`${name} rest`}
+                value={restNow}
+                // Back on the default counts as not changed, so it follows the plan's rest again.
+                onChange={(v) => onChange({ rest: v === restDefault ? null : v })}
+                min={15}
+                max={600}
+                step={15}
+                format={formatRest}
+                tone={restChanged ? "changed" : "default"}
+                className="min-w-0 flex-1"
+              />
+              {restChanged ? (
+                <IconButton
+                  label={`Use the default rest for ${name}`}
+                  size="sm"
+                  tone="muted"
+                  onClick={() => onChange({ rest: null })}
+                >
+                  <RotateCcw size={14} aria-hidden />
+                </IconButton>
+              ) : (
+                <span className="size-8 flex-none" aria-hidden />
+              )}
+            </div>
+          </Cell>
+        </div>
+      </div>
+    </div>
+  )
+}

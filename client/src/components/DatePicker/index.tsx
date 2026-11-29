@@ -1,0 +1,24 @@
+import { DateField } from "@/components/DateField"
+import { fromDateKey, toDateKey } from "@/utils/date"
+import { cn } from "cn"
+
+type Props = {
+  date: Date
+  onSelect: (date: Date) => void
+  /** Latest day you can pick, usually today. */
+  max?: Date
+  className?: string
+}
+
+// The date as a small pill ("30 Nov 2026") for the top right of a page header: tapping it opens the
+// phone's date wheel, or the calendar on desktop. Pair it with useSelectedDate so the day lives in the URL.
+export const DatePicker = ({ date, onSelect, max, className }: Props) => (
+  <DateField
+    aria-label="Pick a day"
+    value={toDateKey(date)}
+    max={max && toDateKey(max)}
+    onChange={(key) => onSelect(fromDateKey(key))}
+    withWeekday={false}
+    className={cn("w-auto flex-none rounded-full bg-surface px-3.5 font-bold", className)}
+  />
+)

@@ -13,7 +13,7 @@ type Props = { meal: Meal; onMeal: (meal: Meal) => void }
 export const SearchHeader = ({ meal, onMeal }: Props) => {
   const mealLabel = useMealLabel(meal)
   return (
-    <header className="flex items-center gap-1">
+    <header className="page-header flex items-center gap-1">
       <TopBarTitle>
         <span className="text-sm text-ink-2">Food / Food search</span>
       </TopBarTitle>

@@ -123,6 +123,21 @@
   line-height: var(--text-sm--line-height);
 }
 
+/* A page's own header on phones (desktop has the sticky top bar): sticks to the top while the page scrolls,
+   frosted over what passes under it. It reaches the screen edges by cancelling main's padding. */
+@utility page-header {
+  @media (width < 64rem) {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    margin: -20px -16px 0;
+    padding: calc(12px + env(safe-area-inset-top)) 16px 8px;
+    background: color-mix(in oklab, var(--color-canvas) 92%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
 /* Form fields: the orange focus outline fades in (and out) instead of snapping on. The outline is always
    there but transparent, so only its colour animates. Reduced motion turns the fade off (rule below). */
 @utility focus-fade {

@@ -1,3 +1,4 @@
+import { Checkbox } from "@/components/Checkbox"
 import { Badge } from "@/components/Badge"
 import { ListItem } from "@/components/ListItem"
 import { Button } from "@/components/Button"
@@ -49,9 +50,7 @@ export const UpdatePlansDialog = ({ splitName, plans, saving, onSave, onClose }:
               as="label"
               className={`min-h-14 border-b border-line-soft last:border-b-0 ${can ? "cursor-pointer" : "opacity-60"}`}
               start={
-                <input
-                  type="checkbox"
-                  className="size-5 flex-none accent-primary"
+                <Checkbox
                   disabled={!can}
                   checked={picked.includes(p.id)}
                   onChange={() => setPicked((ps) => (ps.includes(p.id) ? ps.filter((x) => x !== p.id) : [...ps, p.id]))}

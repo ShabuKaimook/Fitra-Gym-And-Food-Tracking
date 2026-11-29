@@ -84,7 +84,7 @@ export const FormPage = ({
   }
 
   const header = (
-    <header className="relative flex items-center gap-2">
+    <header className={`relative flex items-center gap-2 ${cover ? "" : "page-header"}`}>
       <IconButton
         label="Back"
         size="xl"

@@ -3,9 +3,8 @@ import { Card } from "@/components/Card"
 import { EditorHeader } from "@/components/EditorHeader"
 import { ROUTE_PATHS } from "@/constants/routePaths"
 import { useExercises } from "@/hooks/queries/useGym"
-import { dayLabel } from "@/pages/split/split"
+import { dayLabel, dayTitle } from "@/pages/split/split"
 import type { Split } from "@/services/WorkoutService/types/Workout"
-import { WEEKDAYS } from "@/utils/date"
 import { useMemo, useState } from "react"
 import { useSplitForm } from "./hooks/useSplitForm"
 import { DayEditor } from "./partials/DayEditor"
@@ -32,7 +31,7 @@ export const SplitForm = ({ split }: { split?: Split }) => {
   const title = f.mode === "new" ? "New split" : f.mode === "copy" ? `Copy of ${split!.name}` : "Edit split"
   const label = dayLabel(f.days, f.selected)
   const picker = {
-    target: `${WEEKDAYS[f.selected]}, ${label}`,
+    target: dayTitle(f.days, f.selected, f.flexible),
     exercises: exercises.data,
     inDay: f.day.exerciseIds,
     onAdd: f.addExercises,
@@ -54,7 +53,13 @@ export const SplitForm = ({ split }: { split?: Split }) => {
           }}
         >
           <SplitNameField value={f.name} onChange={f.setName} copyOf={f.mode === "copy" ? split!.name : undefined} />
-          <WeekRow days={f.days} onToggle={f.toggleDay} />
+          <WeekRow
+            days={f.days}
+            schedule={f.schedule}
+            onSchedule={f.setSchedule}
+            onToggle={f.toggleDay}
+            onCount={f.setCount}
+          />
           <DayEditor
             days={f.days}
             selected={f.selected}
@@ -65,6 +70,7 @@ export const SplitForm = ({ split }: { split?: Split }) => {
             onRemove={f.removeExercise}
             onAddExercises={() => setPicking(true)}
             onCopy={f.copyDay}
+            flexible={f.flexible}
           />
         </form>
 
@@ -80,7 +86,7 @@ export const SplitForm = ({ split }: { split?: Split }) => {
         saving={f.saving}
         label="Save split"
         dirty={f.dirty}
-        status={`${f.days.filter(Boolean).length} training days`}
+        status={`${f.days.filter(Boolean).length} training days${f.flexible ? " a week" : ""}`}
       />
 
       {picking && <PickerSheet {...picker} onClose={() => setPicking(false)} />}

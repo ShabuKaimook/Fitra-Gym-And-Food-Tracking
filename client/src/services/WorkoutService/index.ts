@@ -6,6 +6,7 @@ import { planScheduleAfter } from "./plans"
 import type {
   Exercise,
   ExerciseOptions,
+  NewPlan,
   PlannedWorkout,
   Split,
   TrainingPlan,
@@ -23,6 +24,27 @@ export const WorkoutService = {
     mockRequest(PLANS.find((p) => p.status === "active") ?? null, options),
 
   /** Every plan built on the split, whatever its status. */
+  /** Saves a new plan (1m). It's the active one when none is; otherwise it waits as upcoming. */
+  createPlan: async ({ name, splitId, weeks, ...setup }: NewPlan): Promise<TrainingPlan> => {
+    // shortcut: in-memory mock (lost on reload); the API will own this.
+    const split = SPLITS.find((s) => s.id === splitId)
+    if (!split) throw new Error(`No split ${splitId}`)
+    const active = PLANS.some((p) => p.status === "active")
+    const created: TrainingPlan = {
+      id: crypto.randomUUID(),
+      name,
+      splitId,
+      split: split.name,
+      status: active ? "upcoming" : "active",
+      weeks,
+      currentWeek: active ? 0 : 1,
+      schedule: [{ fromWeek: 1, days: structuredClone(split.days) }],
+      setup,
+    }
+    PLANS.push(created)
+    return mockRequest(created)
+  },
+
   getPlansUsingSplit: async (splitId: string, options?: RequestOptions): Promise<TrainingPlan[]> =>
     mockRequest(
       PLANS.filter((p) => p.splitId === splitId),

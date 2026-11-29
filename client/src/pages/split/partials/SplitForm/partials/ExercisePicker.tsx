@@ -1,3 +1,4 @@
+import { Checkbox } from "@/components/Checkbox"
 import { Badge } from "@/components/Badge"
 import { ExerciseThumb } from "@/components/ExerciseThumb"
 import { ListItem } from "@/components/ListItem"
@@ -100,9 +101,7 @@ export const ExercisePicker = ({ target, exercises = [], inDay, onAdd, onCustom,
                 className={already ? "opacity-60" : "cursor-pointer"}
                 badge={already && <Badge>In day</Badge>}
                 end={
-                  <input
-                    type="checkbox"
-                    className="size-5 flex-none accent-primary"
+                  <Checkbox
                     disabled={already}
                     checked={already || picked.includes(e.id)}
                     onChange={() => setPicked((p) => toggle(p, e.id))}
