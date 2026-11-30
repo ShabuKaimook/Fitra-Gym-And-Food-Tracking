@@ -42,11 +42,11 @@ export const SplitForm = ({ split }: { split?: Split }) => {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
       <EditorHeader title={title} crumb="Gym /" backTo={ROUTE_PATHS.GYM} formId={FORM_ID} saving={f.saving} />
 
-      <div className="grid items-start gap-5 lg:grid-cols-[1fr_24rem]">
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
         {/* The picker sits outside the form, so Enter in its search box can't save the split. */}
         <form
           id={FORM_ID}
-          className="flex min-w-0 flex-col gap-4"
+          className="flex min-w-0 flex-col gap-7"
           onSubmit={(e) => {
             e.preventDefault()
             f.save()

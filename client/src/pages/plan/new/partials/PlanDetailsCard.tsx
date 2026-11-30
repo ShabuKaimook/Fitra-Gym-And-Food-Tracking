@@ -19,7 +19,7 @@ export const PlanDetailsCard = ({ form: f, splits }: Props) => {
   const splitLabel = useId()
   const durationLabel = useId()
   return (
-    <Card as="section" aria-labelledby="details-title" className="grid gap-4 p-4 lg:grid-cols-2">
+    <Card as="section" aria-labelledby="details-title" className="grid gap-5 p-5 lg:grid-cols-2 lg:gap-x-6 lg:p-6">
       <h2 id="details-title" className="m-0 type-card-title font-extrabold lg:col-span-2">
         Plan details
       </h2>
@@ -58,7 +58,7 @@ export const PlanDetailsCard = ({ form: f, splits }: Props) => {
         <span id={durationLabel} className="text-sm font-bold text-ink-2">
           Duration
         </span>
-        <div className="flex gap-2">
+        <div className="flex gap-3">
           <Stepper
             label={`Duration in ${f.unit}`}
             value={f.count}

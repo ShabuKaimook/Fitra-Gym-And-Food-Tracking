@@ -31,7 +31,7 @@ export const RestCard = ({ rest, onChange }: Props) => {
   }
 
   return (
-    <Card className="flex flex-col gap-3 p-4">
+    <Card className="flex flex-col gap-4 p-5 lg:p-6">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="m-0 type-card-title font-extrabold">Default rest</h2>

@@ -164,7 +164,7 @@ export const TargetRow = ({ id, exercise, target: t, onChange, rest, open, onTog
   return (
     <div
       data-exercise={id}
-      className={`border-b border-line-soft py-3 last:border-b-0 lg:grid lg:items-center lg:gap-3 lg:py-2.5 ${TARGET_COLUMNS}`}
+      className={`border-b border-line-soft py-4 last:border-b-0 lg:grid lg:items-center lg:gap-x-5 lg:py-4 ${TARGET_COLUMNS}`}
     >
       <div className="flex min-w-0 items-center gap-3">
         <ExerciseThumb src={exercise?.photo} />
@@ -191,7 +191,7 @@ export const TargetRow = ({ id, exercise, target: t, onChange, rest, open, onTog
         </IconButton>
       </div>
 
-      <div className={`${open ? "flex" : "hidden"} flex-col gap-4 pt-3 lg:contents`}>
+      <div className={`${open ? "flex" : "hidden"} flex-col gap-5 pt-4 lg:contents`}>
         {/* Phones: label and stepper on one line. */}
         <div className="flex items-center gap-3 lg:block">
           <span className="flex-1 text-sm font-bold text-ink-2 lg:sr-only">Sets</span>
@@ -212,7 +212,7 @@ export const TargetRow = ({ id, exercise, target: t, onChange, rest, open, onTog
             onChange={(repsMin, repsMax) => onChange({ repsMin, repsMax })}
           />
         </Cell>
-        <div className="grid grid-cols-2 gap-3 lg:contents">
+        <div className="grid grid-cols-2 gap-4 lg:contents">
           <Cell label={unit && unit !== "level" ? `Start weight (${unit})` : "Start weight"}>
             {unit ? (
               <input

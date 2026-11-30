@@ -9,7 +9,7 @@ import { PlanForm } from "./partials/PlanForm"
 const PlanNewPage = () => {
   const splits = useSplits()
   if (splits.data?.length) return <PlanForm splits={splits.data} />
-  if (splits.isPending) return <Skeleton className="mx-auto h-112 w-full max-w-5xl rounded-4xl" />
+  if (splits.isPending) return <Skeleton className="mx-auto h-112 w-full max-w-6xl rounded-4xl" />
   return (
     <NotFound
       icon={<Layers size={40} aria-hidden className="text-ink-3" />}

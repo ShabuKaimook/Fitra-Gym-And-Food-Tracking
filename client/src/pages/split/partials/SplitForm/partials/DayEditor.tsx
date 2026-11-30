@@ -43,11 +43,11 @@ export const DayEditor = ({
   const nameId = useId()
   const [copying, setCopying] = useState(false)
   return (
-    <section aria-label={weekday === label ? label : `${weekday}, ${label}`} className="flex flex-col gap-2.5">
+    <section aria-label={weekday === label ? label : `${weekday}, ${label}`} className="flex flex-col gap-4">
       <DayTabs days={days} selected={selected} onSelect={onSelect} flexible={flexible} />
 
-      <Card className="flex flex-col px-3.5 py-1">
-        <div className="flex flex-col gap-1.5 border-b border-line-soft py-2.5">
+      <Card className="flex flex-col px-4 py-2">
+        <div className="flex flex-col gap-2 border-b border-line-soft py-3">
           <div className="flex items-center justify-between">
             <label htmlFor={nameId} className="text-sm font-bold text-ink-2">
               {weekday} name
@@ -71,7 +71,7 @@ export const DayEditor = ({
           />
         </div>
         {day.exerciseIds.length === 0 ? (
-          <p className="m-0 py-4 text-center text-xs text-ink-2">No exercises yet</p>
+          <p className="m-0 py-6 text-center text-xs text-ink-2">No exercises yet</p>
         ) : (
           <ul className="m-0 list-none p-0">
             {day.exerciseIds.map((id) => {

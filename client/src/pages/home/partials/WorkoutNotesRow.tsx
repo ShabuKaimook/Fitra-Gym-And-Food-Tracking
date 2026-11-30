@@ -31,14 +31,17 @@ export const WorkoutNotesRow = ({ date, isToday, workout, note }: Props) => {
       {note.isPending ? (
         <Skeleton className={`${cardSkeleton} min-h-32 [grid-area:note]`} />
       ) : (
-        // key: the card copies the note into its text box once, so a new day needs a fresh card.
+        // key: a fresh card (and closed dialog) for each day.
         <NoteCard
           key={toDateKey(date)}
           note={note.data?.text ?? ""}
           saving={setNote.isPending}
-          onSave={(text) =>
+          onSave={(text, onDone) =>
             setNote.mutate(text, {
-              onSuccess: () => toast.success("Note saved"),
+              onSuccess: () => {
+                toast.success("Note saved")
+                onDone()
+              },
               onError: () => toast.error("Note not saved, try again"),
             })
           }

@@ -11,7 +11,7 @@ import { TargetRow } from "./TargetRow"
 type Props = { form: ReturnType<typeof usePlanForm> }
 
 // Desktop columns: exercise, sets, reps, start weight, rest. TargetRow uses the same template.
-export const TARGET_COLUMNS = "lg:grid-cols-[minmax(0,1fr)_7.5rem_minmax(0,17rem)_7rem_10rem]"
+export const TARGET_COLUMNS = "lg:grid-cols-[minmax(12rem,1fr)_8rem_minmax(0,20rem)_7.5rem_10rem]"
 
 // Each training day's exercises with their starting sets, reps, weight and rest. Phones: one row open at a
 // time (the first to start). Desktop: a table, every row open.
@@ -27,8 +27,8 @@ export const TargetsCard = ({ form: f }: Props) => {
   const label = dayTitle(f.days, f.day, flexible)
 
   return (
-    <Card as="section" aria-labelledby="targets-title" className="flex min-w-0 flex-col gap-3 p-4">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
+    <Card as="section" aria-labelledby="targets-title" className="flex min-w-0 flex-col gap-4 p-5 lg:p-6">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
         <h2 id="targets-title" className="m-0 flex-none type-card-title font-extrabold">
           Exercise targets
         </h2>
@@ -57,7 +57,7 @@ export const TargetsCard = ({ form: f }: Props) => {
           }}
         >
           <div
-            className={`grid gap-3 border-b border-line-soft pb-2 text-xs font-bold text-ink-2 max-lg:hidden ${TARGET_COLUMNS}`}
+            className={`grid gap-x-5 border-b border-line-soft pb-2.5 text-xs font-bold text-ink-2 max-lg:hidden ${TARGET_COLUMNS}`}
             aria-hidden
           >
             <span>Exercise</span>

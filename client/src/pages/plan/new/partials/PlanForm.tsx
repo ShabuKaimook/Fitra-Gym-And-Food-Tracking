@@ -15,7 +15,7 @@ const FORM_ID = "plan-form"
 export const PlanForm = ({ splits }: { splits: Split[] }) => {
   const f = usePlanForm(splits)
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
       <EditorHeader title="New plan" crumb="Gym /" backTo={ROUTE_PATHS.GYM} formId={FORM_ID} saving={f.saving} />
 
       <form
@@ -26,7 +26,7 @@ export const PlanForm = ({ splits }: { splits: Split[] }) => {
           f.save()
         }}
       >
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+        <div className="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
           <PlanDetailsCard form={f} splits={splits} />
           <RestCard rest={f.rest} onChange={f.setRest} />
         </div>
