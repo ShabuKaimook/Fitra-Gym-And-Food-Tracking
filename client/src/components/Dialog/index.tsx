@@ -28,7 +28,8 @@ export const Dialog = ({ title, subtitle, onClose, children, className }: Props)
   useLayoutEffect(() => {
     if (!dialog) return
     dialog.showModal()
-    dialog.querySelector<HTMLElement>("input, textarea")?.focus()
+    // No field: focus the dialog itself, not the first button (the close X), which would show its ring.
+    ;(dialog.querySelector<HTMLElement>("input, textarea") ?? dialog).focus()
   }, [dialog])
 
   // --kb = how much of the page the keyboard covers, so the phone sheet's bottom sits on top of it.
@@ -53,8 +54,9 @@ export const Dialog = ({ title, subtitle, onClose, children, className }: Props)
     <dialog
       ref={setDialog}
       aria-labelledby={titleId}
+      tabIndex={-1}
       className={cn(
-        "m-auto w-[calc(100%-2rem)] max-w-sm rounded-4xl bg-surface p-5 text-ink shadow-float backdrop:animate-fade-in backdrop:bg-ink/40 motion-reduce:backdrop:animate-none max-sm:mt-auto max-sm:mb-[calc(var(--kb,0px)+8px)] max-sm:w-[calc(100%-1rem)] max-sm:max-w-none",
+        "m-auto w-[calc(100%-2rem)] max-w-sm rounded-4xl bg-surface p-5 text-ink shadow-float outline-none backdrop:animate-fade-in backdrop:bg-ink/40 motion-reduce:backdrop:animate-none max-sm:mt-auto max-sm:mb-[calc(var(--kb,0px)+8px)] max-sm:w-[calc(100%-1rem)] max-sm:max-w-none",
         className,
       )}
       // A click on the dialog itself (not its content) is a click on the backdrop.

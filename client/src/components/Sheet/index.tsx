@@ -18,15 +18,25 @@ type Props = {
 export const Sheet = ({ label, onClose, children, className }: Props) => {
   // State, not a ref: close() goes to children during render, which a ref can't be read in.
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null)
-  useEffect(() => dialog?.showModal(), [dialog])
+  // showModal() focuses the first button (the close X), which then shows its focus ring before anyone has
+  // touched the keyboard. Focus the sheet itself instead; Tab still reaches the X first.
+  useEffect(() => {
+    if (!dialog) return
+    dialog.showModal()
+    dialog.focus()
+  }, [dialog])
   const close = () => dialog?.close()
 
   return (
     <dialog
       ref={setDialog}
       aria-label={label}
+      tabIndex={-1}
       onClose={onClose}
-      className={cn("m-0 h-dvh max-h-none w-full max-w-none bg-canvas p-0 text-ink backdrop:bg-ink/40", className)}
+      className={cn(
+        "m-0 h-dvh max-h-none w-full max-w-none bg-canvas p-0 text-ink outline-none backdrop:bg-ink/40",
+        className,
+      )}
     >
       {typeof children === "function" ? children(close) : children}
     </dialog>

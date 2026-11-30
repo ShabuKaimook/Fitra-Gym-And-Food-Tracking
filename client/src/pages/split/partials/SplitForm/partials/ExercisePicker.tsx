@@ -50,7 +50,8 @@ export const ExercisePicker = ({ target, exercises = [], inDay, onAdd, onCustom,
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2.5">
-      <div className="flex items-start gap-2">
+      {/* Close (on phones), title and Custom on one centred line. */}
+      <div className="flex items-center gap-2">
         {header}
         <div className="min-w-0 flex-1">
           <h2 className="m-0 truncate type-card-title font-extrabold">Add to {target}</h2>

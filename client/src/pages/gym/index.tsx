@@ -31,8 +31,11 @@ const GymPage = () => {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
       <TopBarTitle>
-        <h1 className="m-0 text-xl font-extrabold tracking-tight">Gym</h1>
-        <div className="self-center">{picker}</div>
+        {/* Own row, centred: the top bar lines titles up by baseline, which leaves the pill too high. */}
+        <div className="flex items-center gap-3 self-center">
+          <h1 className="m-0 text-xl font-extrabold tracking-tight">Gym</h1>
+          <DatePicker date={date} max={today} onSelect={select} size="sm" />
+        </div>
       </TopBarTitle>
 
       {/* Phones only: desktop has the title in the top bar. */}

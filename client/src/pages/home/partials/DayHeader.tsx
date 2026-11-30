@@ -16,8 +16,11 @@ export const DayHeader = ({ date, today, isToday, onSelect }: Props) => {
         {picker}
       </header>
       <TopBarTitle>
-        <h1 className="m-0 truncate text-xl font-extrabold tracking-tight">{title}</h1>
-        <div className="self-center">{picker}</div>
+        {/* Own row, centred: the top bar lines titles up by baseline, which leaves the pill too high. */}
+        <div className="flex min-w-0 items-center gap-3 self-center">
+          <h1 className="m-0 truncate text-xl font-extrabold tracking-tight">{title}</h1>
+          <DatePicker date={date} max={today} onSelect={onSelect} size="sm" />
+        </div>
       </TopBarTitle>
     </>
   )
