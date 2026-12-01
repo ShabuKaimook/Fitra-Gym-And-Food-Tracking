@@ -5,14 +5,16 @@ import { ListItem } from "@/components/ListItem"
 import { Skeleton } from "@/components/Skeleton"
 import { TopBarTitle } from "@/components/TopBarTitle"
 import { PaginatedCard } from "@/components/PaginatedCard"
-import { ROUTE_PATHS } from "@/constants/routePaths"
+import { planPath, ROUTE_PATHS } from "@/constants/routePaths"
 import { usePlans } from "@/hooks/queries/useGym"
 import { pageInfo, paginate, usePagination } from "@/hooks/usePagination"
+import { GymTabs } from "@/pages/gym/partials/GymTabs"
 import { PlanCard } from "@/pages/gym/partials/PlanCard"
 import type { TrainingPlan } from "@/services/WorkoutService/types/Workout"
 import { startOfToday } from "@/utils/date"
-import { ChevronLeft, Plus } from "lucide-react"
-import type { ReactNode } from "react"
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react"
+import type { ComponentProps, ReactNode } from "react"
+import { Link } from "react-router-dom"
 import { formatPlanDates, planDates } from "./plan"
 
 // All plans (wireframe 1q): the active plan, the ones waiting to start (in start order) and finished ones.
@@ -42,27 +44,25 @@ const PlansPage = () => {
           <ChevronLeft size={22} aria-hidden />
         </IconButton>
         <h1 className="m-0 flex-1 text-2xl leading-7.5 font-extrabold tracking-tight">Plans</h1>
-        <Button variant="soft" size="sm" to={ROUTE_PATHS.PLAN_NEW}>
-          <Plus size={14} aria-hidden />
-          New plan
-        </Button>
       </header>
+      <GymTabs />
 
-      {/* Desktop: the title is in the top bar, so New plan sits on its own row. */}
-      <div className="flex justify-end max-lg:hidden">
-        <Button variant="soft" to={ROUTE_PATHS.PLAN_NEW}>
-          <Plus size={15} aria-hidden />
-          New plan
-        </Button>
-      </div>
-
-      {plans.isPending ? (
-        <Skeleton className="h-28 rounded-3xl" />
-      ) : (
-        <Section title="Active">
+      {/* New plan on the Active line, like Gym's Plan section. */}
+      <Section
+        title="Active"
+        action={
+          <Button variant="ghost" size="sm" to={ROUTE_PATHS.PLAN_NEW} className="ml-auto">
+            <Plus size={15} aria-hidden />
+            New plan
+          </Button>
+        }
+      >
+        {plans.isPending ? (
+          <Skeleton className="h-28 rounded-3xl" />
+        ) : (
           <PlanCard plan={active} dates={active ? shown(active) : undefined} />
-        </Section>
-      )}
+        )}
+      </Section>
 
       <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-4">
         <Section title="Up next" count={plans.isPending ? undefined : upcoming.length}>
@@ -76,8 +76,8 @@ const PlansPage = () => {
               row={(p, i) => (
                 <ListItem
                   key={p.id}
-                  as="li"
-                  className="border-b border-line-soft last:border-b-0"
+                  as={RowLink}
+                  to={planPath(p.id)}
                   start={
                     <span className="grid size-9 flex-none place-items-center rounded-xl bg-surface-2 text-sm font-extrabold text-ink-2 tabular-nums">
                       {i + 1}
@@ -111,8 +111,8 @@ const PlansPage = () => {
                 return (
                   <ListItem
                     key={p.id}
-                    as="li"
-                    className="border-b border-line-soft last:border-b-0"
+                    as={RowLink}
+                    to={planPath(p.id)}
                     title={p.name}
                     badge={early ? <Badge>Ended early</Badge> : <Badge tone="activity">Done</Badge>}
                     subtitle={
@@ -136,14 +136,39 @@ const PlansPage = () => {
   )
 }
 
-const Section = ({ title, count, children }: { title: string; count?: number; children: ReactNode }) => (
+const Section = ({
+  title,
+  count,
+  action,
+  children,
+}: {
+  title: string
+  count?: number
+  /** On the right of the title line, e.g. New plan. */
+  action?: ReactNode
+  children: ReactNode
+}) => (
   <section aria-label={title} className="flex flex-col gap-2.5">
-    <div className="flex items-baseline gap-2">
+    <div className="flex min-h-9 items-center gap-2">
       <h2 className="m-0 type-card-title font-extrabold">{title}</h2>
       {count !== undefined && <span className="text-xs text-ink-2 tabular-nums">{count}</span>}
+      {action}
     </div>
     {children}
   </section>
+)
+
+// A list row that opens the plan: the <li> holds the divider, the link fills it.
+const RowLink = ({ className, children, ...props }: ComponentProps<typeof Link>) => (
+  <li className="border-b border-line-soft last:border-b-0">
+    <Link
+      {...props}
+      className={`${className ?? ""} -mx-2 rounded-xl px-2 text-inherit no-underline hover:bg-surface-2`}
+    >
+      {children}
+      <ChevronRight size={18} aria-hidden className="flex-none text-ink-3" />
+    </Link>
+  </li>
 )
 
 type PlanListProps = {

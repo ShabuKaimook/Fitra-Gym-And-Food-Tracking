@@ -23,6 +23,10 @@ export const WorkoutService = {
   getActivePlan: async (options?: RequestOptions): Promise<TrainingPlan | null> =>
     mockRequest(PLANS.find((p) => p.status === "active") ?? null, options),
 
+  /** One plan; null = no such plan. */
+  getPlan: async (id: string, options?: RequestOptions): Promise<TrainingPlan | null> =>
+    mockRequest(PLANS.find((p) => p.id === id) ?? null, options),
+
   /** Every plan: the active one, those waiting to start (in start order) and finished ones. */
   getPlans: async (options?: RequestOptions): Promise<TrainingPlan[]> => mockRequest([...PLANS], options),
 

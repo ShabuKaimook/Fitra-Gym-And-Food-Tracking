@@ -32,6 +32,7 @@ export const router = createBrowserRouter([
       page(ROUTE_PATHS.HOME, () => import("@/pages/home")),
       page(ROUTE_PATHS.GYM, () => import("@/pages/gym")),
       page(ROUTE_PATHS.PLANS, () => import("@/pages/plan")),
+      page(ROUTE_PATHS.PLAN, () => import("@/pages/plan/one")),
       page(ROUTE_PATHS.PLAN_NEW, () => import("@/pages/plan/new"), { fullScreen: true }),
       page(ROUTE_PATHS.SPLIT_NEW, () => import("@/pages/split/new"), { fullScreen: true }),
       page(ROUTE_PATHS.SPLIT_EDIT, () => import("@/pages/split/edit"), { fullScreen: true }),

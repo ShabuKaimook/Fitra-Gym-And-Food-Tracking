@@ -369,19 +369,46 @@ export const SPLITS: Split[] = [
       Lower: ["back-squat", "romanian-deadlift", "leg-curl"],
     }),
   },
-  { id: "ppl", name: "PPL", kind: "builtin", days: days("abcabc-", ["Push", "Pull", "Legs"]) },
-  { id: "upper-lower", name: "Upper / Lower", kind: "builtin", days: days("ab-ab--", ["Upper", "Lower"]) },
+  {
+    id: "ppl",
+    name: "PPL",
+    kind: "builtin",
+    days: days("abcabc-", ["Push", "Pull", "Legs"], {
+      Push: ["bench-press", "overhead-press", "incline-db-press", "lateral-raise", "triceps-pushdown"],
+      Pull: ["pull-up", "barbell-row", "seated-cable-row", "face-pull", "biceps-curl"],
+      Legs: ["back-squat", "romanian-deadlift", "leg-press", "leg-curl", "calf-raise"],
+    }),
+  },
+  {
+    id: "upper-lower",
+    name: "Upper / Lower",
+    kind: "builtin",
+    days: days("ab-ab--", ["Upper", "Lower"], {
+      Upper: ["bench-press", "barbell-row", "overhead-press", "lat-pulldown"],
+      Lower: ["back-squat", "romanian-deadlift", "walking-lunge", "calf-raise"],
+    }),
+  },
   {
     id: "full-body",
     name: "Full Body",
     kind: "builtin",
-    days: days("a-b-c--", ["Full body A", "Full body B", "Full body C"]),
+    days: days("a-b-c--", ["Full body A", "Full body B", "Full body C"], {
+      "Full body A": ["back-squat", "bench-press", "barbell-row", "plank"],
+      "Full body B": ["romanian-deadlift", "overhead-press", "lat-pulldown", "cable-crunch"],
+      "Full body C": ["leg-press", "incline-db-press", "seated-cable-row", "calf-raise"],
+    }),
   },
   {
     id: "bro",
     name: "Body part",
     kind: "builtin",
-    days: days("abcde--", ["Chest", "Back", "Shoulders", "Legs", "Arms"]),
+    days: days("abcde--", ["Chest", "Back", "Shoulders", "Legs", "Arms"], {
+      Chest: ["bench-press", "incline-db-press", "db-fly", "cable-crossover"],
+      Back: ["pull-up", "barbell-row", "lat-pulldown", "one-arm-db-row"],
+      Shoulders: ["overhead-press", "lateral-raise", "face-pull"],
+      Legs: ["back-squat", "leg-press", "leg-curl", "calf-raise"],
+      Arms: ["biceps-curl", "triceps-pushdown"],
+    }),
   },
 ]
 

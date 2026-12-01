@@ -1,6 +1,7 @@
 import type { SplitDay, SplitSchedule } from "@/services/WorkoutService/types/Workout"
 import { Card } from "@/components/Card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { TabBar } from "@/components/TabBar"
+import { TabsContent } from "@/components/ui/tabs"
 import { WEEKDAYS } from "@/utils/date"
 import { Info } from "lucide-react"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -75,15 +76,7 @@ export const WeekRow = ({ days, schedule, onSchedule, onToggle, onCount }: Props
           </span>
         </legend>
 
-        <Tabs value={schedule} onValueChange={(v) => onSchedule(v as SplitSchedule)}>
-          <TabsList aria-label="Training days">
-            {MODES.map((m) => (
-              <TabsTrigger key={m.value} value={m.value}>
-                {m.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-
+        <TabBar label="Training days" items={MODES} value={schedule} onValueChange={onSchedule}>
           {/* One bar of 1–7: how many days a week. Same height as the weekday tiles, so switching doesn't jump. */}
           <TabsContent value="flexible" className="pt-1">
             <div
@@ -140,7 +133,7 @@ export const WeekRow = ({ days, schedule, onSchedule, onToggle, onCount }: Props
               </button>
             ))}
           </TabsContent>
-        </Tabs>
+        </TabBar>
       </fieldset>
     </Card>
   )

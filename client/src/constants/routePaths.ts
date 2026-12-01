@@ -3,7 +3,10 @@ export const ROUTE_PATHS = {
   HOME: "/home",
   GYM: "/gym",
   PLANS: "/gym/plans",
+  /** Not built yet (ai-docs/todo.md): the sidebar links to it already. */
+  SPLITS: "/gym/splits",
   PLAN_NEW: "/gym/plans/new",
+  PLAN: "/gym/plans/:id",
   SPLIT_NEW: "/gym/splits/new",
   SPLIT_EDIT: "/gym/splits/:id/edit",
   EXERCISE_NEW: "/gym/exercises/new",
@@ -20,6 +23,8 @@ export const ROUTE_PATHS = {
   DEV_DESIGN_SYSTEM: "/dev/design-system",
   NOT_FOUND: "*",
 } as const
+
+export const planPath = (id: string) => ROUTE_PATHS.PLAN.replace(":id", encodeURIComponent(id))
 
 export const splitEditPath = (id: string) => ROUTE_PATHS.SPLIT_EDIT.replace(":id", encodeURIComponent(id))
 

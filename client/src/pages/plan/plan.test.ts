@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import type { TrainingPlan } from "@/services/WorkoutService/types/Workout"
 import { toDateKey } from "@/utils/date"
-import { planDates } from "./plan"
+import { daysForWeek, planDates, planSessions, planTarget } from "./plan"
 
 const plan = (id: string, status: TrainingPlan["status"], weeks: number, currentWeek = 0): TrainingPlan => ({
   id,
@@ -44,5 +44,34 @@ describe("planDates", () => {
     const dates = planDates([done, plan("g", "finished", 4, 4)], today)
     expect(keys(dates.get("f"))).toEqual(["2026-07-06", "2026-08-06"])
     expect(dates.has("g")).toBe(false)
+  })
+})
+
+describe("plan schedule helpers", () => {
+  const day = (name: string) => ({ name, exerciseIds: ["squat"] })
+  const threeDays = [day("A"), null, day("B"), null, day("C"), null, null]
+  const twoDays = [day("A"), null, null, day("B"), null, null, null]
+  const p = {
+    ...plan("p", "active", 4, 3),
+    schedule: [
+      { fromWeek: 1, days: threeDays },
+      { fromWeek: 3, days: twoDays },
+    ],
+  }
+
+  test("daysForWeek takes the newest entry that has started", () => {
+    expect(daysForWeek(p, 2)).toBe(threeDays)
+    expect(daysForWeek(p, 3)).toBe(twoDays)
+  })
+
+  test("planSessions counts the whole plan and the weeks behind it", () => {
+    // weeks 1–2: 3 a week; weeks 3–4: 2 a week. Active in week 3: weeks 1–2 are done.
+    expect(planSessions(p)).toEqual({ total: 10, done: 6 })
+    expect(planSessions({ ...p, status: "upcoming", currentWeek: 0 }).done).toBe(0)
+    expect(planSessions({ ...p, status: "finished", currentWeek: 4 }).done).toBe(10)
+  })
+
+  test("planTarget falls back to 3 × 8–12", () => {
+    expect(planTarget(p, 0, "squat")).toMatchObject({ sets: 3, repsMin: 8, repsMax: 12, startWeight: null })
   })
 })

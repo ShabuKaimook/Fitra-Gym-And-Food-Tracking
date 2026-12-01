@@ -18,6 +18,7 @@ export const QUERY_KEYS = {
   plannedWorkout: (date: DateKey) => ["planned-workout", date] as const,
   plans: ["plans"] as const,
   activePlan: ["plans", "active"] as const,
+  plan: (id: string) => ["plans", "one", id] as const,
   plansUsingSplit: (splitId: string) => ["plans", "split", splitId] as const,
   splits: ["splits"] as const,
   split: (id: string) => ["splits", id] as const,

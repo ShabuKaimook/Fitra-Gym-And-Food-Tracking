@@ -9,6 +9,7 @@ import { useSelectedDate } from "@/hooks/useSelectedDate"
 import { ROUTE_PATHS } from "@/constants/routePaths"
 import { Plus } from "lucide-react"
 import { GymLinks } from "./partials/GymLinks"
+import { GymTabs } from "./partials/GymTabs"
 import { PlanCard } from "./partials/PlanCard"
 import { SplitsRail } from "./partials/SplitsRail"
 import { TodayPlanCard } from "./partials/TodayPlanCard"
@@ -43,6 +44,7 @@ const GymPage = () => {
         <h1 className="m-0 flex-1 text-2xl leading-7.5 font-extrabold tracking-tight">Gym</h1>
         {picker}
       </header>
+      <GymTabs />
 
       <section aria-labelledby="plan-title" className="flex flex-col gap-2.5">
         <div className="flex items-center gap-2">

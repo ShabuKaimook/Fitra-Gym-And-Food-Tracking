@@ -1,4 +1,4 @@
-import type { TrainingPlan } from "@/services/WorkoutService/types/Workout"
+import type { PlanTarget, TrainingPlan } from "@/services/WorkoutService/types/Workout"
 import { addDays, fromDateKey, mondayOf, WEEKDAYS } from "@/utils/date"
 
 export type PlanDates = { start: Date; end: Date }
@@ -46,3 +46,32 @@ const day = (d: Date) => {
 /** "Mon 17 Nov – Sun 8 Feb"; a plan ended early: "Started Mon 6 Jul · ended Thu 6 Aug". */
 export const formatPlanDates = ({ start, end }: PlanDates, endedEarly = false) =>
   endedEarly ? `Started ${day(start)} · ended ${day(end)}` : `${day(start)} – ${day(end)}`
+
+/** The split days a week of the plan runs: the newest schedule entry that has started by then. */
+export const daysForWeek = (plan: TrainingPlan, week: number) =>
+  [...plan.schedule].reverse().find((e) => e.fromWeek <= week)?.days ?? plan.schedule[0]?.days ?? []
+
+/** An exercise's starting target on a day. Plans made before targets existed (the samples) get the same
+ * defaults as a new row in Create plan: 3 × 8–12, no weight, the plan's rest. */
+export const planTarget = (plan: TrainingPlan, day: number, exerciseId: string): PlanTarget =>
+  plan.setup?.targets[day]?.find((t) => t.exerciseId === exerciseId) ?? {
+    exerciseId,
+    sets: 3,
+    repsMin: 8,
+    repsMax: 12,
+    startWeight: null,
+    restSeconds: null,
+  }
+
+/** Workouts in the whole plan, and those in weeks already behind it (all of them once it's finished). */
+export const planSessions = (plan: TrainingPlan) => {
+  let total = 0
+  let done = 0
+  const weeksDone = plan.status === "finished" ? plan.currentWeek : plan.status === "active" ? plan.currentWeek - 1 : 0
+  for (let w = 1; w <= plan.weeks; w++) {
+    const n = daysForWeek(plan, w).filter(Boolean).length
+    total += n
+    if (w <= weeksDone) done += n
+  }
+  return { total, done }
+}

@@ -4,8 +4,9 @@ import { Button } from "@/components/Button"
 import { ProgressBar } from "@/components/ProgressBar"
 import type { TrainingPlan } from "@/services/WorkoutService/types/Workout"
 import { muted } from "@/pages/home/partials/ui"
-import { ROUTE_PATHS } from "@/constants/routePaths"
-import { CalendarDays, Plus } from "lucide-react"
+import { planPath, ROUTE_PATHS } from "@/constants/routePaths"
+import { Link } from "react-router-dom"
+import { CalendarDays, ChevronRight, Plus } from "lucide-react"
 
 // The active plan (1e): an orange header with the name and Edit, then a white body with the split and how
 // far through it you are; the same on every screen. Sits under the Gym page's "Plan" header (New plan).
@@ -30,39 +31,48 @@ export const PlanCard = ({ plan, dates }: { plan: TrainingPlan | null; dates?: s
   }
 
   return (
-    <Card className="min-w-0 overflow-hidden p-0">
+    // The whole card opens the plan: the name's link stretches over it (after:inset-0); Edit sits above.
+    <Card className="relative min-w-0 overflow-hidden p-0 transition-shadow hover:shadow-md">
       {/* Orange header: the plan is "you" (design-system §1). Small text on orange stays bold. */}
       <div className="flex items-start gap-3 bg-linear-to-r from-primary from-80% to-primary/80 p-4 text-on-primary">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <Badge className="bg-on-primary/20 text-on-primary">Active plan</Badge>
-          <h3 className="m-0 truncate text-lg font-extrabold tracking-tight">{plan.name}</h3>
+          <h3 className="m-0 truncate text-lg font-extrabold tracking-tight">
+            <Link to={planPath(plan.id)} className="text-inherit no-underline after:absolute after:inset-0">
+              {plan.name}
+            </Link>
+          </h3>
         </div>
         <Button
           variant="ghost"
           size="sm"
-          className="border border-on-primary/70 text-on-primary hover:bg-on-primary/15"
+          className="relative border border-on-primary/70 text-on-primary hover:bg-on-primary/15"
         >
           Edit<span className="sr-only"> plan</span>
         </Button>
       </div>
-      <div className="flex flex-col gap-2 px-4 py-3">
-        <div className="flex flex-col gap-0.5">
-          <div className={muted}>
-            {plan.split}, {plan.weeks} week{plan.weeks === 1 ? "" : "s"}
-          </div>
-          {dates && (
-            <div className={`${muted} flex items-center gap-1.5`}>
-              <CalendarDays size={13} aria-hidden className="flex-none text-ink-3" />
-              {dates}
+      {/* The chevron says the card opens the plan (the whole card is the link). */}
+      <div className="flex items-center gap-3 py-3 pr-3 pl-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="flex flex-col gap-0.5">
+            <div className={muted}>
+              {plan.split}, {plan.weeks} week{plan.weeks === 1 ? "" : "s"}
             </div>
-          )}
+            {dates && (
+              <div className={`${muted} flex items-center gap-1.5`}>
+                <CalendarDays size={13} aria-hidden className="flex-none text-ink-3" />
+                {dates}
+              </div>
+            )}
+          </div>
+          <div className="flex items-center gap-2.5">
+            <ProgressBar value={plan.currentWeek} max={plan.weeks} color="var(--color-activity)" className="flex-1" />
+            <span className={`${muted} whitespace-nowrap`}>
+              Week {plan.currentWeek} of {plan.weeks}
+            </span>
+          </div>
         </div>
-        <div className="flex items-center gap-2.5">
-          <ProgressBar value={plan.currentWeek} max={plan.weeks} color="var(--color-activity)" className="flex-1" />
-          <span className={`${muted} whitespace-nowrap`}>
-            Week {plan.currentWeek} of {plan.weeks}
-          </span>
-        </div>
+        <ChevronRight size={20} aria-hidden className="flex-none text-ink-3" />
       </div>
     </Card>
   )

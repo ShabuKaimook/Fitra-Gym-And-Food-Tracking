@@ -10,7 +10,7 @@ import { TargetsCard } from "./TargetsCard"
 const FORM_ID = "plan-form"
 
 // Create plan (1m): what the plan is and when it runs, the default rest, then each exercise's starting
-// targets day by day. Same order on every screen; desktop puts the first two cards side by side.
+// targets day by day. Same order on every screen; wide screens (xl, 1280px+) put the first two cards side by side.
 // Layout only; the state and saving live in usePlanForm.
 export const PlanForm = ({ splits }: { splits: Split[] }) => {
   const f = usePlanForm(splits)
@@ -26,7 +26,7 @@ export const PlanForm = ({ splits }: { splits: Split[] }) => {
           f.save()
         }}
       >
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
+        <div className="grid items-start gap-6 xl:grid-cols-[1fr_24rem]">
           <PlanDetailsCard form={f} splits={splits} />
           <RestCard rest={f.rest} onChange={f.setRest} />
         </div>
