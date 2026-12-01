@@ -45,6 +45,9 @@ export type TrainingPlan = {
   schedule: PlanScheduleEntry[]
   /** Dates, rest and targets from the Create plan screen (1m). The sample plans have none. */
   setup?: PlanSetup
+  /** Finished plans: the first day, and the day it finished (its last day, or the day it was ended early). */
+  startedOn?: DateKey
+  endedOn?: DateKey
 }
 
 /** Rest between sets: the plan's default and the timer's options. */

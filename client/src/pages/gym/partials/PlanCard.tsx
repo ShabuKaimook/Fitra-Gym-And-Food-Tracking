@@ -5,13 +5,14 @@ import { ProgressBar } from "@/components/ProgressBar"
 import type { TrainingPlan } from "@/services/WorkoutService/types/Workout"
 import { muted } from "@/pages/home/partials/ui"
 import { ROUTE_PATHS } from "@/constants/routePaths"
-import { Plus } from "lucide-react"
+import { CalendarDays, Plus } from "lucide-react"
 
 // The active plan (1e): an orange header with the name and Edit, then a white body with the split and how
 // far through it you are; the same on every screen. Sits under the Gym page's "Plan" header (New plan).
 // plan null = no plan yet: a dashed empty slot with Start a plan, like Home's "Not recorded" tiles.
+// dates: "Mon 16 Nov – Sun 7 Feb", shown under the split when given (All plans).
 // shortcut: Edit does nothing yet; wire it to an edit plan screen once built.
-export const PlanCard = ({ plan }: { plan: TrainingPlan | null }) => {
+export const PlanCard = ({ plan, dates }: { plan: TrainingPlan | null; dates?: string }) => {
   if (!plan) {
     return (
       // Dashed like Home's "Not recorded" tiles: an empty slot waiting to be filled.
@@ -45,8 +46,16 @@ export const PlanCard = ({ plan }: { plan: TrainingPlan | null }) => {
         </Button>
       </div>
       <div className="flex flex-col gap-2 px-4 py-3">
-        <div className={muted}>
-          {plan.split}, {plan.weeks} weeks
+        <div className="flex flex-col gap-0.5">
+          <div className={muted}>
+            {plan.split}, {plan.weeks} week{plan.weeks === 1 ? "" : "s"}
+          </div>
+          {dates && (
+            <div className={`${muted} flex items-center gap-1.5`}>
+              <CalendarDays size={13} aria-hidden className="flex-none text-ink-3" />
+              {dates}
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-2.5">
           <ProgressBar value={plan.currentWeek} max={plan.weeks} color="var(--color-activity)" className="flex-1" />

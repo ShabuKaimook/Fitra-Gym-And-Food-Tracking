@@ -7,6 +7,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 export const useActivePlan = () =>
   useQuery({ queryKey: QUERY_KEYS.activePlan, queryFn: ({ signal }) => WorkoutService.getActivePlan({ signal }) })
 
+// Every plan, whatever its status (All plans, 1q).
+export const usePlans = () =>
+  useQuery({ queryKey: QUERY_KEYS.plans, queryFn: ({ signal }) => WorkoutService.getPlans({ signal }) })
+
 export const useCreatePlan = () => {
   const queryClient = useQueryClient()
   return useMutation({

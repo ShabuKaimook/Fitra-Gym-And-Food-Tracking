@@ -2,6 +2,7 @@ export const ROUTE_PATHS = {
   ROOT: "/",
   HOME: "/home",
   GYM: "/gym",
+  PLANS: "/gym/plans",
   PLAN_NEW: "/gym/plans/new",
   SPLIT_NEW: "/gym/splits/new",
   SPLIT_EDIT: "/gym/splits/:id/edit",

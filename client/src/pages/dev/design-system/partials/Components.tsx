@@ -11,6 +11,8 @@ import { Field, input } from "@/components/Form"
 import { IconButton } from "@/components/IconButton"
 import { ListItem } from "@/components/ListItem"
 import { NotFound } from "@/components/NotFound"
+import { PaginatedCard } from "@/components/PaginatedCard"
+import { paginate, usePagination } from "@/hooks/usePagination"
 import { ProgressBar } from "@/components/ProgressBar"
 import { ProgressRing } from "@/components/ProgressRing"
 import { SearchInput } from "@/components/SearchInput"
@@ -276,6 +278,94 @@ const Surfaces = () => (
   </Section>
 )
 
+// Sample rows for the pagination demos.
+const SAMPLE_PLANS = [
+  "Winter cut",
+  "Strength base",
+  "Deload week",
+  "Power phase",
+  "Arm focus",
+  "Spring cut",
+  "Peak week",
+  "Summer shred",
+  "Recovery block",
+  "Autumn bulk",
+  "Base building",
+  "Knee rehab",
+].map((name, i) => ({
+  name,
+  detail: `${["My 4-day", "PPL", "Upper / Lower", "Full Body"][i % 4]}, ${4 + (i % 5) * 2} weeks`,
+}))
+const SAMPLE_SETS = [
+  ["Squat", "100 kg", "5", "Mon 30 Nov"],
+  ["Bench press", "80 kg", "6", "Sat 28 Nov"],
+  ["Deadlift", "140 kg", "3", "Fri 27 Nov"],
+  ["Overhead press", "50 kg", "8", "Thu 26 Nov"],
+  ["Barbell row", "70 kg", "8", "Wed 25 Nov"],
+  ["Pull-up", "Bodyweight", "10", "Wed 25 Nov"],
+  ["Leg press", "180 kg", "12", "Mon 23 Nov"],
+  ["Incline DB press", "28 kg", "10", "Sat 21 Nov"],
+  ["Romanian deadlift", "90 kg", "8", "Fri 20 Nov"],
+]
+
+const Paging = () => {
+  const plans = usePagination({ pageSize: 5 })
+  const sets = usePagination({ pageSize: 4 })
+  const planRows = paginate(SAMPLE_PLANS, plans.pagination)
+  const setRows = paginate(SAMPLE_SETS, sets.pagination)
+  return (
+    <Section title="Pagination" id="ds-pagination">
+      <p className="m-0 text-sm text-ink-2">
+        usePagination() holds the page (pageIndex, pageSize, the same shape as TanStack Table) and goes back to the
+        first page when its resetKey (filters, search, sort) changes. paginate(rows, pagination) slices a list on the
+        client; an API sends its page and a total instead. PaginatedCard draws the page and the ‹ 2 / 3 › footer under
+        it, around any content: a list, a table, a grid of cards. One page: no footer.
+      </p>
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <Demo name="PaginatedCard with a list" from="@/components/PaginatedCard">
+          <PaginatedCard {...plans} total={SAMPLE_PLANS.length} label="Plans">
+            <ul className="m-0 list-none p-0">
+              {planRows.map((p) => (
+                <ListItem
+                  key={p.name}
+                  as="li"
+                  className="border-b border-line-soft last:border-b-0"
+                  title={p.name}
+                  subtitle={p.detail}
+                />
+              ))}
+            </ul>
+          </PaginatedCard>
+        </Demo>
+        <Demo name="PaginatedCard with a table" from="@/hooks/usePagination">
+          <PaginatedCard {...sets} total={SAMPLE_SETS.length} label="Best sets" bodyClassName="px-4 pt-2 pb-1">
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr className="text-left text-xs text-ink-2">
+                  <th className="pb-2 font-bold">Exercise</th>
+                  <th className="pb-2 font-bold">Weight</th>
+                  <th className="pb-2 text-right font-bold">Reps</th>
+                  <th className="pb-2 pl-3 text-right font-bold max-sm:hidden">Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {setRows.map(([name, weight, reps, date]) => (
+                  <tr key={name} className="border-t border-line-soft">
+                    <td className="py-2.5 font-bold">{name}</td>
+                    <td className="py-2.5 text-ink-2 tabular-nums">{weight}</td>
+                    <td className="py-2.5 text-right tabular-nums">{reps}</td>
+                    <td className="py-2.5 pl-3 text-right text-ink-2 max-sm:hidden">{date}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </PaginatedCard>
+        </Demo>
+      </div>
+    </Section>
+  )
+}
+
 const Feedback = () => (
   <Section title="Feedback" id="ds-feedback">
     <div className="grid gap-5 sm:grid-cols-2">
@@ -391,6 +481,7 @@ export const Components = () => (
     <Selection />
     <Forms />
     <Surfaces />
+    <Paging />
     <Feedback />
     <Overlays />
   </>

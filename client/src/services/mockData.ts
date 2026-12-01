@@ -407,8 +407,56 @@ const plan = (
 // One active plan; the other two use "My 4-day" so editing that split has plans to ask about.
 export const PLANS: TrainingPlan[] = [
   { ...plan("hypertrophy", "Hypertrophy block", "ppl", "active", 12, 3), split: "Push / Pull / Legs" },
+  // Up next, in start order: dates follow on from the plan before.
   plan("winter-cut", "Winter cut", "my-4-day", "upcoming", 8, 0),
-  plan("spring-strength", "Spring strength", "my-4-day", "finished", 6, 6),
+  plan("strength-base", "Strength base", "upper-lower", "upcoming", 6, 0),
+  plan("deload-1", "Deload week", "full-body", "upcoming", 1, 0),
+  plan("power-phase", "Power phase", "ppl", "upcoming", 8, 0),
+  plan("arm-focus", "Arm focus", "bro", "upcoming", 4, 0),
+  plan("deload-2", "Deload week", "full-body", "upcoming", 1, 0),
+  plan("spring-cut", "Spring cut", "my-4-day", "upcoming", 10, 0),
+  plan("peak-week", "Peak week", "upper-lower", "upcoming", 2, 0),
+  plan("summer-shred", "Summer shred", "ppl", "upcoming", 8, 0),
+  plan("recovery-block", "Recovery block", "full-body", "upcoming", 3, 0),
+  // Finished, newest first: a gap of a week or two before each later plan.
+  { ...plan("autumn-bulk", "Autumn bulk", "ppl", "finished", 8, 8), startedOn: "2026-09-21", endedOn: "2026-11-15" },
+  {
+    ...plan("summer-cut", "Summer cut", "upper-lower", "finished", 8, 5),
+    startedOn: "2026-08-10",
+    endedOn: "2026-09-10",
+  },
+  {
+    ...plan("spring-strength", "Spring strength", "my-4-day", "finished", 6, 6),
+    startedOn: "2026-06-22",
+    endedOn: "2026-08-02",
+  },
+  { ...plan("beach-prep", "Beach prep", "bro", "finished", 6, 3), startedOn: "2026-05-25", endedOn: "2026-06-11" },
+  {
+    ...plan("winter-bulk-25", "Winter bulk", "ppl", "finished", 12, 12),
+    startedOn: "2026-02-23",
+    endedOn: "2026-05-17",
+  },
+  {
+    ...plan("fall-reset", "Fall reset", "full-body", "finished", 4, 4),
+    startedOn: "2026-01-19",
+    endedOn: "2026-02-15",
+  },
+  {
+    ...plan("knee-rehab", "Knee rehab", "upper-lower", "finished", 6, 2),
+    startedOn: "2025-12-29",
+    endedOn: "2026-01-08",
+  },
+  {
+    ...plan("first-split", "First split", "full-body", "finished", 8, 8),
+    startedOn: "2025-10-27",
+    endedOn: "2025-12-21",
+  },
+  { ...plan("push-pull", "Push pull trial", "ppl", "finished", 4, 1), startedOn: "2025-10-13", endedOn: "2025-10-16" },
+  {
+    ...plan("starter", "Starter block", "full-body", "finished", 6, 6),
+    startedOn: "2025-08-25",
+    endedOn: "2025-10-05",
+  },
 ]
 
 export const EXERCISE_OPTIONS: ExerciseOptions = {

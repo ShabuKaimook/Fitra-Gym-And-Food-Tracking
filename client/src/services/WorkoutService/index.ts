@@ -23,7 +23,9 @@ export const WorkoutService = {
   getActivePlan: async (options?: RequestOptions): Promise<TrainingPlan | null> =>
     mockRequest(PLANS.find((p) => p.status === "active") ?? null, options),
 
-  /** Every plan built on the split, whatever its status. */
+  /** Every plan: the active one, those waiting to start (in start order) and finished ones. */
+  getPlans: async (options?: RequestOptions): Promise<TrainingPlan[]> => mockRequest([...PLANS], options),
+
   /** Saves a new plan (1m). It's the active one when none is; otherwise it waits as upcoming. */
   createPlan: async ({ name, splitId, weeks, ...setup }: NewPlan): Promise<TrainingPlan> => {
     // shortcut: in-memory mock (lost on reload); the API will own this.
@@ -45,6 +47,7 @@ export const WorkoutService = {
     return mockRequest(created)
   },
 
+  /** Every plan built on the split, whatever its status. */
   getPlansUsingSplit: async (splitId: string, options?: RequestOptions): Promise<TrainingPlan[]> =>
     mockRequest(
       PLANS.filter((p) => p.splitId === splitId),

@@ -49,13 +49,18 @@ const GymPage = () => {
           <h2 id="plan-title" className="m-0 type-card-title font-extrabold">
             Plan
           </h2>
-          {/* With no plan, the card itself is the Start a plan call to action, so this would repeat it. */}
-          {plan.data && (
-            <Button variant="ghost" size="sm" className="ml-auto" to={ROUTE_PATHS.PLAN_NEW}>
-              <Plus size={15} aria-hidden />
-              New plan
+          <div className="ml-auto flex items-center gap-1">
+            <Button variant="ghost" size="sm" to={ROUTE_PATHS.PLANS}>
+              All plans
             </Button>
-          )}
+            {/* With no plan, the card itself is the Start a plan call to action, so this would repeat it. */}
+            {plan.data && (
+              <Button variant="ghost" size="sm" to={ROUTE_PATHS.PLAN_NEW}>
+                <Plus size={15} aria-hidden />
+                New plan
+              </Button>
+            )}
+          </div>
         </div>
         {plan.isPending ? <Skeleton className="h-28 rounded-3xl" /> : <PlanCard plan={plan.data ?? null} />}
       </section>
