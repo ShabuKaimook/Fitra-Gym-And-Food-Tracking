@@ -1,5 +1,6 @@
 import { FormPage } from "@/components/Form"
 import { MealPicker } from "@/components/MealPicker"
+import { ILLUSTRATIONS } from "@/constants/illustrations"
 import { PhotoCover } from "@/components/PhotoCover"
 import type { Food } from "@/services/FoodService/types/Food"
 import { useFoodForm } from "./hooks/useFoodForm"
@@ -19,7 +20,7 @@ export const FoodForm = ({ food }: { food?: Food }) => {
       onSubmit={f.save}
       pending={f.pending}
       headerCenter={<MealPicker value={f.meal} onChange={f.setMeal} className="bg-surface/70 backdrop-blur-sm" />}
-      cover={<PhotoCover image={f.image} fallback="/illustrations/new-food.svg" onPick={f.setImage} />}
+      cover={<PhotoCover image={f.image} fallback={ILLUSTRATIONS.NEW_FOOD} onPick={f.setImage} />}
       side={
         <FoodDetails
           name={f.form.name}

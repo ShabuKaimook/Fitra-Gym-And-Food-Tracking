@@ -1,6 +1,7 @@
 import { InfiniteScrollCard } from "@/components/InfiniteScrollCard"
 import { Skeleton } from "@/components/Skeleton"
 import type { Food } from "@/services/FoodService/types/Food"
+import { ILLUSTRATIONS } from "@/constants/illustrations"
 import { MACROS } from "@/constants/nutrients"
 import { Check, Plus } from "lucide-react"
 import { useEffect, useState } from "react"
@@ -46,7 +47,7 @@ export const FoodList = ({
           <li key={food.id} className="flex items-center rounded-2xl hover:bg-surface-2">
             <Link to={foodUrl(food)} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl py-2 pl-2 text-left">
               <img
-                src={food.image ?? "/illustrations/food-placeholder.svg"}
+                src={food.image ?? ILLUSTRATIONS.FOOD_PLACEHOLDER}
                 alt=""
                 className="size-15 flex-none rounded-2xl object-cover"
               />
