@@ -6,6 +6,8 @@ import { TOGGLE_GROUP_MODE } from "./const/ToggleChipGroupMode"
 type Option<T extends string> = {
   value: T
   label: ReactNode
+  /** Extra classes on this chip. */
+  className?: string
   /** Runs when this chip is clicked, with whether it just turned on. Runs after the group's onChange. */
   onSelect?: (selected: boolean) => void
 }
@@ -21,6 +23,8 @@ type Base<T extends string> = {
   /** Wrap onto several lines instead of one row. */
   wrap?: boolean
   className?: string
+  /** Rendered after the chips, inside the group (e.g. a "+ More" button). */
+  trailing?: ReactNode
 }
 
 type Single<T extends string> = Base<T> & {
@@ -46,7 +50,7 @@ type Props<T extends string> = Single<T> | Multi<T>
 //   mode="multi"            any number on
 //   mode="multi" max={n}    up to n on, the rest disabled until one is turned off
 export const ToggleChipGroup = <T extends string>(props: Props<T>) => {
-  const { label, options, size, wrap, className } = props
+  const { label, options, size, wrap, className, trailing } = props
   const full = props.mode === TOGGLE_GROUP_MODE.multi && props.max !== undefined && props.value.length >= props.max
 
   const isOn = (v: T) => (props.mode === TOGGLE_GROUP_MODE.single ? props.value === v : props.value.includes(v))
@@ -68,6 +72,7 @@ export const ToggleChipGroup = <T extends string>(props: Props<T>) => {
         <ToggleChip
           key={o.value}
           size={size}
+          className={o.className}
           on={isOn(o.value)}
           disabled={full && !isOn(o.value)}
           onClick={() => toggle(o)}
@@ -75,6 +80,7 @@ export const ToggleChipGroup = <T extends string>(props: Props<T>) => {
           {o.label}
         </ToggleChip>
       ))}
+      {trailing}
     </div>
   )
 }

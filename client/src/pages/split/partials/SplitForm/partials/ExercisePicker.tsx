@@ -3,7 +3,7 @@ import { Badge } from "@/components/Badge"
 import { ExerciseThumb } from "@/components/ExerciseThumb"
 import { ListItem } from "@/components/ListItem"
 import { Card } from "@/components/Card"
-import { ToggleChip } from "@/components/ToggleChip"
+import { ToggleChipGroup } from "@/components/ToggleChip/ToggleChipGroup"
 import { Button } from "@/components/Button"
 import { SearchInput } from "@/components/SearchInput"
 import { useExerciseOptions } from "@/hooks/queries/useGym"
@@ -23,6 +23,8 @@ type Props = {
   /** Mobile sheet: the close button. */
   header?: ReactNode
 }
+
+const FAVOURITES = "favourites"
 
 // Search and filter the library, tick exercises, add them to one day (1f). Muscles or equipment:
 // any ticked chip in a row matches; the rows and Favourites narrow each other.
@@ -64,24 +66,38 @@ export const ExercisePicker = ({ target, exercises = [], inDay, onAdd, onCustom,
 
       <SearchInput label="Search exercises" value={query} onChange={setQuery} />
 
-      <div role="group" aria-label="Muscle" className="flex [scrollbar-width:none] gap-1.5 overflow-x-auto">
-        <ToggleChip on={favourites} onClick={() => setFavourites((f) => !f)}>
-          <Star size={13} aria-hidden />
-          Favourites
-        </ToggleChip>
-        {options?.muscles.map((m) => (
-          <ToggleChip key={m} on={muscles.includes(m)} onClick={() => setMuscles((ms) => toggle(ms, m))}>
-            {m}
-          </ToggleChip>
-        ))}
-      </div>
-      <div role="group" aria-label="Equipment" className="flex [scrollbar-width:none] gap-1.5 overflow-x-auto">
-        {options?.equipment.map((e) => (
-          <ToggleChip key={e} on={equipment.includes(e)} onClick={() => setEquipment((es) => toggle(es, e))}>
-            {e}
-          </ToggleChip>
-        ))}
-      </div>
+      {/* Favourites sits in the muscle row but is its own filter: each chip updates its own state. */}
+      <ToggleChipGroup
+        mode="multi"
+        label="Muscle"
+        className="[scrollbar-width:none] overflow-x-auto"
+        value={favourites ? [FAVOURITES, ...muscles] : muscles}
+        options={[
+          {
+            value: FAVOURITES,
+            label: (
+              <>
+                <Star size={13} aria-hidden />
+                Favourites
+              </>
+            ),
+            onSelect: setFavourites,
+          },
+          ...(options?.muscles ?? []).map((m) => ({
+            value: m,
+            label: m,
+            onSelect: () => setMuscles((ms) => toggle(ms, m)),
+          })),
+        ]}
+      />
+      <ToggleChipGroup
+        mode="multi"
+        label="Equipment"
+        className="[scrollbar-width:none] overflow-x-auto"
+        value={equipment}
+        onChange={setEquipment}
+        options={(options?.equipment ?? []).map((e) => ({ value: e, label: e }))}
+      />
 
       {/* data-scroll-area: the one place that scrolls while the mobile sheet locks the page. */}
       <Card

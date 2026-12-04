@@ -1,10 +1,10 @@
 import { SearchInput } from "@/components/SearchInput"
+import { ToggleChipGroup } from "@/components/ToggleChip/ToggleChipGroup"
 import { ROUTE_PATHS } from "@/constants/routePaths"
 import { useFoodSearch, useRecentFoods } from "@/hooks/queries/useFoods"
 import { useDeferredValue, useState } from "react"
 import { useFoodLog } from "./hooks/useFoodLog"
 import { AddFoodLink } from "./partials/AddFoodLink"
-import { FilterChips } from "./partials/FilterChips"
 import { FoodList } from "./partials/FoodList"
 import { SearchHeader } from "./partials/SearchHeader"
 
@@ -37,7 +37,7 @@ const FoodLogPage = () => {
         <SearchHeader meal={meal} onMeal={log.setMeal} />
         <SearchInput label="Search foods" value={query} onChange={setQuery} />
         <div className="flex items-center gap-2">
-          <FilterChips label="Show" options={TABS} value={tab} onChange={setTab} />
+          <ToggleChipGroup mode="single" size="sm" label="Show" options={TABS} value={tab} onChange={setTab} />
           <div className="ml-auto">
             <AddFoodLink to={newFoodUrl} />
           </div>

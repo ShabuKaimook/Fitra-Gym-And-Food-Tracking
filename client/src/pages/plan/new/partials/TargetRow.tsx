@@ -3,7 +3,7 @@ import { ExerciseThumb } from "@/components/ExerciseThumb"
 import { inputBase } from "@/components/Form"
 import { IconButton } from "@/components/IconButton"
 import { Stepper } from "@/components/Stepper"
-import { ToggleChip } from "@/components/ToggleChip"
+import { ToggleChipGroup } from "@/components/ToggleChip/ToggleChipGroup"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { formatRest } from "@/utils/date"
 import type { Exercise, PlanRest } from "@/services/WorkoutService/types/Workout"
@@ -163,36 +163,37 @@ const RepsPicker = ({
   const chip = "min-h-11 justify-center xl:min-h-9"
   return (
     <div className="flex flex-col gap-2">
-      <div role="group" aria-label={`${name} reps`} className="grid grid-cols-3 gap-2 xl:gap-1.5">
-        {PRESETS.map(([a, b], i) => (
-          <ToggleChip
-            key={a}
-            on={!custom && i === preset}
-            onClick={() => {
+      <ToggleChipGroup
+        mode="single"
+        label={`${name} reps`}
+        className="grid grid-cols-3 gap-2 xl:gap-1.5"
+        value={custom ? "custom" : String(preset)}
+        options={[
+          ...PRESETS.map(([a, b], i) => ({
+            value: String(i),
+            label: `${a}–${b}`,
+            className: chip,
+            onSelect: () => {
               setCustom(false)
               onChange(a, b)
-            }}
-            className={chip}
-          >
-            {a}–{b}
-          </ToggleChip>
-        ))}
-        <ToggleChip
-          on={custom}
-          onClick={() => {
-            setCustom(true)
-            // After the field renders: straight to typing the low end, replacing what's there.
-            setTimeout(() => {
-              const input = field.current?.querySelector("input")
-              input?.focus()
-              input?.select()
-            })
-          }}
-          className={cn(chip, !custom && "border-dashed border-ink-3")}
-        >
-          Custom
-        </ToggleChip>
-      </div>
+            },
+          })),
+          {
+            value: "custom",
+            label: "Custom",
+            className: cn(chip, !custom && "border-dashed border-ink-3"),
+            onSelect: () => {
+              setCustom(true)
+              // After the field renders: straight to typing the low end, replacing what's there.
+              setTimeout(() => {
+                const input = field.current?.querySelector("input")
+                input?.focus()
+                input?.select()
+              })
+            },
+          },
+        ]}
+      />
       {custom && (
         <div ref={field}>
           <RepsRange name={name} min={min} max={max} onChange={onChange} />

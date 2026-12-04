@@ -19,7 +19,7 @@ import { SearchInput } from "@/components/SearchInput"
 import { Sheet } from "@/components/Sheet"
 import { Skeleton } from "@/components/Skeleton"
 import { Spinner } from "@/components/Spinner"
-import { ToggleChip } from "@/components/ToggleChip"
+import { ToggleChipGroup } from "@/components/ToggleChip/ToggleChipGroup"
 import { ChevronLeft, ChevronRight, LayoutList, Plus, SquarePen, Star, X } from "lucide-react"
 import { useState } from "react"
 import { Caption, Demo, Section } from "./Section"
@@ -131,29 +131,51 @@ const Buttons = () => (
 const Selection = () => {
   const [muscles, setMuscles] = useState(["Back"])
   const [tab, setTab] = useState("all")
-  const toggle = (m: string) => setMuscles((ms) => (ms.includes(m) ? ms.filter((x) => x !== m) : [...ms, m]))
+  const [pair, setPair] = useState<string[]>(["Chest"])
   return (
     <Section title="Chips and badges" id="ds-chips">
       <Demo name="ToggleChip" from="@/components/ToggleChip">
-        <div role="group" aria-label="Muscle demo" className="flex flex-wrap gap-1.5">
-          <ToggleChip on={muscles.includes("Fav")} onClick={() => toggle("Fav")}>
-            <Star size={13} aria-hidden />
-            Favourites
-          </ToggleChip>
-          {["Chest", "Back", "Shoulders", "Legs"].map((m) => (
-            <ToggleChip key={m} on={muscles.includes(m)} onClick={() => toggle(m)}>
-              {m}
-            </ToggleChip>
-          ))}
-        </div>
-        <div role="group" aria-label="Show demo" className="flex gap-1.5">
-          {["all", "recent"].map((t) => (
-            <ToggleChip key={t} size="sm" on={tab === t} onClick={() => setTab(t)}>
-              {t === "all" ? "All" : "Recent"}
-            </ToggleChip>
-          ))}
-          <Caption>size="sm"</Caption>
-        </div>
+        <ToggleChipGroup
+          mode="multi"
+          wrap
+          label="Muscle demo"
+          value={muscles}
+          onChange={setMuscles}
+          options={[
+            {
+              value: "Fav",
+              label: (
+                <>
+                  <Star size={13} aria-hidden />
+                  Favourites
+                </>
+              ),
+            },
+            ...["Chest", "Back", "Shoulders", "Legs"].map((m) => ({ value: m, label: m })),
+          ]}
+        />
+        <ToggleChipGroup
+          mode="multi"
+          wrap
+          max={2}
+          label="Up to 2 demo"
+          value={pair}
+          onChange={setPair}
+          options={["Chest", "Back", "Legs"].map((m) => ({ value: m, label: m }))}
+          trailing={<Caption>max={"{2}"}</Caption>}
+        />
+        <ToggleChipGroup
+          mode="single"
+          size="sm"
+          label="Show demo"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: "all", label: "All" },
+            { value: "recent", label: "Recent" },
+          ]}
+          trailing={<Caption>mode="single" size="sm"</Caption>}
+        />
       </Demo>
       <Demo name="Badge" from="@/components/Badge">
         <Row>
