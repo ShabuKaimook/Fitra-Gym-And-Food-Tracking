@@ -19,12 +19,12 @@ const FoodLogPage = () => {
   const { meal } = log
   const [query, setQuery] = useState("")
   const [tab, setTab] = useState<"all" | "recent">("all")
-  const search = useFoodSearch(useDeferredValue(query))
-  const recent = useRecentFoods()
+  const deferred = useDeferredValue(query)
+  const search = useFoodSearch(deferred)
+  const recent = useRecentFoods(deferred)
 
   const q = query.trim().toLowerCase()
-  const foods =
-    tab === "all" ? search.data : recent.data?.filter((f) => `${f.name} ${f.brand ?? ""}`.toLowerCase().includes(q))
+  const result = tab === "all" ? search : recent
   const newFoodUrl = `${ROUTE_PATHS.FOOD_NEW}?${new URLSearchParams({ meal, ...(q && { name: query.trim() }) })}`
 
   return (
@@ -44,7 +44,10 @@ const FoodLogPage = () => {
         </div>
 
         <FoodList
-          foods={foods}
+          foods={result.data?.pages.flatMap((p) => p.foods)}
+          hasMore={result.hasNextPage}
+          loadingMore={result.isFetchingNextPage}
+          onLoadMore={result.fetchNextPage}
           emptyText={tab === "recent" && !q ? "Nothing logged yet" : `No foods match “${query.trim()}”`}
           foodUrl={(f) => `${ROUTE_PATHS.FOOD_EDIT}?${new URLSearchParams({ food: f.id, meal })}`}
           onQuickAdd={log.quickAdd}

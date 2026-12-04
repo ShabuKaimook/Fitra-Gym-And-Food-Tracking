@@ -1,4 +1,4 @@
-import { Card } from "@/components/Card"
+import { InfiniteScrollCard } from "@/components/InfiniteScrollCard"
 import { Skeleton } from "@/components/Skeleton"
 import type { Food } from "@/services/FoodService/types/Food"
 import { MACROS } from "@/constants/nutrients"
@@ -9,6 +9,9 @@ import { basisText, fmt } from "../food"
 
 type Props = {
   foods: Food[] | undefined
+  hasMore: boolean
+  loadingMore: boolean
+  onLoadMore: () => void
   emptyText: string
   /** Where tapping the row goes: the food's form. */
   foodUrl: (food: Food) => string
@@ -18,8 +21,17 @@ type Props = {
 
 // Search results (1j): picture, name, "kcal · basis", then protein / carbs / fat.
 // Tapping the row opens the food's form (amount, edits); + adds one default serving.
-export const FoodList = ({ foods, emptyText, foodUrl, onQuickAdd, adding }: Props) => (
-  <Card className="flex min-h-0 flex-1 flex-col p-1.5">
+export const FoodList = ({
+  foods,
+  hasMore,
+  loadingMore,
+  onLoadMore,
+  emptyText,
+  foodUrl,
+  onQuickAdd,
+  adding,
+}: Props) => (
+  <InfiniteScrollCard className="flex-1" hasMore={hasMore} loadingMore={loadingMore} onLoadMore={onLoadMore}>
     {!foods ? (
       <div className="flex flex-col gap-1.5 p-1">
         {[0, 1, 2].map((i) => (
@@ -29,9 +41,7 @@ export const FoodList = ({ foods, emptyText, foodUrl, onQuickAdd, adding }: Prop
     ) : foods.length === 0 ? (
       <p className="m-0 px-2.5 py-4 text-center text-xs text-ink-2">{emptyText}</p>
     ) : (
-      // relative: the rows' sr-only labels are absolutely positioned; without it they escape this
-      // scroll box and stretch the whole page.
-      <ul className="relative m-0 flex min-h-0 list-none flex-col gap-0.5 overflow-y-auto overscroll-contain p-0">
+      <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
         {foods.map((food) => (
           <li key={food.id} className="flex items-center rounded-2xl hover:bg-surface-2">
             <Link to={foodUrl(food)} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl py-2 pl-2 text-left">
@@ -76,7 +86,7 @@ export const FoodList = ({ foods, emptyText, foodUrl, onQuickAdd, adding }: Prop
         ))}
       </ul>
     )}
-  </Card>
+  </InfiniteScrollCard>
 )
 
 // Phase lengths match spin-45, bump and unspin-45 in index.css. Timers, not animationend, so reduced motion

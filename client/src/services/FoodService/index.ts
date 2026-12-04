@@ -14,6 +14,19 @@ import type {
   Unit,
 } from "./types/Food"
 
+export type PageParams = { offset: number; limit: number }
+/** One page of foods; nextOffset is null on the last page (the API will send its own cursor). */
+export type FoodsPage = { foods: Food[]; nextOffset: number | null }
+
+const matching = (foods: Food[], query: string) => {
+  const q = query.trim().toLowerCase()
+  return foods.filter((f) => `${f.name} ${f.brand ?? ""}`.toLowerCase().includes(q))
+}
+const pageOf = (foods: Food[], offset: number, limit: number): FoodsPage => ({
+  foods: foods.slice(offset, offset + limit),
+  nextOffset: offset + limit < foods.length ? offset + limit : null,
+})
+
 // Range calls return one record per day that has data (from and to inclusive).
 export const FoodService = {
   /** Meal groups in day order. */
@@ -90,21 +103,18 @@ export const FoodService = {
   },
 
   /** Foods whose name or brand contains `query` (any case); every food when it's blank. */
-  searchFoods: async (query: string, options?: RequestOptions): Promise<Food[]> => {
-    const q = query.trim().toLowerCase()
-    return mockRequest(
-      FOODS.filter((f) => `${f.name} ${f.brand ?? ""}`.toLowerCase().includes(q)),
-      options,
-    )
-  },
+  searchFoods: async (query: string, { offset, limit }: PageParams, options?: RequestOptions): Promise<FoodsPage> =>
+    mockRequest(pageOf(matching(FOODS, query), offset, limit), options),
 
   /** Foods logged before, most recent first, each once. */
-  getRecentFoods: async (options?: RequestOptions): Promise<Food[]> => {
+  getRecentFoods: async (
+    query: string,
+    { offset, limit }: PageParams,
+    options?: RequestOptions,
+  ): Promise<FoodsPage> => {
     const ids = [...new Set(FOOD_ENTRIES.map((e) => e.foodId).reverse())]
-    return mockRequest(
-      ids.flatMap((id) => FOODS.find((f) => f.id === id) ?? []),
-      options,
-    )
+    const recent = ids.flatMap((id) => FOODS.find((f) => f.id === id) ?? [])
+    return mockRequest(pageOf(matching(recent, query), offset, limit), options)
   },
 
   getFood: async (id: string, options?: RequestOptions): Promise<Food | null> =>

@@ -9,7 +9,7 @@ export const useAddFood = () => {
     mutationFn: FoodService.addFood,
     onSuccess: () =>
       Promise.all(
-        [["calories"], ["macros"], ["micronutrients"], QUERY_KEYS.recentFoods].map((queryKey) =>
+        [["calories"], ["macros"], ["micronutrients"], QUERY_KEYS.recentFoodsAll].map((queryKey) =>
           queryClient.invalidateQueries({ queryKey }),
         ),
       ),

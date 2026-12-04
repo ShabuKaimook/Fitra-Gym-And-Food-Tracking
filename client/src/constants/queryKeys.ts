@@ -30,6 +30,8 @@ export const QUERY_KEYS = {
   units: ["units"] as const,
   foods: ["foods"] as const,
   foodSearch: (query: string) => ["foods", "search", query] as const,
-  recentFoods: ["foods", "recent"] as const,
+  recentFoods: (query: string) => ["foods", "recent", query] as const,
+  /** Every recent-foods query, whatever the search. */
+  recentFoodsAll: ["foods", "recent"] as const,
   food: (id: string) => ["foods", "id", id] as const,
 }

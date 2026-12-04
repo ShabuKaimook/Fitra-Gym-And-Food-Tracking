@@ -1,19 +1,30 @@
 import { QUERY_KEYS } from "@/constants/queryKeys"
 import { FoodService } from "@/services/FoodService"
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
-// Foods matching `query`. Keeps the last results on screen while the next ones load.
+const PAGE_SIZE = 10
+
+const firstPage = { initialPageParam: 0, getNextPageParam: (last: { nextOffset: number | null }) => last.nextOffset }
+
+// Foods matching `query`, a page at a time (fetchNextPage for the next). Keeps the last results on screen
+// while the next search loads. `data` is undefined until the first page; flatten with data.pages.
 export const useFoodSearch = (query: string) =>
-  useQuery({
+  useInfiniteQuery({
     queryKey: QUERY_KEYS.foodSearch(query.trim().toLowerCase()),
-    queryFn: ({ signal }) => FoodService.searchFoods(query, { signal }),
+    queryFn: ({ pageParam, signal }) =>
+      FoodService.searchFoods(query, { offset: pageParam, limit: PAGE_SIZE }, { signal }),
     placeholderData: keepPreviousData,
+    ...firstPage,
   })
 
-export const useRecentFoods = () =>
-  useQuery({
-    queryKey: QUERY_KEYS.recentFoods,
-    queryFn: ({ signal }) => FoodService.getRecentFoods({ signal }),
+// Foods logged before matching `query`, most recent first, a page at a time.
+export const useRecentFoods = (query: string) =>
+  useInfiniteQuery({
+    queryKey: QUERY_KEYS.recentFoods(query.trim().toLowerCase()),
+    queryFn: ({ pageParam, signal }) =>
+      FoodService.getRecentFoods(query, { offset: pageParam, limit: PAGE_SIZE }, { signal }),
+    placeholderData: keepPreviousData,
+    ...firstPage,
   })
 
 // One food; disabled (data undefined) while id is null.
