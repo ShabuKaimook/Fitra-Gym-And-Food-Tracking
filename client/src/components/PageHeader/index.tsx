@@ -1,10 +1,16 @@
+import { IconButton } from "@/components/IconButton"
 import { TopBarTitle } from "@/components/TopBarTitle"
+import { ChevronLeft } from "lucide-react"
 import { Fragment, type ReactNode } from "react"
 
 type Props = {
   title: string
   /** Shown before the title in the desktop top bar, e.g. "Gym /". */
   crumb?: string
+  /** Adds a Back button before the title on phones and tablets (desktop has the sidebar). */
+  backTo?: string
+  /** What Back is called for screen readers, e.g. "All plans". Default "Back". */
+  backLabel?: string
   /** Beside the title on every device. */
   children?: ReactNode
   /** Only on phones (< md). */
@@ -22,6 +28,8 @@ const list = (items: ReactNode[]) => items.map((item, i) => <Fragment key={i}>{i
 export const PageHeader = ({
   title,
   crumb,
+  backTo,
+  backLabel = "Back",
   children,
   mobileComponents = [],
   tabletComponents = [],
@@ -40,6 +48,11 @@ export const PageHeader = ({
 
     {/* Phones and tablets only: desktop has the title in the top bar. */}
     <header className="page-header flex min-h-11 items-center gap-2 lg:hidden">
+      {backTo && (
+        <IconButton label={backLabel} size="xl" to={backTo} className="-ml-2.5">
+          <ChevronLeft size={22} aria-hidden />
+        </IconButton>
+      )}
       <h1 className="m-0 min-h-10 min-w-0 flex-1 truncate text-2xl leading-7.5 font-extrabold tracking-tight">
         {title}
       </h1>
