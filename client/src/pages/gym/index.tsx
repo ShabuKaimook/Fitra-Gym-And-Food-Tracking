@@ -1,18 +1,13 @@
-import { Button } from "@/components/Button"
-import { Skeleton } from "@/components/Skeleton"
 import { PageHeader } from "@/components/PageHeader"
 import { useActivePlan, useLastSession, useSplits, useTemplates } from "@/hooks/queries/useGym"
 import { usePlannedWorkout } from "@/hooks/queries/usePlannedWorkout"
-import { muted } from "@/pages/home/partials/ui"
 import { DatePicker } from "@/components/DatePicker"
 import { useSelectedDate } from "@/hooks/useSelectedDate"
-import { ROUTE_PATHS } from "@/constants/routePaths"
-import { Plus } from "lucide-react"
 import { GymLinks } from "./partials/GymLinks"
 import { GymTabs } from "./partials/GymTabs"
 import { PlanSection } from "./partials/PlanSection"
-import { SplitsRail } from "./partials/SplitsRail"
-import { TodayPlanCard } from "./partials/TodayPlanCard"
+import { SplitSection } from "./partials/SplitSection"
+import { TodaySection } from "./partials/TodaySection"
 
 // Gym overview (wireframe 1e): today's workout, the active plan, splits, then templates and the library.
 // shortcut: the buttons here (start workout, edit plan, templates…) do nothing yet; wire each to its
@@ -41,39 +36,9 @@ const GymPage = () => {
 
       <PlanSection title="Plan" plan={plan.data} isPending={plan.isPending} allPlansLink />
 
-      <section aria-labelledby="today-title" className="flex flex-col gap-2.5">
-        <h2 id="today-title" className="m-0 type-card-title font-extrabold">
-          {dayTitle}
-        </h2>
-        {workout.isPending ? (
-          <Skeleton className="h-44 rounded-3xl" />
-        ) : (
-          <TodayPlanCard workout={workout.data ?? null} />
-        )}
-      </section>
+      <TodaySection title={dayTitle} workout={workout.data} isPending={workout.isPending} />
 
-      <section aria-labelledby="splits-title" className="flex flex-col gap-2.5">
-        <div className="flex items-center gap-2">
-          <h2 id="splits-title" className="m-0 type-card-title font-extrabold">
-            My splits
-          </h2>
-          {splits.data && (
-            <span className={muted}>
-              {splits.data.length}
-              <span> saved</span>
-            </span>
-          )}
-          <Button variant="ghost" size="sm" to={ROUTE_PATHS.SPLIT_NEW} className="ml-auto">
-            <Plus size={15} aria-hidden />
-            New split
-          </Button>
-        </div>
-        {splits.isPending ? (
-          <Skeleton className="h-24 rounded-2xl lg:h-26" />
-        ) : (
-          <SplitsRail splits={splits.data ?? []} />
-        )}
-      </section>
+      <SplitSection splits={splits.data} isPending={splits.isPending} />
 
       <GymLinks templates={templates.data?.length} lastSession={lastSession.data} />
     </div>
