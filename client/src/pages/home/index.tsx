@@ -1,3 +1,5 @@
+import { DatePicker } from "@/components/DatePicker"
+import { PageHeader } from "@/components/PageHeader"
 import { WeekStrip } from "@/components/WeekStrip"
 import { useActivity } from "@/hooks/queries/useActivity"
 import { useCalories } from "@/hooks/queries/useCalories"
@@ -13,7 +15,6 @@ import { useWater } from "@/hooks/queries/useWater"
 import { usePreviousWeight, useWeight } from "@/hooks/queries/useWeight"
 import { useSelectedDate } from "@/hooks/useSelectedDate"
 import { CheckInRow } from "./partials/CheckInRow"
-import { DayHeader } from "./partials/DayHeader"
 import { NutritionRow } from "./partials/NutritionRow"
 import { StatsRow } from "./partials/StatsRow"
 import { WorkoutNotesRow } from "./partials/WorkoutNotesRow"
@@ -21,6 +22,7 @@ import { WorkoutNotesRow } from "./partials/WorkoutNotesRow"
 // Home (wireframe 1a): the page fetches, each row renders its cards or their skeletons.
 const HomePage = () => {
   const { date, today, isToday, select } = useSelectedDate()
+  const picker = <DatePicker date={date} max={today} onSelect={select} />
 
   const calories = useCalories(date)
   const macros = useMacros(date)
@@ -40,7 +42,12 @@ const HomePage = () => {
 
   return (
     <div className="flex flex-col gap-4">
-      <DayHeader date={date} today={today} isToday={isToday} onSelect={select} />
+      <PageHeader
+        title={isToday ? "Today" : date.toLocaleDateString("en-GB", { weekday: "long" })}
+        mobileComponents={[picker]}
+        tabletComponents={[picker]}
+        pcComponents={[<DatePicker key="date" date={date} max={today} onSelect={select} size="sm" />]}
+      />
 
       <WeekStrip date={date} today={today} onSelect={select} />
 
