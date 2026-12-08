@@ -12,8 +12,8 @@ export const ROUTE_PATHS = {
   EXERCISE_NEW: "/gym/exercises/new",
   FOOD: "/food",
   FOOD_LOG: "/food/log",
-  FOOD_NEW: "/food/new",
-  FOOD_EDIT: "/food/edit",
+  FOOD_CREATE: "/food/create",
+  FOOD_EDIT: "/food/edit/:id",
   ACTIVITY: "/activity",
   RECOVERY: "/recovery",
   BODY: "/body",
@@ -25,6 +25,8 @@ export const ROUTE_PATHS = {
 } as const
 
 export const planPath = (id: string) => ROUTE_PATHS.PLAN.replace(":id", encodeURIComponent(id))
+
+export const foodEditPath = (id: string) => ROUTE_PATHS.FOOD_EDIT.replace(":id", encodeURIComponent(id))
 
 export const splitEditPath = (id: string) => ROUTE_PATHS.SPLIT_EDIT.replace(":id", encodeURIComponent(id))
 

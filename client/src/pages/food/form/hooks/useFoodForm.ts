@@ -1,13 +1,15 @@
 import { MICROS } from "@/constants/nutrients"
-import { ROUTE_PATHS } from "@/constants/routePaths"
+import { foodEditPath, ROUTE_PATHS } from "@/constants/routePaths"
 import { useCreateFood, useUpdateFood } from "@/hooks/queries/useFoods"
-import { fmt, nutrientsFor } from "@/pages/food-log/food"
-import { useFoodLog } from "@/pages/food-log/hooks/useFoodLog"
+import { fmt, nutrientsFor } from "@/pages/food/log/food"
+import { useFoodLog } from "@/pages/food/log/hooks/useFoodLog"
 import type { Food } from "@/services/FoodService/types/Food"
 import { useState } from "react"
-import { useNavigate, useSearchParams } from "react-router-dom"
+import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
 import type { MicroValues } from "../partials/MicronutrientsBox"
+import { FOOD_FORM_MODE } from "../const/FoodFormMode"
+import type { FoodFormProps } from "../types"
 
 export type MacroKey = "calories" | "protein" | "carbs" | "fat"
 type Change = { target: { value: string } }
@@ -17,12 +19,14 @@ const optionalNumber = (v: string) => (v === "" ? null : Number(v))
 // null (no data) shows as blank, the same way it was typed. fmt trims float noise from scaling.
 const text = (v: number | null | undefined) => (v == null ? "" : fmt(v))
 
-// State and saving for the food form. New food (no `food`): Save creates it, then opens it filled in.
+// State and saving for the food form. mode create: Save creates the food, then opens it filled in.
 // Existing food: "Nutrition per" is the amount eaten and scales every nutrient by the food's ratio;
-// "Add to <meal>" saves any edits to the food, then logs that amount. ?meal and ?name come from the food log.
-export const useFoodForm = (food?: Food) => {
+// "Add to <meal>" saves any edits to the food, then logs that amount. ?meal comes from the food log.
+export const useFoodForm = (props: FoodFormProps) => {
+  const food = props.mode === FOOD_FORM_MODE.edit ? props.food : undefined
+  // Where name, amount, unit and image start: the food itself, or a new food's initData.
+  const init = props.mode === FOOD_FORM_MODE.edit ? props.food : props.initData
   const navigate = useNavigate()
-  const [params] = useSearchParams()
   const { meal, setMeal, mealLabel, add, adding } = useFoodLog()
   const createFood = useCreateFood()
   const updateFood = useUpdateFood()
@@ -31,7 +35,7 @@ export const useFoodForm = (food?: Food) => {
   // next scale or save, so scaling always starts from exact values, never from already-rounded ones.
   const [basis, setBasis] = useState(food)
   const [dirty, setDirty] = useState(false)
-  const [image, setImage] = useState(food?.image)
+  const [image, setImage] = useState(init.image)
   const [micros, setMicros] = useState<MicroValues>(() =>
     Object.fromEntries(
       MICROS.filter(({ key }) => food?.nutrients[key] !== undefined).map(({ key }) => [
@@ -41,9 +45,9 @@ export const useFoodForm = (food?: Food) => {
     ),
   )
   const [form, setForm] = useState({
-    name: food?.name ?? params.get("name") ?? "",
-    per: food ? String(food.per) : "100",
-    unit: food?.unit ?? ("g" as Food["unit"]),
+    name: init.name,
+    per: String(init.per),
+    unit: init.unit,
     calories: text(food?.nutrients.calories),
     protein: text(food?.nutrients.protein),
     carbs: text(food?.nutrients.carbs),
@@ -107,7 +111,7 @@ export const useFoodForm = (food?: Food) => {
           // Opens it filled in to pick the amount; replace so Back doesn't return to this blank form.
           onSuccess: (saved) => {
             toast.success(`Saved ${saved.name}`)
-            navigate(`${ROUTE_PATHS.FOOD_EDIT}?${new URLSearchParams({ food: saved.id, meal })}`, { replace: true })
+            navigate(`${foodEditPath(saved.id)}?${new URLSearchParams({ meal })}`, { replace: true })
           },
           onError: notSaved,
         },

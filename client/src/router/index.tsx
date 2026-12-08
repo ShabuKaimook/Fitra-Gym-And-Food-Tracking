@@ -37,9 +37,9 @@ export const router = createBrowserRouter([
       page(ROUTE_PATHS.SPLIT_NEW, () => import("@/pages/split/new"), { fullScreen: true }),
       page(ROUTE_PATHS.SPLIT_EDIT, () => import("@/pages/split/edit"), { fullScreen: true }),
       page(ROUTE_PATHS.EXERCISE_NEW, () => import("@/pages/exercise/new"), { fullScreen: true }),
-      page(ROUTE_PATHS.FOOD_LOG, () => import("@/pages/food-log")),
-      page(ROUTE_PATHS.FOOD_NEW, () => import("@/pages/food-new"), { fullScreen: true }),
-      page(ROUTE_PATHS.FOOD_EDIT, () => import("@/pages/food-edit"), { fullScreen: true }),
+      page(ROUTE_PATHS.FOOD_LOG, () => import("@/pages/food/log")),
+      page(ROUTE_PATHS.FOOD_CREATE, () => import("@/pages/food/form"), { fullScreen: true }),
+      page(ROUTE_PATHS.FOOD_EDIT, () => import("@/pages/food/form"), { fullScreen: true }),
       // Dev only: import.meta.env.DEV is false in production builds, so this page isn't even bundled there.
       ...(import.meta.env.DEV ? [page(ROUTE_PATHS.DEV_DESIGN_SYSTEM, () => import("@/pages/dev/design-system"))] : []),
       page(ROUTE_PATHS.NOT_FOUND, () => import("@/pages/not-found")),

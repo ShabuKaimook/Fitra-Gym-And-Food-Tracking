@@ -1,6 +1,6 @@
 import { SearchInput } from "@/components/SearchInput"
 import { ToggleChipGroup } from "@/components/ToggleChip/ToggleChipGroup"
-import { ROUTE_PATHS } from "@/constants/routePaths"
+import { foodEditPath, ROUTE_PATHS } from "@/constants/routePaths"
 import { useFoodSearch, useRecentFoods } from "@/hooks/queries/useFoods"
 import { useDeferredValue, useState } from "react"
 import { useFoodLog } from "./hooks/useFoodLog"
@@ -25,7 +25,7 @@ const FoodLogPage = () => {
 
   const q = query.trim().toLowerCase()
   const result = tab === "all" ? search : recent
-  const newFoodUrl = `${ROUTE_PATHS.FOOD_NEW}?${new URLSearchParams({ meal, ...(q && { name: query.trim() }) })}`
+  const newFoodUrl = `${ROUTE_PATHS.FOOD_CREATE}?${new URLSearchParams({ meal, ...(q && { name: query.trim() }) })}`
 
   return (
     <div className="mx-auto w-full max-w-3xl">
@@ -49,7 +49,7 @@ const FoodLogPage = () => {
           loadingMore={result.isFetchingNextPage}
           onLoadMore={result.fetchNextPage}
           emptyText={tab === "recent" && !q ? "Nothing logged yet" : `No foods match “${query.trim()}”`}
-          foodUrl={(f) => `${ROUTE_PATHS.FOOD_EDIT}?${new URLSearchParams({ food: f.id, meal })}`}
+          foodUrl={(f) => `${foodEditPath(f.id)}?${new URLSearchParams({ meal })}`}
           onQuickAdd={log.quickAdd}
           adding={log.adding}
         />
