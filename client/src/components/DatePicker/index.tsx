@@ -23,7 +23,7 @@ export const DatePicker = ({ date, onSelect, max, size = "md", className }: Prop
     withWeekday={false}
     className={cn(
       "w-auto flex-none rounded-full px-3.5 font-bold",
-      size === "sm" ? "min-h-9 gap-1.5 border-transparent bg-surface-2 px-3 text-sm" : "bg-surface",
+      size === "sm" ? "min-h-9 gap-1.5 border-transparent bg-surface px-3 text-sm" : "bg-surface",
       className,
     )}
   />

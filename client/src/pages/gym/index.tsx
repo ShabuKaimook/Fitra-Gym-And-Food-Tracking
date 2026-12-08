@@ -1,6 +1,6 @@
 import { Button } from "@/components/Button"
 import { Skeleton } from "@/components/Skeleton"
-import { TopBarTitle } from "@/components/TopBarTitle"
+import { PageHeader } from "@/components/PageHeader"
 import { useActivePlan, useLastSession, useSplits, useTemplates } from "@/hooks/queries/useGym"
 import { usePlannedWorkout } from "@/hooks/queries/usePlannedWorkout"
 import { muted } from "@/pages/home/partials/ui"
@@ -26,24 +26,17 @@ const GymPage = () => {
   const lastSession = useLastSession(date)
 
   // Pick a day to see its workout. "Today" otherwise, else the weekday.
-  const picker = <DatePicker date={date} max={today} onSelect={select} />
+  const picker = <DatePicker date={date} max={today} onSelect={select} size="sm" />
   const dayTitle = isToday ? "Today" : date.toLocaleDateString("en-GB", { weekday: "long" })
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
-      <TopBarTitle>
-        {/* Own row, centred: the top bar lines titles up by baseline, which leaves the pill too high. */}
-        <div className="flex items-center gap-3 self-center">
-          <h1 className="m-0 text-xl font-extrabold tracking-tight">Gym</h1>
-          <DatePicker date={date} max={today} onSelect={select} size="sm" />
-        </div>
-      </TopBarTitle>
-
-      {/* Phones only: desktop has the title in the top bar. */}
-      <header className="page-header flex items-center gap-2 lg:hidden">
-        <h1 className="m-0 flex-1 text-2xl leading-7.5 font-extrabold tracking-tight">Gym</h1>
-        {picker}
-      </header>
+      <PageHeader
+        title="Gym"
+        mobileComponents={[picker]}
+        tabletComponents={[picker]}
+        pcComponents={[<DatePicker key="date" date={date} max={today} onSelect={select} />]}
+      />
       <GymTabs />
 
       <section aria-labelledby="plan-title" className="flex flex-col gap-2.5">

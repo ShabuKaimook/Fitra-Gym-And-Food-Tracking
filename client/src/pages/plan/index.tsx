@@ -1,9 +1,8 @@
 import { Badge } from "@/components/Badge"
 import { Button } from "@/components/Button"
-import { IconButton } from "@/components/IconButton"
 import { ListItem } from "@/components/ListItem"
+import { PageHeader } from "@/components/PageHeader"
 import { Skeleton } from "@/components/Skeleton"
-import { TopBarTitle } from "@/components/TopBarTitle"
 import { PaginatedCard } from "@/components/PaginatedCard"
 import { planPath, ROUTE_PATHS } from "@/constants/routePaths"
 import { usePlans } from "@/hooks/queries/useGym"
@@ -12,7 +11,7 @@ import { GymTabs } from "@/pages/gym/partials/GymTabs"
 import { PlanCard } from "@/pages/gym/partials/PlanCard"
 import type { TrainingPlan } from "@/services/WorkoutService/types/Workout"
 import { startOfToday } from "@/utils/date"
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react"
+import { ChevronRight, Plus } from "lucide-react"
 import type { ComponentProps, ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { formatPlanDates, planDates } from "./plan"
@@ -33,18 +32,8 @@ const PlansPage = () => {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-      <TopBarTitle>
-        <span className="text-sm text-ink-2">Gym /</span>
-        <h1 className="m-0 text-xl font-extrabold tracking-tight">Plans</h1>
-      </TopBarTitle>
-
-      <header className="page-header flex items-center gap-1 lg:hidden">
-        <IconButton label="Back" size="xl" to={ROUTE_PATHS.GYM} className="-ml-2.5">
-          <ChevronLeft size={22} aria-hidden />
-        </IconButton>
-        <h1 className="m-0 flex-1 text-2xl leading-7.5 font-extrabold tracking-tight">Plans</h1>
-      </header>
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
+      <PageHeader title="Plans" crumb="Gym /" />
       <GymTabs />
 
       {/* New plan on the Active line, like Gym's Plan section. */}
