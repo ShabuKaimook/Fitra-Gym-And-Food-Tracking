@@ -40,12 +40,10 @@ export const PageHeader = ({
 
     {/* Phones and tablets only: desktop has the title in the top bar. */}
     <header className="page-header flex min-h-11 items-center gap-2 lg:hidden">
-      <h1 className="m-0 min-h-10 min-w-0 flex-1 truncate text-2xl leading-7.5 font-extrabold tracking-tight">
-        {title}
-      </h1>
+      <h1 className="m-0 min-w-0 flex-1 truncate text-2xl leading-10 font-extrabold tracking-tight">{title}</h1>
       {children}
-      <div className="contents min-h-10 md:hidden">{list(mobileComponents)}</div>
-      <div className="contents min-h-10 max-md:hidden">{list(tabletComponents)}</div>
+      <div className="contents md:hidden">{list(mobileComponents)}</div>
+      <div className="contents max-md:hidden">{list(tabletComponents)}</div>
     </header>
   </>
 )
