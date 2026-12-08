@@ -10,7 +10,7 @@ import { TopBar } from "./partials/TopBar"
 /** Passed to pages through <Outlet context>; read it with TopBarTitle. */
 export type AppLayoutContext = { titleSlot: HTMLElement | null }
 
-// Mobile first: bottom nav. From lg: sidebar + top bar.
+// Mobile first: bottom nav. From md: sidebar + top bar.
 export const AppLayout = () => {
   // The top bar's left side is filled by the page (TopBarTitle portals into it).
   const [titleSlot, setTitleSlot] = useState<HTMLDivElement | null>(null)
@@ -20,13 +20,13 @@ export const AppLayout = () => {
   useModalScrollLock()
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[220px_1fr]">
+    <div className="min-h-dvh md:grid md:grid-cols-[220px_1fr]">
       <Sidebar />
 
       <div className="min-w-0">
         <TopBar setTitleSlot={setTitleSlot} />
         <main
-          className={`mx-auto max-w-300 px-4 pt-5 lg:px-8 lg:pt-6 lg:pb-8 ${fullScreen ? "pb-[calc(16px+env(safe-area-inset-bottom))]" : "pb-[calc(96px+env(safe-area-inset-bottom))]"}`}
+          className={`mx-auto max-w-300 px-4 pt-5 md:px-8 md:pt-6 md:pb-8 ${fullScreen ? "pb-[calc(16px+env(safe-area-inset-bottom))]" : "pb-[calc(96px+env(safe-area-inset-bottom))]"}`}
         >
           <Outlet context={{ titleSlot } satisfies AppLayoutContext} />
         </main>

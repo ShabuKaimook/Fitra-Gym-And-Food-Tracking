@@ -42,7 +42,6 @@ const PlanPage = () => {
         backTo={ROUTE_PATHS.PLANS}
         backLabel="All plans"
         mobileComponents={[<EditPlanButton key="edit" plan={p} />]}
-        tabletComponents={[<EditPlanButton key="edit" plan={p} />]}
       />
 
       {/* PC: the plan's state and every action in one row under the top bar's title. */}

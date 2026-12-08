@@ -95,7 +95,7 @@ export const FormPage = ({
         <ChevronLeft size={22} aria-hidden />
       </IconButton>
       <h1
-        className={`m-0 text-2xl leading-7.5 font-extrabold tracking-tight lg:hidden ${headerCenter ? "sr-only" : ""}`}
+        className={`m-0 text-2xl leading-7.5 font-extrabold tracking-tight md:hidden ${headerCenter ? "sr-only" : ""}`}
       >
         {title}
       </h1>
@@ -120,7 +120,7 @@ export const FormPage = ({
     // Stays at the bottom while the fields scroll: above the mobile bottom nav (72px + safe area),
     // or above the home bar when the page is full screen and the nav is hidden.
     <div
-      className={`sticky flex flex-col gap-2 lg:bottom-6 ${fullScreen ? "bottom-[calc(12px+env(safe-area-inset-bottom))]" : "bottom-[calc(84px+env(safe-area-inset-bottom))]"}`}
+      className={`sticky flex flex-col gap-2 md:bottom-6 ${fullScreen ? "bottom-[calc(12px+env(safe-area-inset-bottom))]" : "bottom-[calc(84px+env(safe-area-inset-bottom))]"}`}
     >
       {message && (
         <p role="alert" className="m-0 rounded-xl bg-surface px-3 py-2 text-sm font-bold text-danger">

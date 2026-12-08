@@ -20,5 +20,5 @@ export const EditorHeader = ({ title, crumb, backTo, formId, saving }: Props) =>
       {saving ? "Saving" : "Save"}
     </Button>
   )
-  return <PageHeader title={title} crumb={crumb} backTo={backTo} mobileComponents={[save]} tabletComponents={[save]} />
+  return <PageHeader title={title} crumb={crumb} backTo={backTo} mobileComponents={[save]} />
 }

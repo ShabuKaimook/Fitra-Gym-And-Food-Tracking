@@ -45,7 +45,6 @@ const HomePage = () => {
       <PageHeader
         title={isToday ? "Today" : date.toLocaleDateString("en-GB", { weekday: "long" })}
         mobileComponents={[picker]}
-        tabletComponents={[picker]}
         pcComponents={[<DatePicker key="date" date={date} max={today} onSelect={select} size="sm" />]}
       />
 

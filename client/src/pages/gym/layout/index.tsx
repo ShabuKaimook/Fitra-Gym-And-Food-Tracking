@@ -20,7 +20,6 @@ const GymLayout = () => {
         <PageHeader
           title="Gym"
           mobileComponents={[picker]}
-          tabletComponents={[picker]}
           pcComponents={[<DatePicker key="date" date={date} max={today} onSelect={select} />]}
         />
       )}

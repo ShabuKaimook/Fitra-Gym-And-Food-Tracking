@@ -8,7 +8,7 @@ type Props = {
 
 // Desktop only (from lg): the page's title on the left, the Log menu and avatar on the right.
 export const TopBar = ({ setTitleSlot }: Props) => (
-  <header className="sticky top-0 z-1 hidden h-14 items-center gap-3 border-b border-line bg-surface/85 px-8 backdrop-blur-sm lg:flex">
+  <header className="sticky top-0 z-1 hidden h-14 items-center gap-3 border-b border-line bg-surface/85 px-8 backdrop-blur-sm md:flex">
     <div ref={setTitleSlot} className="mr-auto flex min-w-0 items-baseline gap-2.5" />
     <LogMenu />
     <div className={avatar} aria-hidden>

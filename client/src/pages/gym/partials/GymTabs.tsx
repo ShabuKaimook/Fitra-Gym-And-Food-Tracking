@@ -20,5 +20,5 @@ export const GymTabs = () => {
     : pathname.startsWith(ROUTE_PATHS.SPLITS)
       ? "splits"
       : "overview"
-  return <TabBar label="Gym pages" items={TABS} value={value} className="lg:hidden" />
+  return <TabBar label="Gym pages" items={TABS} value={value} className="md:hidden" />
 }

@@ -7,7 +7,7 @@ type Props = {
   title: string
   /** Shown before the title in the desktop top bar, e.g. "Gym /". */
   crumb?: string
-  /** Adds a Back button before the title on phones and tablets (desktop has the sidebar). */
+  /** Adds a Back button before the title on phones (md and up has the sidebar). */
   backTo?: string
   /** What Back is called for screen readers, e.g. "All plans". Default "Back". */
   backLabel?: string
@@ -15,15 +15,13 @@ type Props = {
   children?: ReactNode
   /** Only on phones (< md). */
   mobileComponents?: ReactNode[]
-  /** Only on tablets (md to lg). */
-  tabletComponents?: ReactNode[]
-  /** Only on desktop (lg and up), in the top bar. */
+  /** Only from md up, in the top bar. */
   pcComponents?: ReactNode[]
 }
 
 const list = (items: ReactNode[]) => items.map((item, i) => <Fragment key={i}>{item}</Fragment>)
 
-// A page's title row. Phone and tablet: a sticky header at the top of the page. Desktop: the same title in
+// A page's title row. Phone: a sticky header at the top of the page. md and up: the same title in
 // AppLayout's top bar. children show everywhere; the *Components props add controls on one device only.
 export const PageHeader = ({
   title,
@@ -32,7 +30,6 @@ export const PageHeader = ({
   backLabel = "Back",
   children,
   mobileComponents = [],
-  tabletComponents = [],
   pcComponents = [],
 }: Props) => (
   <>
@@ -46,8 +43,8 @@ export const PageHeader = ({
       </div>
     </TopBarTitle>
 
-    {/* Phones and tablets only: desktop has the title in the top bar. */}
-    <header className="page-header flex min-h-11 items-center gap-2 lg:hidden">
+    {/* Phones only: md and up has the title in the top bar. */}
+    <header className="page-header flex min-h-11 items-center gap-2 md:hidden">
       {backTo && (
         <IconButton label={backLabel} size="xl" to={backTo} className="-ml-2.5">
           <ChevronLeft size={22} aria-hidden />
@@ -57,8 +54,7 @@ export const PageHeader = ({
         {title}
       </h1>
       {children}
-      <div className="contents min-h-10 md:hidden">{list(mobileComponents)}</div>
-      <div className="contents min-h-10 max-md:hidden">{list(tabletComponents)}</div>
+      {list(mobileComponents)}
     </header>
   </>
 )

@@ -38,7 +38,7 @@ const SECTIONS: { section: string; items: NavItem[] }[] = [
 export const Sidebar = () => {
   const { pathname } = useLocation()
   return (
-    <aside className="sticky top-0 hidden h-dvh flex-col gap-0.5 border-r border-line bg-surface px-3 pt-5 pb-4 lg:flex">
+    <aside className="sticky top-0 hidden h-dvh flex-col gap-0.5 border-r border-line bg-surface px-3 pt-5 pb-4 md:flex">
       <Link to={ROUTE_PATHS.HOME} className="mx-1.5 mb-5 flex items-center gap-2 text-xl font-extrabold tracking-tight">
         {/* 192px source keeps the 28px mark sharp on high-density screens */}
         <img src="/fitra-favicon/favicon-192x192.png" alt="" className="size-7 flex-none" />

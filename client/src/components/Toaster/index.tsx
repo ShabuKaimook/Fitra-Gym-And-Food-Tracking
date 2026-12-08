@@ -41,7 +41,7 @@ export const Toaster = () => {
       }
       // ! beats toastify's own phone rule, which pins the container to the screen's bottom edge.
       // and its full-width rule (≤480px), so the toast keeps a 16px gutter each side.
-      className="max-[480px]:left-4! max-[480px]:w-[calc(100vw-2rem)]! max-lg:bottom-[calc(80px+env(safe-area-inset-bottom))]!"
+      className="max-[480px]:left-4! max-[480px]:w-[calc(100vw-2rem)]! max-md:bottom-[calc(80px+env(safe-area-inset-bottom))]!"
     />
   )
 }

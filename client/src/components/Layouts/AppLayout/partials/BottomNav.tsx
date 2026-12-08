@@ -35,7 +35,7 @@ type Props = {
 // Mobile only (below lg): two links each side of a raised + button.
 export const BottomNav = ({ onLog, hidden }: Props) => (
   <nav
-    className={`fixed inset-x-0 bottom-0 ${hidden ? "hidden" : "flex"} h-[calc(72px+env(safe-area-inset-bottom))] items-center border-t border-line bg-surface px-2 pb-[env(safe-area-inset-bottom)] lg:hidden`}
+    className={`fixed inset-x-0 bottom-0 ${hidden ? "hidden" : "flex"} h-[calc(72px+env(safe-area-inset-bottom))] items-center border-t border-line bg-surface px-2 pb-[env(safe-area-inset-bottom)] md:hidden`}
     aria-label="Main"
   >
     {LEFT.map(link)}
