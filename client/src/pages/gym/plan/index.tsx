@@ -1,17 +1,16 @@
 import { Badge } from "@/components/Badge"
-import { Button } from "@/components/Button"
 import { ListItem } from "@/components/ListItem"
 import { PageHeader } from "@/components/PageHeader"
 import { Skeleton } from "@/components/Skeleton"
 import { PaginatedCard } from "@/components/PaginatedCard"
-import { planPath, ROUTE_PATHS } from "@/constants/routePaths"
+import { planPath } from "@/constants/routePaths"
 import { usePlans } from "@/hooks/queries/useGym"
 import { pageInfo, paginate, usePagination } from "@/hooks/usePagination"
 import { GymTabs } from "@/pages/gym/partials/GymTabs"
-import { PlanCard } from "@/pages/gym/partials/PlanCard"
+import { PlanSection } from "@/pages/gym/partials/PlanSection"
 import type { TrainingPlan } from "@/services/WorkoutService/types/Workout"
 import { startOfToday } from "@/utils/date"
-import { ChevronRight, Plus } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import type { ComponentProps, ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { formatPlanDates, planDates } from "./plan"
@@ -36,22 +35,12 @@ const PlansPage = () => {
       <PageHeader title="Plans" crumb="Gym /" />
       <GymTabs />
 
-      {/* New plan on the Active line, like Gym's Plan section. */}
-      <Section
+      <PlanSection
         title="Active"
-        action={
-          <Button variant="ghost" size="sm" to={ROUTE_PATHS.PLAN_NEW} className="ml-auto">
-            <Plus size={15} aria-hidden />
-            New plan
-          </Button>
-        }
-      >
-        {plans.isPending ? (
-          <Skeleton className="h-28 rounded-3xl" />
-        ) : (
-          <PlanCard plan={active} dates={active ? shown(active) : undefined} />
-        )}
-      </Section>
+        plan={active}
+        isPending={plans.isPending}
+        dates={active ? shown(active) : undefined}
+      />
 
       <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-4">
         <Section title="Up next" count={plans.isPending ? undefined : upcoming.length}>
