@@ -1,5 +1,5 @@
 import { ScrollRail } from "@/components/ScrollRail"
-import { dayName, dayTag } from "@/pages/split/split"
+import { dayName, dayTag } from "@/pages/gym/split/split"
 import type { SplitDay } from "@/services/WorkoutService/types/Workout"
 
 type Props = {

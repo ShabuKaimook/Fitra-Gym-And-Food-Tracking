@@ -10,7 +10,7 @@ import { ROUTE_PATHS } from "@/constants/routePaths"
 import { Plus } from "lucide-react"
 import { GymLinks } from "./partials/GymLinks"
 import { GymTabs } from "./partials/GymTabs"
-import { PlanCard } from "./partials/PlanCard"
+import { PlanSection } from "./partials/PlanSection"
 import { SplitsRail } from "./partials/SplitsRail"
 import { TodayPlanCard } from "./partials/TodayPlanCard"
 
@@ -39,26 +39,7 @@ const GymPage = () => {
       />
       <GymTabs />
 
-      <section aria-labelledby="plan-title" className="flex flex-col gap-2.5">
-        <div className="flex items-center gap-2">
-          <h2 id="plan-title" className="m-0 type-card-title font-extrabold">
-            Plan
-          </h2>
-          <div className="ml-auto flex items-center gap-1">
-            <Button variant="ghost" size="sm" to={ROUTE_PATHS.PLANS}>
-              All plans
-            </Button>
-            {/* With no plan, the card itself is the Start a plan call to action, so this would repeat it. */}
-            {plan.data && (
-              <Button variant="ghost" size="sm" to={ROUTE_PATHS.PLAN_NEW}>
-                <Plus size={15} aria-hidden />
-                New plan
-              </Button>
-            )}
-          </div>
-        </div>
-        {plan.isPending ? <Skeleton className="h-28 rounded-3xl" /> : <PlanCard plan={plan.data ?? null} />}
-      </section>
+      <PlanSection title="Plan" plan={plan.data} isPending={plan.isPending} allPlansLink />
 
       <section aria-labelledby="today-title" className="flex flex-col gap-2.5">
         <h2 id="today-title" className="m-0 type-card-title font-extrabold">
