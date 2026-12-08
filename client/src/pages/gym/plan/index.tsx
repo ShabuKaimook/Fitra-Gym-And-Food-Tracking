@@ -1,6 +1,4 @@
-import { PageHeader } from "@/components/PageHeader"
 import { usePlans } from "@/hooks/queries/useGym"
-import { GymTabs } from "@/pages/gym/partials/GymTabs"
 import { PlanSection } from "@/pages/gym/partials/PlanSection"
 import type { TrainingPlan } from "@/services/WorkoutService/types/Workout"
 import { startOfToday } from "@/utils/date"
@@ -24,10 +22,7 @@ const PlansPage = () => {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
-      <PageHeader title="Plans" crumb="Gym /" />
-      <GymTabs />
-
+    <>
       <PlanSection
         title="Active"
         plan={active}
@@ -39,7 +34,7 @@ const PlansPage = () => {
         <UpNextSection plans={upcoming} isPending={plans.isPending} dates={(p) => shown(p)} />
         <FinishedSection plans={finished} isPending={plans.isPending} dates={shown} />
       </div>
-    </div>
+    </>
   )
 }
 
