@@ -22,7 +22,7 @@ import { WorkoutNotesRow } from "./partials/WorkoutNotesRow"
 // Home (wireframe 1a): the page fetches, each row renders its cards or their skeletons.
 const HomePage = () => {
   const { date, today, isToday, select } = useSelectedDate()
-  const picker = <DatePicker date={date} max={today} onSelect={select} />
+  const picker = <DatePicker date={date} max={today} onSelect={select} size="sm" />
 
   const calories = useCalories(date)
   const macros = useMacros(date)
