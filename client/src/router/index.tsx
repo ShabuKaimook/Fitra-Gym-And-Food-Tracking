@@ -30,8 +30,14 @@ export const router = createBrowserRouter([
     children: [
       redirect(ROUTE_PATHS.ROOT, ROUTE_PATHS.HOME),
       page(ROUTE_PATHS.HOME, () => import("@/pages/home")),
-      page(ROUTE_PATHS.GYM, () => import("@/pages/gym")),
-      page(ROUTE_PATHS.PLANS, () => import("@/pages/gym/plan")),
+      // Overview and Plans share one frame: page header and tabs.
+      {
+        lazy: async () => ({ Component: (await import("@/pages/gym/layout")).default }),
+        children: [
+          page(ROUTE_PATHS.GYM, () => import("@/pages/gym")),
+          page(ROUTE_PATHS.PLANS, () => import("@/pages/gym/plan")),
+        ],
+      },
       page(ROUTE_PATHS.PLAN, () => import("@/pages/gym/plan/one")),
       page(ROUTE_PATHS.PLAN_NEW, () => import("@/pages/gym/plan/new"), { fullScreen: true }),
       page(ROUTE_PATHS.SPLIT_NEW, () => import("@/pages/gym/split/new"), { fullScreen: true }),
