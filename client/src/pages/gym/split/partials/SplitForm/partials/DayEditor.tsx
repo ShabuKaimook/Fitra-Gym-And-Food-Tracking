@@ -1,0 +1,120 @@
+import { ExerciseThumb } from "@/components/ExerciseThumb"
+import { ListItem } from "@/components/ListItem"
+import { Card } from "@/components/Card"
+import { IconButton } from "@/components/IconButton"
+import { inputBase } from "@/components/Form"
+import type { Exercise, SplitDay } from "@/services/WorkoutService/types/Workout"
+import { dayTag } from "@/pages/gym/split/split"
+import { DayTabs } from "@/components/DayTabs"
+import { Copy, Plus, X } from "lucide-react"
+import { useId, useState } from "react"
+import { CopyDayDialog } from "./CopyDayDialog"
+
+type Props = {
+  days: (SplitDay | null)[]
+  selected: number
+  onSelect: (i: number) => void
+  label: string
+  exercises: Map<string, Exercise>
+  onRename: (name: string) => void
+  onRemove: (id: string) => void
+  /** Mobile: opens the picker sheet. Desktop has the picker beside the day instead. */
+  onAddExercises: () => void
+  onCopy: (to: number[]) => void
+  /** A flexible split: days are "Day 1", "Day 2", not weekdays. */
+  flexible: boolean
+}
+
+// Tabs for the training days, then the selected day: its name and exercises.
+export const DayEditor = ({
+  days,
+  selected,
+  onSelect,
+  label,
+  exercises,
+  onRename,
+  onRemove,
+  onAddExercises,
+  onCopy,
+  flexible,
+}: Props) => {
+  const day = days[selected]!
+  const weekday = dayTag(days, selected, flexible)
+  const nameId = useId()
+  const [copying, setCopying] = useState(false)
+  return (
+    <section aria-label={weekday === label ? label : `${weekday}, ${label}`} className="flex flex-col gap-4">
+      <DayTabs days={days} selected={selected} onSelect={onSelect} flexible={flexible} />
+
+      <Card className="flex flex-col px-4 py-2">
+        <div className="flex flex-col gap-2 border-b border-line-soft py-3">
+          <div className="flex items-center justify-between">
+            <label htmlFor={nameId} className="text-sm font-bold text-ink-2">
+              {weekday} name
+            </label>
+            <button
+              type="button"
+              onClick={() => setCopying(true)}
+              className="-my-1 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-bold text-primary-ink hover:bg-primary-50"
+            >
+              <Copy size={14} aria-hidden />
+              Copy to
+            </button>
+          </div>
+          <input
+            id={nameId}
+            className={`${inputBase} min-h-10 text-sm font-bold`}
+            value={day.name}
+            placeholder={label}
+            maxLength={40}
+            onChange={(e) => onRename(e.target.value)}
+          />
+        </div>
+        {day.exerciseIds.length === 0 ? (
+          <p className="m-0 py-6 text-center text-xs text-ink-2">No exercises yet</p>
+        ) : (
+          <ul className="m-0 list-none p-0">
+            {day.exerciseIds.map((id) => {
+              const ex = exercises.get(id)
+              return (
+                <ListItem
+                  key={id}
+                  as="li"
+                  start={<ExerciseThumb src={ex?.photo} />}
+                  // Not loaded yet (or deleted): show the id rather than nothing.
+                  title={ex?.name ?? id}
+                  subtitle={ex && `${ex.muscle}, ${ex.equipment.toLowerCase()}`}
+                  className="border-b border-line-soft last:border-b-0"
+                  end={
+                    <IconButton label={`Remove ${ex?.name ?? id}`} tone="muted" onClick={() => onRemove(id)}>
+                      <X size={16} aria-hidden />
+                    </IconButton>
+                  }
+                />
+              )
+            })}
+          </ul>
+        )}
+      </Card>
+
+      <button
+        type="button"
+        onClick={onAddExercises}
+        className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-dashed border-primary-100 bg-primary-50/50 text-sm font-extrabold text-primary-ink hover:bg-primary-50 lg:hidden"
+      >
+        <Plus size={16} aria-hidden />
+        Add exercises to {weekday}
+      </button>
+      <p className="m-0 text-center text-xs text-ink-2">Sets, reps and rest are set in the plan</p>
+      {copying && (
+        <CopyDayDialog
+          days={days}
+          from={selected}
+          flexible={flexible}
+          onCopy={onCopy}
+          onClose={() => setCopying(false)}
+        />
+      )}
+    </section>
+  )
+}
