@@ -47,7 +47,12 @@ export const router = createBrowserRouter([
       page(ROUTE_PATHS.FOOD_CREATE, () => import("@/pages/food/form"), { fullScreen: true }),
       page(ROUTE_PATHS.FOOD_EDIT, () => import("@/pages/food/form"), { fullScreen: true }),
       // Dev only: import.meta.env.DEV is false in production builds, so this page isn't even bundled there.
-      ...(import.meta.env.DEV ? [page(ROUTE_PATHS.DEV_DESIGN_SYSTEM, () => import("@/pages/dev/design-system"))] : []),
+      ...(import.meta.env.DEV
+        ? [
+            page(ROUTE_PATHS.DEV_DESIGN_SYSTEM, () => import("@/pages/dev/design-system")),
+            page(ROUTE_PATHS.DEV_FORM, () => import("@/pages/dev/form"), { fullScreen: true }),
+          ]
+        : []),
       page(ROUTE_PATHS.NOT_FOUND, () => import("@/pages/not-found")),
     ],
   },

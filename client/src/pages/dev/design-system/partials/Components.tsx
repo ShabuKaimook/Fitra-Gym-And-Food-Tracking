@@ -23,6 +23,7 @@ import { ToggleChipGroup } from "@/components/ToggleChip/ToggleChipGroup"
 import { ChevronLeft, ChevronRight, LayoutList, Plus, SquarePen, Star, X } from "lucide-react"
 import { useState } from "react"
 import { Caption, Demo, Section } from "./Section"
+import { FormKit } from "./FormKit"
 
 const Row = ({ children }: { children: React.ReactNode }) => (
   <div className="flex flex-wrap items-center gap-3">{children}</div>
@@ -502,6 +503,7 @@ export const Components = () => (
     <Buttons />
     <Selection />
     <Forms />
+    <FormKit />
     <Surfaces />
     <Paging />
     <Feedback />
