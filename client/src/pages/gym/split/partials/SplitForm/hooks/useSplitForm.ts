@@ -1,17 +1,23 @@
 import { ROUTE_PATHS } from "@/constants/routePaths"
 import { useCreateSplit, usePlansUsingSplit, useUpdatePlansFromSplit, useUpdateSplit } from "@/hooks/queries/useGym"
+import { useForm } from "@/hooks/useForm"
+import { SPREAD } from "@/pages/gym/split/split"
 import type { Split, SplitDay, SplitSchedule } from "@/services/WorkoutService/types/Workout"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
-import { dayLabel, SPREAD } from "@/pages/gym/split/split"
+import type { z } from "zod"
+import { splitSchema, type SplitFormValues } from "../schema"
+
+type Days = (SplitDay | null)[]
+type Payload = z.output<typeof splitSchema>
 
 const trainingDay = (): SplitDay => ({ name: "", exerciseIds: [] })
 // Starts as Mon / Wed / Fri; the user taps days to change it.
-const START: (SplitDay | null)[] = [trainingDay(), null, trainingDay(), null, trainingDay(), null, null]
+const START: Days = [trainingDay(), null, trainingDay(), null, trainingDay(), null, null]
 
-// State and saving for the split builder (1f): the name, which weekdays train, and each day's name
-// and exercises. `selected` is the weekday being edited; it is always a training day.
+// State and saving for the split builder (1f); values (name, schedule, days) and validation come from
+// useForm + splitSchema. `selected` is the weekday being edited; it is always a training day and isn't saved.
 // `split`: edit it (one of the user's own) or start a copy of it (built-in). None: a new split.
 export const useSplitForm = (split?: Split) => {
   const mode = !split ? "new" : split.kind === "builtin" ? "copy" : "edit"
@@ -21,12 +27,67 @@ export const useSplitForm = (split?: Split) => {
   const updatePlans = useUpdatePlansFromSplit()
   // Only an edit can touch plans: a new split or a copy has none yet.
   const plans = usePlansUsingSplit(mode === "edit" ? split!.id : undefined)
-  const [name, setName] = useState(!split ? "" : mode === "copy" ? `${split.name} (copy)` : split.name)
-  const [schedule, setScheduleState] = useState<SplitSchedule>(split?.schedule ?? "fixed")
-  const [days, setDays] = useState(() => (split ? structuredClone(split.days) : START))
-  const [selected, setSelected] = useState(() => Math.max(0, days.findIndex(Boolean)))
   const [askingPlans, setAskingPlans] = useState(false)
+  // What Save validated, kept while UpdatePlansDialog asks which plans to update.
+  const [pending, setPending] = useState<Payload>()
 
+  const initial: SplitFormValues = {
+    name: !split ? "" : mode === "copy" ? `${split.name} (copy)` : split.name,
+    schedule: split?.schedule ?? "fixed",
+    days: split ? structuredClone(split.days) : START,
+  }
+  const [selected, setSelected] = useState(() => Math.max(0, initial.days.findIndex(Boolean)))
+
+  const done = (message: string) => {
+    toast.success(message)
+    navigate(ROUTE_PATHS.GYM, { replace: true })
+  }
+  const notSaved = () => toast.error("Split not saved, try again")
+
+  // Saves the split, then gives the picked plans its new days.
+  const commitEdit = async (planIds: string[], p: Payload) => {
+    try {
+      const saved = await updateSplit.mutateAsync({ ...split!, ...p })
+      if (planIds.length) await updatePlans.mutateAsync({ splitId: saved.id, planIds })
+      setAskingPlans(false)
+      done(
+        planIds.length
+          ? `Saved ${saved.name}, updated ${planIds.length} plan${planIds.length === 1 ? "" : "s"}`
+          : `Saved ${saved.name}`,
+      )
+    } catch {
+      notSaved()
+    }
+  }
+
+  // Runs only after the schema passes. An edited split with plans on it asks first (UpdatePlansDialog, then
+  // saveEdit); otherwise it saves now. Awaited, so Save shows "Saving" until it's done.
+  const form = useForm({
+    initial,
+    schema: splitSchema,
+    onSubmit: async (p) => {
+      if (mode !== "edit") {
+        try {
+          const saved = await createSplit.mutateAsync(p)
+          done(`Saved ${saved.name}`)
+        } catch {
+          notSaved()
+        }
+        return
+      }
+      // Wait for the plan list, so Save knows whether to ask.
+      const used = plans.data ?? (await plans.refetch()).data
+      if (used?.length) {
+        setPending(p)
+        return setAskingPlans(true)
+      }
+      await commitEdit([], p)
+    },
+  })
+
+  const { name, schedule, days } = form.values
+  const setDays = (next: Days | ((ds: Days) => Days)) =>
+    form.setValues((v) => ({ ...v, days: typeof next === "function" ? next(v.days) : next }))
   const updateDay = (i: number, change: (day: SplitDay) => SplitDay) =>
     setDays((ds) => ds.map((d, j) => (j === i && d ? change(d) : d)))
 
@@ -46,10 +107,9 @@ export const useSplitForm = (split?: Split) => {
     if (next === schedule) return
     const training = days.filter((d): d is SplitDay => !!d)
     const slots = next === "flexible" ? training.map((_, i) => i) : SPREAD[training.length]
-    const placed: (SplitDay | null)[] = Array(7).fill(null)
+    const placed: Days = Array(7).fill(null)
     training.forEach((d, i) => (placed[slots[i]] = d))
-    setScheduleState(next)
-    setDays(placed)
+    form.setValues((v) => ({ ...v, schedule: next, days: placed }))
     setSelected(slots[days.slice(0, selected + 1).filter(Boolean).length - 1] ?? slots[0])
   }
 
@@ -82,54 +142,10 @@ export const useSplitForm = (split?: Split) => {
     )
   }
 
-  // Unnamed days get the label they show ("Day 2").
-  const fields = () => ({
-    name: name.trim(),
-    schedule,
-    days: days.map((d, i) => d && { ...d, name: dayLabel(days, i) }),
-  })
-  const done = (message: string) => {
-    toast.success(message)
-    navigate(ROUTE_PATHS.GYM, { replace: true })
-  }
-  const notSaved = () => toast.error("Split not saved, try again")
-
-  // An edited split with plans on it asks first (UpdatePlansDialog, then saveEdit); otherwise it saves now.
-  const save = () => {
-    if (mode !== "edit") {
-      return createSplit.mutate(fields(), { onSuccess: (s) => done(`Saved ${s.name}`), onError: notSaved })
-    }
-    if (plans.data?.length) return setAskingPlans(true)
-    saveEdit([])
-  }
-
-  // Saves the split, then gives the picked plans its new days.
-  const saveEdit = async (planIds: string[]) => {
-    try {
-      const saved = await updateSplit.mutateAsync({ ...split!, ...fields() })
-      if (planIds.length) await updatePlans.mutateAsync({ splitId: saved.id, planIds })
-      setAskingPlans(false)
-      done(
-        planIds.length
-          ? `Saved ${saved.name}, updated ${planIds.length} plan${planIds.length === 1 ? "" : "s"}`
-          : `Saved ${saved.name}`,
-      )
-    } catch {
-      notSaved()
-    }
-  }
-
-  // Anything to save? A new split or a copy always; an edit once its name or days differ from the saved one.
-  const dirty =
-    mode !== "edit" ||
-    name !== split!.name ||
-    schedule !== (split!.schedule ?? "fixed") ||
-    JSON.stringify(days) !== JSON.stringify(split!.days)
-
   return {
+    form,
     name,
-    setName,
-    dirty,
+    setName: (n: string) => form.setValue("name", n),
     days,
     schedule,
     flexible: schedule === "flexible",
@@ -144,12 +160,11 @@ export const useSplitForm = (split?: Split) => {
     addExercises,
     copyDay,
     mode,
-    save,
-    // Edit: wait for the plan list, so Save knows whether to ask.
-    saving: createSplit.isPending || updateSplit.isPending || updatePlans.isPending || plans.isLoading,
+    // The plans dialog saves outside the form's own submit, so its busy state comes from the requests.
+    dialogSaving: updateSplit.isPending || updatePlans.isPending,
     plans: plans.data ?? [],
     askingPlans,
     closePlans: () => setAskingPlans(false),
-    saveEdit,
+    saveEdit: (planIds: string[]) => commitEdit(planIds, pending!),
   }
 }
