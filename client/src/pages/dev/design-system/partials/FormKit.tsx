@@ -1,5 +1,5 @@
 import { Button } from "@/components/Button"
-import { Form, FormItem, FormList } from "@/components/Form"
+import { Form, FormCell, FormDivider, FormGroup, FormItem, FormList, FormRow, input } from "@/components/Form"
 import { useState } from "react"
 import { DemoFields } from "../../form/DemoFields"
 import { useDemoForm } from "../../form/demo"
@@ -21,9 +21,65 @@ const SheetDemo = () => {
   )
 }
 
+const Box = ({ placeholder }: { placeholder: string }) => <input className={input} placeholder={placeholder} />
+
 export const FormKit = () => (
   <Section title="Form kit" id="ds-formkit">
     <SheetDemo />
+    <Demo name="FormRow layout=flex + FormCell grow / basis" from="@/components/Form">
+      <FormRow>
+        <FormCell grow>
+          <Box placeholder="Name (grow)" />
+        </FormCell>
+        <FormCell basis="6rem">
+          <Box placeholder="Unit" />
+        </FormCell>
+      </FormRow>
+    </Demo>
+    <Demo name="FormRow layout=grid cols=3 + FormCell span=2" from="@/components/Form">
+      <FormRow layout="grid" cols={3}>
+        <Box placeholder="1" />
+        <Box placeholder="2" />
+        <Box placeholder="3" />
+        <FormCell span={2}>
+          <Box placeholder="span 2" />
+        </FormCell>
+        <Box placeholder="1" />
+      </FormRow>
+    </Demo>
+    <Demo name="FormRow cols={{ sm: 2, lg: 4 }} (1 → 2 → 4 fields)" from="@/components/Form">
+      <FormRow layout="grid" cols={{ sm: 2, lg: 4 }}>
+        <Box placeholder="1" />
+        <Box placeholder="2" />
+        <Box placeholder="3" />
+        <Box placeholder="4" />
+      </FormRow>
+    </Demo>
+    <Demo name="FormRow divider=top" from="@/components/Form">
+      <FormGroup>
+        <FormRow layout="grid" cols={2}>
+          <Box placeholder="Min" />
+          <Box placeholder="Max" />
+        </FormRow>
+        <FormRow layout="grid" cols={2} divider="top">
+          <Box placeholder="Min" />
+          <Box placeholder="Max" />
+        </FormRow>
+      </FormGroup>
+    </Demo>
+    <Demo name="FormGroup title + FormDivider label" from="@/components/Form">
+      <FormGroup title="Details">
+        <FormRow>
+          <FormCell grow>
+            <Box placeholder="Name" />
+          </FormCell>
+        </FormRow>
+      </FormGroup>
+      <FormDivider label="Optional" />
+      <FormGroup title="Notes">
+        <Box placeholder="Note" />
+      </FormGroup>
+    </Demo>
     <Demo name="FormList columns=2" from="@/components/Form">
       <FormList columns={2} divider="vertical">
         <FormItem label="Calories" readOnly>

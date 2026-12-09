@@ -8,6 +8,13 @@ const GAP = { sm: "gap-2", md: "gap-3", lg: "gap-4" } as const
 const ALIGN = { start: "items-start", center: "items-center", end: "items-end", stretch: "items-stretch" } as const
 // Below the breakpoint a row is one column; "never" keeps it as a row on phones too.
 const FLEX = { sm: "flex-col sm:flex-row", md: "flex-col md:flex-row", never: "flex-row" } as const
+// Per-breakpoint columns, e.g. cols={{ sm: 2, lg: 3 }}: one column below the first key.
+const RESP = {
+  sm: "sm:grid-cols-(--cols-sm)",
+  md: "md:grid-cols-(--cols-md)",
+  lg: "lg:grid-cols-(--cols-lg)",
+} as const
+const tpl = (c: number | string) => (typeof c === "number" ? `repeat(${c}, minmax(0, 1fr))` : c)
 const GRID = { sm: "sm:grid-cols-(--cols)", md: "md:grid-cols-(--cols)", never: "grid-cols-(--cols)" } as const
 
 // A cell's grow / basis / span only apply once the row is a row, so they follow the row's stack setting.
@@ -41,7 +48,7 @@ type RowProps = {
   /** "flex": children keep their own widths (a growing field plus a fixed unit). "grid": equal columns that line up across rows. */
   layout?: "flex" | "grid"
   /** Grid only: a number of equal columns, or a template like "1fr auto". */
-  cols?: number | string
+  cols?: number | string | { sm?: number | string; md?: number | string; lg?: number | string }
   gap?: keyof typeof GAP
   /** "end" lines inputs up when the labels above them wrap differently. */
   align?: keyof typeof ALIGN
@@ -58,23 +65,35 @@ export const FormRow = ({
   cols = 2,
   gap = "md",
   align = "stretch",
-  stack = "sm",
+  stack: stackProp,
   divider = false,
   className,
   children,
 }: RowProps) => {
-  const template = typeof cols === "number" ? `repeat(${cols}, minmax(0, 1fr))` : cols
+  const resp = typeof cols === "object" ? cols : undefined
+  const keys = resp ? (["sm", "md", "lg"] as const).filter((k) => resp[k] !== undefined) : []
+  // Cell spans only apply from the first breakpoint that has columns.
+  const stack = stackProp ?? (keys[0] === "md" || keys[0] === "lg" ? "md" : "sm")
   return (
     <StackContext.Provider value={stack}>
       <div
         className={cn(
-          layout === "grid" ? cn("grid grid-cols-1", GRID[stack]) : cn("flex", FLEX[stack]),
+          layout === "grid"
+            ? cn("grid grid-cols-1", resp ? keys.map((k) => RESP[k]) : GRID[stack])
+            : cn("flex", FLEX[stack]),
           GAP[gap],
           ALIGN[align],
           dividerClass(divider),
           className,
         )}
-        style={layout === "grid" ? ({ "--cols": template } as CSSProperties) : undefined}
+        style={
+          layout === "grid"
+            ? ({
+                "--cols": resp ? undefined : tpl(cols as number | string),
+                ...Object.fromEntries(keys.map((k) => [`--cols-${k}`, tpl(resp![k]!)])),
+              } as CSSProperties)
+            : undefined
+        }
       >
         {children}
       </div>
