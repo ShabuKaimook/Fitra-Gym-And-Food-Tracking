@@ -1,72 +1,45 @@
 import { useCreateExercise } from "@/hooks/queries/useGym"
-import type {
-  Equipment,
-  Exercise,
-  ExerciseOptions,
-  Muscle,
-  RecordType,
-  SecondaryMuscle,
-  WeightUnit,
-} from "@/services/WorkoutService/types/Workout"
-import { useState } from "react"
+import { useForm } from "@/hooks/useForm"
+import type { Exercise, ExerciseOptions, SecondaryMuscle } from "@/services/WorkoutService/types/Workout"
 import { toast } from "react-toastify"
+import { exerciseSchema, type ExerciseFormValues } from "../schema"
 
-// State and saving for the new exercise form (1n). onSaved gets the saved exercise (the page goes back,
-// the split builder adds it to the day). Starts on the first of each list of options.
+// State and saving for the new exercise form (1n); values and validation come from useForm + exerciseSchema.
+// onSaved gets the saved exercise (the page goes back, the split builder adds it to the day). Starts on the
+// first of each list of options.
 export const useExerciseForm = (options: ExerciseOptions, onSaved: (exercise: Exercise) => void) => {
   const createExercise = useCreateExercise()
-  const [name, setName] = useState("")
-  const [muscle, setMuscle] = useState<Muscle>(options.muscles[0])
-  const [secondary, setSecondary] = useState<SecondaryMuscle[]>([])
-  const [equipment, setEquipment] = useState<Equipment>(options.equipment[0])
-  const [record, setRecord] = useState<RecordType>(options.recordTypes[0].value)
-  const [weightUnit, setWeightUnit] = useState<WeightUnit>(options.weightUnits[0].value)
-  const [howTo, setHowTo] = useState("")
-  const [photo, setPhoto] = useState<string>()
+  const initial: ExerciseFormValues = {
+    name: "",
+    muscle: options.muscles[0],
+    secondary: [],
+    equipment: options.equipment[0],
+    record: options.recordTypes[0].value,
+    weightUnit: options.weightUnits[0].value,
+    howTo: "",
+    photo: undefined,
+  }
+
+  // Awaited, so the Save button stays busy until the request is done.
+  const form = useForm({
+    initial,
+    schema: exerciseSchema,
+    onSubmit: async (payload) => {
+      try {
+        const exercise = await createExercise.mutateAsync(payload)
+        toast.success(`Saved ${exercise.name}`)
+        onSaved(exercise)
+      } catch {
+        toast.error("Exercise not saved, try again")
+      }
+    },
+  })
 
   const toggleSecondary = (m: SecondaryMuscle) =>
-    setSecondary((ms) => (ms.includes(m) ? ms.filter((x) => x !== m) : [...ms, m]))
-
-  const save = () =>
-    createExercise.mutate(
-      {
-        name: name.trim(),
-        muscle,
-        secondary,
-        equipment,
-        record,
-        // A unit only means something when sets record weight.
-        weightUnit: record === "weight-reps" ? weightUnit : null,
-        howTo: howTo.trim(),
-        photo,
-      },
-      {
-        onSuccess: (exercise) => {
-          toast.success(`Saved ${exercise.name}`)
-          onSaved(exercise)
-        },
-        onError: () => toast.error("Exercise not saved, try again"),
-      },
+    form.setValue(
+      "secondary",
+      form.values.secondary.includes(m) ? form.values.secondary.filter((x) => x !== m) : [...form.values.secondary, m],
     )
 
-  return {
-    name,
-    setName,
-    muscle,
-    setMuscle,
-    secondary,
-    toggleSecondary,
-    equipment,
-    setEquipment,
-    record,
-    setRecord,
-    weightUnit,
-    setWeightUnit,
-    howTo,
-    setHowTo,
-    photo,
-    setPhoto,
-    save,
-    saving: createExercise.isPending,
-  }
+  return { form, toggleSecondary }
 }

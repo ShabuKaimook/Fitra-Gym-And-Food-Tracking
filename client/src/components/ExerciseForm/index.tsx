@@ -1,4 +1,4 @@
-import { inputBase } from "@/components/Form"
+import { Form, inputBase } from "@/components/Form"
 import { useExerciseOptions } from "@/hooks/queries/useGym"
 import type { Exercise, ExerciseOptions } from "@/services/WorkoutService/types/Workout"
 import type { ReactNode } from "react"
@@ -9,12 +9,14 @@ import { PhotoField } from "./partials/PhotoField"
 import { SecondaryMuscles } from "./partials/SecondaryMuscles"
 
 type Props = {
-  /** The form's id, for a Save button in the header that sits outside it. */
+  /** The form's id, for a Save button outside it (the sheet's header) and Cmd/Ctrl+S. */
   formId: string
-  /** The page's or sheet's own header; gets whether it's saving. */
-  header: (saving: boolean) => ReactNode
-  /** Optional footer after the form, e.g. the page's SaveBar; gets whether it's saving. */
-  footer?: (saving: boolean) => ReactNode
+  /** "page": a route with its own header and save bars. "sheet": inside the split builder's sheet, which has its own header and Save. */
+  variant?: "page" | "sheet"
+  /** Where Back and Cancel go (page variant). */
+  backTo?: string
+  /** The sheet's own header; gets whether it's saving. */
+  header?: (saving: boolean) => ReactNode
   onSaved: (exercise: Exercise) => void
 }
 
@@ -26,81 +28,101 @@ const field = inputBase.replace("bg-surface-2", "bg-surface")
 export const ExerciseForm = (props: Props) => {
   const { data: options } = useExerciseOptions()
   // The form starts on the first option of each list, so it waits for them.
-  if (!options) return <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">{props.header(false)}</div>
+  if (!options) return <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">{props.header?.(false)}</div>
   return <LoadedForm {...props} options={options} />
 }
 
-const LoadedForm = ({ formId, header, footer, onSaved, options }: Props & { options: ExerciseOptions }) => {
-  const f = useExerciseForm(options, onSaved)
+const LoadedForm = ({
+  formId,
+  variant = "page",
+  backTo,
+  header,
+  onSaved,
+  options,
+}: Props & { options: ExerciseOptions }) => {
+  const { form, toggleSecondary } = useExerciseForm(options, onSaved)
+  const v = form.values
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
-      {header(f.saving)}
-
-      <div className="grid items-start gap-5 lg:grid-cols-[1fr_22rem]">
-        <form
-          id={formId}
-          className="flex min-w-0 flex-col gap-4"
-          onSubmit={(e) => {
-            e.preventDefault()
-            // Its own form may sit inside another page's form (the split builder); keep the submit here.
-            e.stopPropagation()
-            f.save()
-          }}
-        >
-          <div className="flex items-end gap-3">
-            <PhotoField photo={f.photo} onPick={f.setPhoto} />
-            <label className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <span className="text-sm font-bold text-ink-2">Name</span>
-              <input
-                className={`${field} text-base font-bold`}
-                required
-                // Spaces only would pass `required` but save an empty name.
-                pattern=".*\S.*"
-                maxLength={60}
-                placeholder="Hammer strength row"
-                value={f.name}
-                onChange={(e) => f.setName(e.target.value)}
-              />
-            </label>
-          </div>
-
-          <OptionSelect label="Primary muscle" value={f.muscle} options={options.muscles} onChange={f.setMuscle} />
-          <SecondaryMuscles options={options.secondaryMuscles} value={f.secondary} onToggle={f.toggleSecondary} />
-          <OptionSelect label="Equipment" value={f.equipment} options={options.equipment} onChange={f.setEquipment} />
-          <OptionSelect label="What you record" value={f.record} options={options.recordTypes} onChange={f.setRecord} />
-          {f.record === "weight-reps" && (
-            <OptionSelect
-              label="Weight unit"
-              value={f.weightUnit}
-              options={options.weightUnits}
-              onChange={f.setWeightUnit}
-              hint="Choose kg or lb for free weights. Machines without numbers log a pin level."
-            />
-          )}
-
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-bold text-ink-2">How to do it, optional</span>
-            <textarea
-              className={`${field} min-h-24 resize-y py-2.5 text-base leading-6`}
-              maxLength={500}
-              placeholder="Chest on the pad, pull the handles to your ribs, pause one second."
-              value={f.howTo}
-              onChange={(e) => f.setHowTo(e.target.value)}
+    <>
+      {header?.(form.isSubmitting)}
+      <Form
+        form={form}
+        id={formId}
+        variant={variant}
+        layout="withSide"
+        sidePosition="end"
+        title="New exercise"
+        crumb="Gym / Exercises /"
+        backTo={backTo}
+        submitLabel="Save exercise"
+        side={
+          <ExercisePreview
+            name={v.name}
+            muscle={v.muscle}
+            equipment={v.equipment}
+            record={v.record}
+            weightUnit={v.weightUnit}
+            weightUnitLabel={options.weightUnits.find((u) => u.value === v.weightUnit)?.label ?? v.weightUnit}
+            photo={v.photo}
+          />
+        }
+      >
+        <div className="flex items-end gap-3">
+          <PhotoField photo={v.photo} onPick={(photo) => form.setValue("photo", photo)} />
+          <label className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <span className="text-sm font-bold text-ink-2">Name</span>
+            <input
+              name="name"
+              className={`${field} text-base font-bold`}
+              maxLength={60}
+              placeholder="Hammer strength row"
+              value={v.name}
+              onChange={(e) => form.setValue("name", e.target.value)}
             />
           </label>
-        </form>
+        </div>
 
-        <ExercisePreview
-          name={f.name}
-          muscle={f.muscle}
-          equipment={f.equipment}
-          record={f.record}
-          weightUnit={f.weightUnit}
-          weightUnitLabel={options.weightUnits.find((u) => u.value === f.weightUnit)?.label ?? f.weightUnit}
-          photo={f.photo}
+        <OptionSelect
+          label="Primary muscle"
+          value={v.muscle}
+          options={options.muscles}
+          onChange={(x) => form.setValue("muscle", x)}
         />
-      </div>
-      {footer?.(f.saving)}
-    </div>
+        <SecondaryMuscles options={options.secondaryMuscles} value={v.secondary} onToggle={toggleSecondary} />
+        <OptionSelect
+          label="Equipment"
+          value={v.equipment}
+          options={options.equipment}
+          onChange={(x) => form.setValue("equipment", x)}
+        />
+        <OptionSelect
+          label="What you record"
+          value={v.record}
+          options={options.recordTypes}
+          onChange={(x) => form.setValue("record", x)}
+        />
+        {v.record === "weight-reps" && (
+          <OptionSelect
+            label="Weight unit"
+            value={v.weightUnit}
+            options={options.weightUnits}
+            onChange={(x) => form.setValue("weightUnit", x)}
+            hint="Choose kg or lb for free weights. Machines without numbers log a pin level."
+          />
+        )}
+
+        <label className="flex flex-col gap-1.5">
+          <span className="text-sm font-bold text-ink-2">How to do it, optional</span>
+          <textarea
+            name="howTo"
+            className={`${field} min-h-24 resize-y py-2.5 text-base leading-6`}
+            maxLength={500}
+            placeholder="Chest on the pad, pull the handles to your ribs, pause one second."
+            value={v.howTo}
+            onChange={(e) => form.setValue("howTo", e.target.value)}
+          />
+        </label>
+      </Form>
+    </>
   )
 }

@@ -26,6 +26,7 @@ export const NewExerciseSheet = ({ target, onCreated, onClose }: Props) => (
       >
         <ExerciseForm
           formId={FORM_ID}
+          variant="sheet"
           onSaved={(exercise) => {
             onCreated(exercise)
             close()
