@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button"
 import { InfiniteScrollCard } from "@/components/InfiniteScrollCard"
 import { Skeleton } from "@/components/Skeleton"
 import type { Food } from "@/services/FoodService/types/Food"
@@ -110,8 +111,9 @@ const QuickAddButton = ({ name, disabled, onClick }: { name: string; disabled: b
   }, [phase])
 
   return (
-    <button
-      type="button"
+    <Button
+      variant="plain"
+      size="none"
       aria-label={`Quick add ${name}`}
       disabled={disabled}
       onClick={() => {
@@ -142,6 +144,6 @@ const QuickAddButton = ({ name, disabled, onClick }: { name: string; disabled: b
           />
         )}
       </span>
-    </button>
+    </Button>
   )
 }

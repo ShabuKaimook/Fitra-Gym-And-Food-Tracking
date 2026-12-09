@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
 import type { Micronutrient } from "@/services/FoodService/types/Food"
 import { ChevronDown, ListChecks } from "lucide-react"
@@ -54,8 +55,9 @@ export const MicronutrientsCard = ({ micros }: Props) => {
         </div>
       )}
       {canExpand && (
-        <button
-          type="button"
+        <Button
+          variant="plain"
+          size="none"
           className="-mb-1.5 grid min-h-8 place-items-center rounded-lg text-ink-2 hover:bg-surface-2 lg:hidden"
           aria-expanded={expanded}
           aria-controls="micros-list"
@@ -67,7 +69,7 @@ export const MicronutrientsCard = ({ micros }: Props) => {
             aria-hidden
             className={`transition-transform duration-300 motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
           />
-        </button>
+        </Button>
       )}
     </Card>
   )

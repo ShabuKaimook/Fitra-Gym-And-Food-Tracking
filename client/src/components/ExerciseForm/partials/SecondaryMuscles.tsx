@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button"
 import { ToggleChipGroup } from "@/components/ToggleChip/ToggleChipGroup"
 import type { SecondaryMuscle } from "@/services/WorkoutService/types/Workout"
 import { useState } from "react"
@@ -22,13 +23,9 @@ export const SecondaryMuscles = ({ options, value, onToggle }: Props) => {
         value={value}
         onChange={(_, { changed }) => onToggle(changed)}
         trailing={
-          <button
-            type="button"
-            onClick={() => setAll((a) => !a)}
-            className="min-h-9 rounded-full px-3 text-sm font-bold text-primary-ink hover:bg-primary-50"
-          >
+          <Button variant="ghost" size="sm" onClick={() => setAll((a) => !a)} className="rounded-full font-bold">
             {all ? "Fewer" : "+ More"}
-          </button>
+          </Button>
         }
       />
     </fieldset>

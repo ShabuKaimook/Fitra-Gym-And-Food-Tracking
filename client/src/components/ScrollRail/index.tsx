@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button"
 import { ChevronRight } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
@@ -68,8 +69,9 @@ export const ScrollRail = ({ role, label, scrollLabel, watch, className = "", ro
         {children}
       </div>
       {/* Always in the DOM (faded out at the end): adding or removing it changes the layout. */}
-      <button
-        type="button"
+      <Button
+        variant="plain"
+        size="none"
         aria-label={scrollLabel}
         aria-hidden={atEnd || undefined}
         tabIndex={atEnd ? -1 : undefined}
@@ -77,7 +79,7 @@ export const ScrollRail = ({ role, label, scrollLabel, watch, className = "", ro
         className={`absolute top-1/2 right-2 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface text-ink-2 shadow-control transition-opacity duration-150 hover:text-ink ${atEnd ? "pointer-events-none opacity-0" : ""}`}
       >
         <ChevronRight size={18} aria-hidden />
-      </button>
+      </Button>
     </div>
   )
 }
