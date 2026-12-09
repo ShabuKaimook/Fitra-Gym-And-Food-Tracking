@@ -1,5 +1,6 @@
 // shortcut: sample records for Mon 16 – Thu 19 Nov 2026 (planned workouts run to Sat 28 Nov); delete this file once the services call the API.
 // Days outside this range have no records, so the UI shows its empty states.
+import { EQUIPMENT, RECORD_TYPE } from "@/constants/exercise"
 import type {
   DailyCalories,
   DailyMacros,
@@ -488,7 +489,7 @@ export const PLANS: TrainingPlan[] = [
 
 export const EXERCISE_OPTIONS: ExerciseOptions = {
   muscles: ["Chest", "Back", "Shoulders", "Legs", "Arms", "Core"],
-  equipment: ["Machine", "Dumbbell", "Barbell", "Cable", "Bodyweight"],
+  equipment: Object.values(EQUIPMENT),
   secondaryMuscles: [
     "Biceps",
     "Rear delts",
@@ -504,9 +505,9 @@ export const EXERCISE_OPTIONS: ExerciseOptions = {
     "Calves",
   ],
   recordTypes: [
-    { value: "weight-reps", label: "Weight and reps" },
-    { value: "reps", label: "Reps only" },
-    { value: "time", label: "Time" },
+    { value: RECORD_TYPE.weightReps, label: "Weight and reps" },
+    { value: RECORD_TYPE.reps, label: "Reps only" },
+    { value: RECORD_TYPE.time, label: "Time" },
   ],
   weightUnits: [
     { value: "kg", label: "Kilograms (kg)" },
@@ -521,8 +522,8 @@ const ex = (name: string, muscle: Muscle, equipment: Equipment, favourite = fals
   muscle,
   secondary: [],
   equipment,
-  record: equipment === "Bodyweight" ? "reps" : "weight-reps",
-  weightUnit: equipment === "Bodyweight" ? null : "kg",
+  record: equipment === EQUIPMENT.bodyweight ? RECORD_TYPE.reps : RECORD_TYPE.weightReps,
+  weightUnit: equipment === EQUIPMENT.bodyweight ? null : "kg",
   howTo: "",
   favourite,
   custom: false,
@@ -537,8 +538,8 @@ export const EXERCISES: Exercise[] = [
   ex("Squeeze press", "Chest", "Dumbbell"),
   ex("Chest press machine", "Chest", "Machine"),
   ex("Cable crossover", "Chest", "Cable"),
-  ex("Push-up", "Chest", "Bodyweight"),
-  ex("Pull-up", "Back", "Bodyweight", true),
+  ex("Push-up", "Chest", EQUIPMENT.bodyweight),
+  ex("Pull-up", "Back", EQUIPMENT.bodyweight, true),
   ex("Barbell row", "Back", "Barbell", true),
   ex("Lat pulldown", "Back", "Cable"),
   ex("Seated cable row", "Back", "Cable", true),
@@ -554,7 +555,7 @@ export const EXERCISES: Exercise[] = [
   ex("Calf raise", "Legs", "Machine"),
   ex("Biceps curl", "Arms", "Dumbbell"),
   ex("Triceps pushdown", "Arms", "Cable"),
-  ex("Plank", "Core", "Bodyweight"),
+  ex("Plank", "Core", EQUIPMENT.bodyweight),
   ex("Cable crunch", "Core", "Cable"),
 ]
 

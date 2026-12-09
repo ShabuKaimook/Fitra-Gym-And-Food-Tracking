@@ -31,6 +31,8 @@ type Props = {
   headerCenter?: ReactNode
   /** Fields that describe the thing (name, unit): the left card with layout="withSide". */
   side?: ReactNode
+  /** From lg: "start" = a framed card on the left; "end" = an unframed column on the right (after the fields on phones too), for a preview that styles itself. */
+  sidePosition?: "start" | "end"
   onDelete?: () => void
   children: ReactNode
 }
@@ -57,6 +59,7 @@ export const Form = ({
   status,
   headerCenter,
   side,
+  sidePosition = "start",
   onDelete,
   children,
 }: Props) => {
@@ -83,6 +86,18 @@ export const Form = ({
     </>
   )
 
+  const sideCard = layout === "withSide" && (
+    <div
+      className={cn(
+        "flex flex-col gap-4 lg:sticky lg:top-20",
+        // "start" is a card of its own fields; "end" holds a self-styled preview, so no frame around it.
+        sidePosition === "start" && "lg:rounded-4xl lg:border lg:border-line/80 lg:bg-surface lg:p-5",
+      )}
+    >
+      {side}
+    </div>
+  )
+
   return (
     <FormErrorsContext.Provider value={form.errors}>
       {page && (
@@ -99,13 +114,10 @@ export const Form = ({
           // md: fill the screen under the top bar (3.5rem) and main's padding (3.5rem), so the SaveBar sits at the bottom.
           page && "pb-[calc(88px+env(safe-area-inset-bottom))] md:min-h-[calc(100dvh-7rem)] md:pb-0",
           page && layout === "withSide" && "lg:grid-rows-[1fr_auto]",
+          layout === "withSide" && sidePosition === "end" && "lg:max-w-5xl lg:grid-cols-[1fr_22rem]",
         )}
       >
-        {layout === "withSide" && (
-          <div className="flex flex-col gap-4 lg:sticky lg:top-20 lg:rounded-4xl lg:border lg:border-line/80 lg:bg-surface lg:p-5">
-            {side}
-          </div>
-        )}
+        {sidePosition === "start" && sideCard}
         <div className="flex min-w-0 flex-col gap-4">
           {fields}
           {form.firstError && (
@@ -118,6 +130,7 @@ export const Form = ({
             </p>
           )}
         </div>
+        {sidePosition === "end" && sideCard}
         {page && (
           // After both columns, spanning them, pushed to the bottom of the screen even when the fields are short.
           <SaveBar

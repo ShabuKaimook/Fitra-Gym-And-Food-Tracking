@@ -1,3 +1,4 @@
+import { EQUIPMENT, RECORD_TYPE } from "@/constants/exercise"
 import { ExerciseThumb } from "@/components/ExerciseThumb"
 import { ListItem } from "@/components/ListItem"
 import { Card } from "@/components/Card"
@@ -21,7 +22,7 @@ const COLUMN = { kg: "kg", lb: "lb", level: "Level", reps: "Reps", time: "Time" 
 // Desktop: how the exercise will look in the picker and in a workout, updating as the form changes.
 export const ExercisePreview = ({ name, muscle, equipment, record, weightUnit, weightUnitLabel, photo }: Props) => {
   const title = name.trim() || "Exercise name"
-  const columns = record === "weight-reps" ? [weightUnit, "reps" as const] : [record]
+  const columns = record === RECORD_TYPE.weightReps ? [weightUnit, "reps" as const] : [record]
   return (
     <Card as="aside" tone="muted" aria-label="Preview" className="sticky top-20 flex flex-col gap-3 max-lg:hidden">
       <h2 className="m-0 type-card-title font-bold text-ink-2">Preview</h2>
@@ -42,8 +43,11 @@ export const ExercisePreview = ({ name, muscle, equipment, record, weightUnit, w
         <div className="flex flex-col gap-2 rounded-2xl border border-line/80 bg-surface px-3 py-2.5">
           <div>
             <div className="truncate type-card-title font-extrabold">{title}</div>
-            {record === "weight-reps" && (
-              <div className="text-xs text-ink-2">Weight unit: {weightUnitLabel.toLowerCase()}</div>
+            {record === RECORD_TYPE.weightReps && (
+              <div className="text-xs text-ink-2">
+                {equipment === EQUIPMENT.bodyweight ? "Added weight unit" : "Weight unit"}:{" "}
+                {weightUnitLabel.toLowerCase()}
+              </div>
             )}
           </div>
           <table className="w-full border-collapse text-xs tabular-nums">
