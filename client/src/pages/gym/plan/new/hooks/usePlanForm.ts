@@ -1,123 +1,145 @@
 import { ROUTE_PATHS } from "@/constants/routePaths"
 import { useCreatePlan } from "@/hooks/queries/useGym"
+import { useForm } from "@/hooks/useForm"
 import type { PlanRest, PlanTarget, Split } from "@/services/WorkoutService/types/Workout"
 import { addDays, fromDateKey, mondayOf, startOfToday, toDateKey } from "@/utils/date"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
+import { planSchema, type DurationUnit, type PlanFormValues, type TargetDraft } from "../schema"
 
-/** An exercise's targets while editing: reps and weight are the text in their boxes. rest null = default. */
-export type TargetDraft = { sets: number; repsMin: string; repsMax: string; weight: string; rest: number | null }
+export type { DurationUnit, TargetDraft }
 
-export type DurationUnit = "weeks" | "months"
 // shortcut: a month counts as 4 weeks, so a plan is always whole weeks.
 const WEEKS_PER = { weeks: 1, months: 4 }
 
 const DRAFT: TargetDraft = { sets: 3, repsMin: "8", repsMax: "12", weight: "", rest: null }
-const key = (day: number, exerciseId: string) => `${day}:${exerciseId}`
+export const draftKey = (day: number, exerciseId: string) => `${day}:${exerciseId}`
 
-// State and saving for Create plan (1m): name, split, how long and from when, the default rest,
-// then each exercise's starting targets. Targets are kept per weekday and exercise, so switching
-// split and back keeps what was typed for the days they share.
+// "drafts.2:bench-press.weight" → "2:bench-press": the exercise row a draft error belongs to.
+const errorRow = (errors: Record<string, string>) =>
+  Object.keys(errors)
+    .find((k) => k.startsWith("drafts."))
+    ?.match(/^drafts\.(.+)\.[A-Za-z]+$/)?.[1]
+
+// State and saving for Create plan (1m); values and validation come from useForm + planSchema: name, split,
+// how long and from when, the default rest, then each exercise's starting targets. Targets are kept per weekday
+// and exercise, so switching split and back keeps what was typed for the days they share.
 export const usePlanForm = (splits: Split[]) => {
   const navigate = useNavigate()
   const createPlan = useCreatePlan()
-  const [name, setName] = useState("")
   // The user's own split first (getSplits sorts them so).
-  const [splitId, setSplitId] = useState(splits[0]?.id ?? "")
-  const [count, setCount] = useState(8)
-  const [unit, setUnit] = useState<DurationUnit>("weeks")
-  // Next Monday, so the plan starts on a fresh week (today when it's Monday).
-  const [startDate, setStartDate] = useState(() => {
-    const today = startOfToday()
-    const monday = mondayOf(today)
-    return toDateKey(monday.getTime() === today.getTime() ? today : addDays(monday, 7))
-  })
-  const [rest, setRest] = useState<PlanRest>({
-    seconds: 90,
-    autoStart: true,
-    alertAtEnd: true,
-    notifyAtEnd: false,
-  })
-  const [drafts, setDrafts] = useState<Record<string, TargetDraft>>({})
-
-  const split = splits.find((s) => s.id === splitId)
-  const days = split?.days ?? []
-  const firstDay = Math.max(0, days.findIndex(Boolean))
-  const [selected, setSelected] = useState(firstDay)
-  // A day the new split rests on falls back to its first training day.
-  const day = days[selected] ? selected : firstDay
-
-  const chooseSplit = (id: string) => {
-    setSplitId(id)
-    setSelected(Math.max(0, (splits.find((s) => s.id === id)?.days ?? []).findIndex(Boolean)))
+  const firstSplit = splits[0]
+  const initial: PlanFormValues = {
+    name: "",
+    splitId: firstSplit?.id ?? "",
+    count: 8,
+    unit: "weeks",
+    // Next Monday, so the plan starts on a fresh week (today when it's Monday).
+    startDate: (() => {
+      const today = startOfToday()
+      const monday = mondayOf(today)
+      return toDateKey(monday.getTime() === today.getTime() ? today : addDays(monday, 7))
+    })(),
+    rest: { seconds: 90, autoStart: true, alertAtEnd: true, notifyAtEnd: false },
+    drafts: {},
   }
+  const [selected, setSelected] = useState(() => Math.max(0, (firstSplit?.days ?? []).findIndex(Boolean)))
 
-  const weeks = count * WEEKS_PER[unit]
-  const start = fromDateKey(startDate)
-  const end = addDays(start, weeks * 7 - 1)
-  const sessions = days.filter(Boolean).length * weeks
-
-  const target = (d: number, exerciseId: string) => drafts[key(d, exerciseId)] ?? DRAFT
-  const setTarget = (exerciseId: string, change: Partial<TargetDraft>) =>
-    setDrafts((all) => ({ ...all, [key(day, exerciseId)]: { ...target(day, exerciseId), ...change } }))
+  const days = (id: string) => splits.find((s) => s.id === id)?.days ?? []
+  const firstDay = (id: string) => Math.max(0, days(id).findIndex(Boolean))
 
   // Boxes left odd on another day still save something sensible: whole numbers, max ≥ min.
-  const toTarget = (d: number, exerciseId: string): PlanTarget => {
-    const t = target(d, exerciseId)
-    const min = Math.max(1, parseInt(t.repsMin) || 1)
-    const weight = parseFloat(t.weight)
+  const toTarget = (t: TargetDraft | undefined, exerciseId: string): PlanTarget => {
+    const d = t ?? DRAFT
+    const min = Math.max(1, parseInt(d.repsMin) || 1)
+    const weight = parseFloat(d.weight)
     return {
       exerciseId,
-      sets: t.sets,
+      sets: d.sets,
       repsMin: min,
-      repsMax: Math.max(min, parseInt(t.repsMax) || min),
+      repsMax: Math.max(min, parseInt(d.repsMax) || min),
       startWeight: Number.isFinite(weight) && weight >= 0 ? weight : null,
-      restSeconds: t.rest,
+      restSeconds: d.rest,
     }
   }
 
-  const save = () =>
-    createPlan.mutate(
-      {
-        name: name.trim(),
-        splitId,
-        weeks,
-        startDate,
-        rest,
-        targets: days.map((d, i) => d && d.exerciseIds.map((id) => toTarget(i, id))),
-      },
-      {
-        onSuccess: (plan) => {
-          toast.success(`Saved ${plan.name}`)
-          navigate(ROUTE_PATHS.GYM, { replace: true })
-        },
-        onError: () => toast.error("Plan not saved, try again"),
-      },
-    )
+  // Awaited, so Save shows "Saving" until the request is done.
+  const form = useForm({
+    initial,
+    schema: planSchema,
+    onSubmit: async (p) => {
+      const weeks = p.count * WEEKS_PER[p.unit]
+      try {
+        const plan = await createPlan.mutateAsync({
+          name: p.name,
+          splitId: p.splitId,
+          weeks,
+          startDate: p.startDate,
+          rest: p.rest,
+          targets: days(p.splitId).map(
+            (d, i) => d && d.exerciseIds.map((id) => toTarget(p.drafts[draftKey(i, id)], id)),
+          ),
+        })
+        toast.success(`Saved ${plan.name}`)
+        navigate(ROUTE_PATHS.GYM, { replace: true })
+      } catch {
+        toast.error("Plan not saved, try again")
+      }
+    },
+  })
+  const v = form.values
+
+  const split = splits.find((s) => s.id === v.splitId)
+  const splitDays = split?.days ?? []
+  // A day the new split rests on falls back to its first training day.
+  const day = splitDays[selected] ? selected : firstDay(v.splitId)
+
+  // A failed Save on a draft box (e.g. empty reps): jump to that day and open that row, so it's seen.
+  // Adjusting state while rendering, the way React documents it for a value that changed.
+  const badRow = errorRow(form.errors)
+  const [seenRow, setSeenRow] = useState<string>()
+  if (badRow !== seenRow) {
+    setSeenRow(badRow)
+    if (badRow) setSelected(Number(badRow.split(":")[0]))
+  }
+
+  const weeks = v.count * WEEKS_PER[v.unit]
+  const end = addDays(fromDateKey(v.startDate), weeks * 7 - 1)
+  const sessions = splitDays.filter(Boolean).length * weeks
+
+  const target = (exerciseId: string) => v.drafts[draftKey(day, exerciseId)] ?? DRAFT
 
   return {
-    name,
-    setName,
-    splitId,
-    chooseSplit,
+    form,
+    name: v.name,
+    setName: (n: string) => form.setValue("name", n),
+    splitId: v.splitId,
+    chooseSplit: (id: string) => {
+      form.setValue("splitId", id)
+      setSelected(firstDay(id))
+    },
     split,
-    days,
+    days: splitDays,
     day,
     setDay: setSelected,
-    count,
-    setCount,
-    unit,
-    setUnit,
-    startDate,
-    setStartDate,
+    count: v.count,
+    setCount: (n: number) => form.setValue("count", n),
+    unit: v.unit,
+    setUnit: (u: DurationUnit) => form.setValue("unit", u),
+    startDate: v.startDate,
+    setStartDate: (d: string) => form.setValue("startDate", d),
     end,
     sessions,
-    rest,
-    setRest: (change: Partial<PlanRest>) => setRest((r) => ({ ...r, ...change })),
-    target: (exerciseId: string) => target(day, exerciseId),
-    setTarget,
-    save,
-    saving: createPlan.isPending,
+    rest: v.rest,
+    setRest: (change: Partial<PlanRest>) => form.setValues((x) => ({ ...x, rest: { ...x.rest, ...change } })),
+    target,
+    setTarget: (exerciseId: string, change: Partial<TargetDraft>) =>
+      form.setValues((x) => {
+        const key = draftKey(day, exerciseId)
+        return { ...x, drafts: { ...x.drafts, [key]: { ...(x.drafts[key] ?? DRAFT), ...change } } }
+      }),
+    /** The row ("day:exerciseId") a failed Save wants open. */
+    revealRow: badRow,
   }
 }
