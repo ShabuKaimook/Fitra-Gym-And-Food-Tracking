@@ -66,38 +66,41 @@ export const ExercisePicker = ({ target, exercises = [], inDay, onAdd, onCustom,
 
       <SearchInput label="Search exercises" value={query} onChange={setQuery} />
 
+      {/* The chip rails scroll sideways: data-scroll-area keeps that working while a sheet locks the page. */}
       {/* Favourites sits in the muscle row but is its own filter: each chip updates its own state. */}
-      <ToggleChipGroup
-        mode="multi"
-        label="Muscle"
-        className="[scrollbar-width:none] overflow-x-auto"
-        value={favourites ? [FAVOURITES, ...muscles] : muscles}
-        options={[
-          {
-            value: FAVOURITES,
-            label: (
-              <>
-                <Star size={13} aria-hidden />
-                Favourites
-              </>
-            ),
-            onSelect: setFavourites,
-          },
-          ...(options?.muscles ?? []).map((m) => ({
-            value: m,
-            label: m,
-            onSelect: () => setMuscles((ms) => toggle(ms, m)),
-          })),
-        ]}
-      />
-      <ToggleChipGroup
-        mode="multi"
-        label="Equipment"
-        className="[scrollbar-width:none] overflow-x-auto"
-        value={equipment}
-        onChange={setEquipment}
-        options={(options?.equipment ?? []).map((e) => ({ value: e, label: e }))}
-      />
+      <div data-scroll-area className="[scrollbar-width:none] overflow-x-auto overscroll-contain">
+        <ToggleChipGroup
+          mode="multi"
+          label="Muscle"
+          value={favourites ? [FAVOURITES, ...muscles] : muscles}
+          options={[
+            {
+              value: FAVOURITES,
+              label: (
+                <>
+                  <Star size={13} aria-hidden />
+                  Favourites
+                </>
+              ),
+              onSelect: setFavourites,
+            },
+            ...(options?.muscles ?? []).map((m) => ({
+              value: m,
+              label: m,
+              onSelect: () => setMuscles((ms) => toggle(ms, m)),
+            })),
+          ]}
+        />
+      </div>
+      <div data-scroll-area className="[scrollbar-width:none] overflow-x-auto overscroll-contain">
+        <ToggleChipGroup
+          mode="multi"
+          label="Equipment"
+          value={equipment}
+          onChange={setEquipment}
+          options={(options?.equipment ?? []).map((e) => ({ value: e, label: e }))}
+        />
+      </div>
 
       {/* data-scroll-area: the one place that scrolls while the mobile sheet locks the page. */}
       <Card
