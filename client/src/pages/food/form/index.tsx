@@ -1,4 +1,4 @@
-import { FormPage } from "@/components/Form"
+import { Form } from "@/components/Form"
 import { MealPicker } from "@/components/MealPicker"
 import { NotFound } from "@/components/NotFound"
 import { PhotoCover } from "@/components/PhotoCover"
@@ -16,29 +16,30 @@ import type { FoodFormProps } from "./types"
 // The food card form (1j's third screen). Layout only; the state and saving live in useFoodForm.
 const FoodForm = (props: FoodFormProps) => {
   const f = useFoodForm(props)
+  const v = f.form.values
+  const edit = props.mode === FOOD_FORM_MODE.edit
 
   return (
-    <FormPage
-      title={props.mode === FOOD_FORM_MODE.edit ? "Edit food" : "New food"}
+    <Form
+      form={f.form}
+      id="food-form"
+      layout="withSide"
+      title={edit ? "Edit food" : "New food"}
       backTo={f.logUrl}
       submitLabel={f.submitLabel}
-      onSubmit={f.save}
-      pending={f.pending}
-      headerCenter={<MealPicker value={f.meal} onChange={f.setMeal} className="bg-surface/70 backdrop-blur-sm" />}
-      cover={<PhotoCover image={f.image} fallback={ILLUSTRATIONS.NEW_FOOD} onPick={f.setImage} />}
+      headerCenter={<MealPicker value={f.meal} onChange={f.setMeal} />}
       side={
-        <FoodDetails
-          name={f.form.name}
-          per={f.form.per}
-          unit={f.form.unit}
-          onName={f.setName}
-          onPer={f.setPer}
-          onUnit={f.setUnit}
-        />
+        <>
+          {/* The cover now sits in the side card, under the header; the old full-bleed band had the header on it. */}
+          <div className="relative h-48 overflow-hidden rounded-3xl bg-linear-to-b from-primary-100 to-primary-50">
+            <PhotoCover image={v.image} fallback={ILLUSTRATIONS.NEW_FOOD} onPick={f.setImage} />
+          </div>
+          <FoodDetails name={v.name} per={v.per} unit={v.unit} onName={f.setName} onPer={f.setPer} onUnit={f.setUnit} />
+        </>
       }
     >
-      <NutritionFields values={f.form} micros={f.micros} onMacro={f.setMacro} onMicros={f.changeMicros} />
-    </FormPage>
+      <NutritionFields values={v} micros={v.micros} onMacro={f.setMacro} onMicros={f.changeMicros} />
+    </Form>
   )
 }
 

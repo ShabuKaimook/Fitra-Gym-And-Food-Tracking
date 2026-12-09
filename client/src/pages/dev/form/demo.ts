@@ -1,8 +1,6 @@
 import { useForm } from "@/hooks/useForm"
+import { num } from "@/utils/formSchema"
 import { z } from "zod"
-
-// A text input that must hold a number: the payload gets the number, the form keeps the string.
-const num = (rule: z.ZodNumber) => z.string().trim().min(1, "Required").transform(Number).pipe(rule)
 
 // The demo schema: trims the name, turns the reps into numbers, and checks min <= max across fields.
 export const demoSchema = z.object({

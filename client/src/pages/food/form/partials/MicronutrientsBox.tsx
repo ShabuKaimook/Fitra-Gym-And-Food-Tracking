@@ -55,6 +55,7 @@ export const MicronutrientsBox = ({ values, onChange }: Props) => {
           </label>
           <input
             id={inputId(key)}
+            name={`micros.${key}`}
             type="number"
             inputMode="decimal"
             step="any"

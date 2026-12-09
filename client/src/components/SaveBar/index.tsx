@@ -1,4 +1,5 @@
 import { Button } from "@/components/Button"
+import { cn } from "cn"
 import { useEffect, type ReactNode } from "react"
 
 type Props = {
@@ -13,6 +14,7 @@ type Props = {
   dirty?: boolean
   /** Extra status after the save state, e.g. "3 training days". */
   status?: ReactNode
+  className?: string
 }
 
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent)
@@ -20,7 +22,7 @@ const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigat
 // Desktop editor footer (7A): pinned to the bottom of the screen while the form scrolls, with the save
 // state on the left and Cancel / Save on the right. ⌘S (Ctrl+S) saves. Put it last in the page so it
 // sticks; phones use the MobileSaveBar (or a Save in the header).
-export const SaveBar = ({ formId, backTo, saving, label, dirty = true, status }: Props) => {
+export const SaveBar = ({ formId, backTo, saving, label, dirty = true, status, className }: Props) => {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "s") return
@@ -34,7 +36,12 @@ export const SaveBar = ({ formId, backTo, saving, label, dirty = true, status }:
   }, [formId])
 
   return (
-    <div className="sticky bottom-4 z-10 flex items-center gap-3 rounded-3xl border border-line/80 bg-surface py-2.5 pr-2.5 pl-5 shadow-float max-md:hidden">
+    <div
+      className={cn(
+        "sticky bottom-4 z-10 flex items-center gap-3 rounded-3xl border border-line/80 bg-surface py-2.5 pr-2.5 pl-5 shadow-float max-md:hidden",
+        className,
+      )}
+    >
       <span className={`size-2 flex-none rounded-full ${dirty ? "bg-primary" : "bg-track"}`} aria-hidden />
       <span className="min-w-0 truncate type-body font-medium text-ink-2" aria-live="polite">
         {dirty ? "Unsaved changes" : "No changes"}

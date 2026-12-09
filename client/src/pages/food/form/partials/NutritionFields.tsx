@@ -21,9 +21,9 @@ export const NutritionFields = ({ values, micros, onMacro, onMicros }: Props) =>
     <NutrientCard
       icon={<Flame size={16} className="text-primary" aria-hidden />}
       label="Energy"
+      name="calories"
       unit="kcal"
       inputMode="numeric"
-      required
       max={10000}
       step={1}
       value={values.calories}
@@ -36,6 +36,7 @@ export const NutritionFields = ({ values, micros, onMacro, onMicros }: Props) =>
           key={key}
           icon={<Icon size={16} className={text} aria-hidden />}
           label={label}
+          name={key}
           unit="g"
           inputMode="decimal"
           max={1000}

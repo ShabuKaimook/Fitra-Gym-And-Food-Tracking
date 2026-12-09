@@ -9,8 +9,8 @@ type Props = {
   onPick: (url: string) => void
 }
 
-// A cover image (e.g. FormPage's `cover`) with an "Add photo" / "Change photo" button at its bottom right.
-// The parent must be positioned (FormPage's cover band is).
+// A cover image (e.g. at the top of a Form's `side`) with an "Add photo" / "Change photo" button at its bottom right.
+// The parent must be positioned (wrap it in a `relative` box).
 export const PhotoCover = ({ image, fallback, onPick }: Props) => {
   const label = image ? "Change photo" : "Add photo"
   return (
