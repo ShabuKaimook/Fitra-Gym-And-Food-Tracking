@@ -14,6 +14,8 @@ import { TARGET_COLUMNS } from "./TargetsCard"
 
 type Props = {
   id: string
+  /** Where this row's fields live in the form's values ("drafts.0:bench"), so a failed Save can find them. */
+  path: string
   exercise?: Exercise
   target: TargetDraft
   onChange: (change: Partial<TargetDraft>) => void
@@ -42,11 +44,13 @@ const Cell = ({ label, children, className }: { label: string; children: ReactNo
 // The rep range as a dropdown of the usual ranges (rows below xl); Custom adds the "8 – 12" field under it.
 const RepsSelect = ({
   name,
+  path,
   min,
   max,
   onChange,
 }: {
   name: string
+  path: string
   min: string
   max: string
   onChange: (min: string, max: string) => void
@@ -79,7 +83,7 @@ const RepsSelect = ({
           <SelectItem value="custom">Custom</SelectItem>
         </SelectContent>
       </Select>
-      {custom && <RepsRange name={name} min={min} max={max} onChange={onChange} />}
+      {custom && <RepsRange name={name} path={path} min={min} max={max} onChange={onChange} />}
     </div>
   )
 }
@@ -88,11 +92,13 @@ const RepsSelect = ({
 // input-shaped frame. The frame takes the focus outline, and turns red when the low end is above the high end.
 const RepsRange = ({
   name,
+  path,
   min,
   max,
   onChange,
 }: {
   name: string
+  path: string
   min: string
   max: string
   onChange: (min: string, max: string) => void
@@ -109,12 +115,11 @@ const RepsRange = ({
     >
       <input
         className={part}
+        name={`${path}.repsMin`}
         aria-label={`${name} reps, from`}
         aria-invalid={backwards || undefined}
         inputMode="numeric"
-        pattern="[1-9][0-9]{0,2}"
         maxLength={3}
-        required
         value={min}
         onChange={(e) => onChange(e.target.value.replace(/\D/g, ""), max)}
       />
@@ -123,12 +128,11 @@ const RepsRange = ({
       </span>
       <input
         className={part}
+        name={`${path}.repsMax`}
         aria-label={`${name} reps, to`}
         aria-invalid={backwards || undefined}
         inputMode="numeric"
-        pattern="[1-9][0-9]{0,2}"
         maxLength={3}
-        required
         value={max}
         onChange={(e) => onChange(min, e.target.value.replace(/\D/g, ""))}
       />
@@ -147,11 +151,13 @@ const PRESETS = [
 
 const RepsPicker = ({
   name,
+  path,
   min,
   max,
   onChange,
 }: {
   name: string
+  path: string
   min: string
   max: string
   onChange: (min: string, max: string) => void
@@ -196,7 +202,7 @@ const RepsPicker = ({
       />
       {custom && (
         <div ref={field}>
-          <RepsRange name={name} min={min} max={max} onChange={onChange} />
+          <RepsRange name={name} path={path} min={min} max={max} onChange={onChange} />
         </div>
       )}
     </div>
@@ -205,7 +211,7 @@ const RepsPicker = ({
 
 // One exercise's targets. Phones: a summary row ("3 × 8–12, 60 kg" and its rest) that opens to the fields.
 // Desktop: a table row with every field showing (the fields box turns into the row's cells).
-export const TargetRow = ({ id, exercise, target: t, onChange, rest, open, onToggle }: Props) => {
+export const TargetRow = ({ id, path, exercise, target: t, onChange, rest, open, onToggle }: Props) => {
   const name = exercise?.name ?? id
   const unit = exercise?.weightUnit
   const restDefault = rest.seconds
@@ -259,6 +265,7 @@ export const TargetRow = ({ id, exercise, target: t, onChange, rest, open, onTog
         <Cell label="Reps" className="xl:hidden">
           <RepsSelect
             name={name}
+            path={path}
             min={t.repsMin}
             max={t.repsMax}
             onChange={(repsMin, repsMax) => onChange({ repsMin, repsMax })}
@@ -267,6 +274,7 @@ export const TargetRow = ({ id, exercise, target: t, onChange, rest, open, onTog
         <div className="max-xl:hidden">
           <RepsPicker
             name={name}
+            path={path}
             min={t.repsMin}
             max={t.repsMax}
             onChange={(repsMin, repsMax) => onChange({ repsMin, repsMax })}
@@ -276,9 +284,9 @@ export const TargetRow = ({ id, exercise, target: t, onChange, rest, open, onTog
           {unit ? (
             <input
               className={box}
+              name={`${path}.weight`}
               aria-label={`${name} start weight${unit === "level" ? ", level" : `, ${unit}`}`}
               inputMode="decimal"
-              pattern="[0-9]+([.,][0-9]+)?"
               placeholder={unit === "level" ? "Level" : unit}
               value={t.weight}
               onChange={(e) => onChange({ weight: e.target.value.replace(",", ".") })}

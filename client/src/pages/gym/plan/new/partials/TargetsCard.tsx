@@ -5,7 +5,7 @@ import { splitEditPath } from "@/constants/routePaths"
 import { useExercises } from "@/hooks/queries/useGym"
 import { dayTitle } from "@/pages/gym/split/split"
 import { useMemo, useState } from "react"
-import type { usePlanForm } from "../hooks/usePlanForm"
+import { draftKey, type usePlanForm } from "../hooks/usePlanForm"
 import { TargetRow } from "./TargetRow"
 
 type Props = { form: ReturnType<typeof usePlanForm> }
@@ -23,6 +23,15 @@ export const TargetsCard = ({ form: f }: Props) => {
   const ids = day?.exerciseIds ?? []
   // Keyed by day: a new day starts with its first exercise open.
   const [open, setOpen] = useState<{ day: number; id: string | null }>({ day: f.day, id: ids[0] ?? null })
+  // A failed Save on this row's boxes opens it (adjusting state while rendering, the way React documents it).
+  const [seenReveal, setSeenReveal] = useState<string>()
+  if (f.revealRow !== seenReveal) {
+    setSeenReveal(f.revealRow)
+    if (f.revealRow) {
+      const [d, ...rest] = f.revealRow.split(":")
+      setOpen({ day: Number(d), id: rest.join(":") })
+    }
+  }
   const openId = open.day === f.day ? open.id : (ids[0] ?? null)
   const flexible = f.split?.schedule === "flexible"
   const label = dayTitle(f.days, f.day, flexible)
@@ -48,15 +57,7 @@ export const TargetsCard = ({ form: f }: Props) => {
           )}
         </div>
       ) : (
-        <div
-          role="group"
-          aria-label={label}
-          // A box left wrong in a closed row: open it so the browser can show what's wrong.
-          onInvalidCapture={(e) => {
-            const id = (e.target as HTMLElement).closest<HTMLElement>("[data-exercise]")?.dataset.exercise
-            if (id) setOpen({ day: f.day, id })
-          }}
-        >
+        <div role="group" aria-label={label}>
           <div
             className={`grid gap-x-5 border-b border-line-soft pb-2.5 text-xs font-bold text-ink-2 max-xl:hidden ${TARGET_COLUMNS}`}
             aria-hidden
@@ -71,6 +72,7 @@ export const TargetsCard = ({ form: f }: Props) => {
             <TargetRow
               key={id}
               id={id}
+              path={`drafts.${draftKey(f.day, id)}`}
               exercise={byId.get(id)}
               target={f.target(id)}
               onChange={(change) => f.setTarget(id, change)}

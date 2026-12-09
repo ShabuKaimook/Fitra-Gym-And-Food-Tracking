@@ -6,11 +6,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { Split } from "@/services/WorkoutService/types/Workout"
 import { CalendarCheck } from "lucide-react"
 import { useId, type ReactNode } from "react"
-import type { DurationUnit, usePlanForm } from "../hooks/usePlanForm"
+import type { usePlanForm } from "../hooks/usePlanForm"
+import { MAX_DURATION as MAX, type DurationUnit } from "../schema"
 
 type Props = { form: ReturnType<typeof usePlanForm>; splits: Split[] }
 
-const MAX = { weeks: 52, months: 12 }
 const longDate = (d: Date) =>
   d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).replace(",", "")
 
@@ -53,9 +53,7 @@ export const PlanDetailsCard = ({ form: f, splits }: Props) => {
           <input
             id={nameId}
             className={`${input} font-bold`}
-            required
-            // Spaces only would pass `required` but save an empty name.
-            pattern=".*\S.*"
+            name="name"
             maxLength={60}
             placeholder="Strength block"
             value={f.name}

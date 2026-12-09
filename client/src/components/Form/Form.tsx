@@ -17,8 +17,8 @@ type Props = {
   variant?: "page" | "sheet"
   /** "edit": Save stays off until something changes, and Delete shows when `onDelete` is given. */
   mode?: "create" | "edit"
-  /** "single": one centred column. "withSide": from lg, a sticky card (`side`) beside the fields. */
-  layout?: "single" | "withSide"
+  /** "single": one centred column. "wide": one column for pages of cards (max-w-6xl). "withSide": from lg, a sticky card (`side`) beside the fields. */
+  layout?: "single" | "wide" | "withSide"
   title?: string
   crumb?: string
   /** Where Back and Cancel go (page variant). */
@@ -39,6 +39,7 @@ type Props = {
 
 const LAYOUT = {
   single: "mx-auto flex w-full max-w-xl flex-col gap-4",
+  wide: "mx-auto flex w-full max-w-6xl flex-col gap-6",
   withSide:
     "mx-auto flex w-full max-w-xl flex-col gap-4 lg:grid lg:max-w-4xl lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-6",
 } as const
