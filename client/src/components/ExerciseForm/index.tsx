@@ -103,11 +103,15 @@ const LoadedForm = ({
         />
         {v.record === "weight-reps" && (
           <OptionSelect
-            label="Weight unit"
+            label={v.equipment === "Bodyweight" ? "Added weight unit" : "Weight unit"}
             value={v.weightUnit}
             options={options.weightUnits}
             onChange={(x) => form.setValue("weightUnit", x)}
-            hint="Choose kg or lb for free weights. Machines without numbers log a pin level."
+            hint={
+              v.equipment === "Bodyweight"
+                ? "Your own weight is the load. This unit is only for extra weight you add, like a plate or vest."
+                : "Choose kg or lb for free weights. Machines without numbers log a pin level."
+            }
           />
         )}
 

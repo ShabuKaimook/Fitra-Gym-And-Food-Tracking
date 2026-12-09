@@ -43,7 +43,9 @@ export const ExercisePreview = ({ name, muscle, equipment, record, weightUnit, w
           <div>
             <div className="truncate type-card-title font-extrabold">{title}</div>
             {record === "weight-reps" && (
-              <div className="text-xs text-ink-2">Weight unit: {weightUnitLabel.toLowerCase()}</div>
+              <div className="text-xs text-ink-2">
+                {equipment === "Bodyweight" ? "Added weight unit" : "Weight unit"}: {weightUnitLabel.toLowerCase()}
+              </div>
             )}
           </div>
           <table className="w-full border-collapse text-xs tabular-nums">
