@@ -20,9 +20,7 @@ export const SplitNameField = ({ value, onChange, copyOf }: Props) => (
       <input
         // White on the grey page; inputBase's own grey is swapped out, not overridden (CSS order would win).
         className={`${inputBase.replace("bg-surface-2", "bg-surface")} min-h-11 text-base font-bold`}
-        required
-        // Spaces only would pass `required` but save an empty name.
-        pattern=".*\S.*"
+        name="name"
         maxLength={60}
         placeholder="My 4-day"
         value={value}
