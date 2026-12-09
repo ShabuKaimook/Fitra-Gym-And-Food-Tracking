@@ -24,10 +24,11 @@ export const useFoodLog = () => {
       { replace: true },
     )
 
-  const add = (food: Food, amount: number, unit: AmountUnit, onDone?: () => void) => {
+  // Returns the promise (never rejects) so a form can keep its Save button busy until it's done.
+  const add = async (food: Food, amount: number, unit: AmountUnit, onDone?: () => void) => {
     const base = toBase(food, amount, unit, units)
-    addFood.mutate(
-      {
+    try {
+      await addFood.mutateAsync({
         date: toDateKey(startOfToday()),
         meal,
         foodId: food.id,
@@ -35,15 +36,12 @@ export const useFoodLog = () => {
         amount: base,
         unit: food.unit,
         ...nutrientsFor(food, base),
-      },
-      {
-        onSuccess: () => {
-          toast.success(`Added ${food.name} to ${mealLabel}`)
-          onDone?.()
-        },
-        onError: () => toast.error(`${food.name} not saved, try again`),
-      },
-    )
+      })
+    } catch {
+      return toast.error(`${food.name} not saved, try again`)
+    }
+    toast.success(`Added ${food.name} to ${mealLabel}`)
+    onDone?.()
   }
 
   // + on a row: one default serving, no amount screen.

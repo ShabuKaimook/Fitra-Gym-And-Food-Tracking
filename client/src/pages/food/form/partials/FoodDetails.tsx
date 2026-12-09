@@ -17,16 +17,16 @@ type Props = {
 // What the food is: its name, and the amount + unit its nutrients are for.
 export const FoodDetails = ({ name, per, unit, onName, onPer, onUnit }: Props) => (
   <>
-    <TitleField
-      label="Food name"
-      required
-      // Spaces only would pass `required` but save an empty name.
-      pattern=".*\S.*"
-      maxLength={100}
-      value={name}
-      onChange={onName}
+    <TitleField label="Food name" name="name" maxLength={100} value={name} onChange={onName} />
+    <PillInput
+      label="Nutrition per"
+      name="per"
+      inputMode="decimal"
+      min={0.1}
+      max={10000}
+      value={per}
+      onChange={onPer}
     />
-    <PillInput label="Nutrition per" inputMode="decimal" required min={0.1} max={10000} value={per} onChange={onPer} />
     <UnitRow value={unit} onChange={onUnit} />
   </>
 )

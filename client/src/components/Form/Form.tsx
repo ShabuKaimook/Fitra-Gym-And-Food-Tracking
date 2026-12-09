@@ -94,7 +94,12 @@ export const Form = ({
         id={id}
         noValidate
         onSubmit={form.handleSubmit}
-        className={cn(LAYOUT[layout], page && "pb-[calc(88px+env(safe-area-inset-bottom))] md:pb-0")}
+        className={cn(
+          LAYOUT[layout],
+          // md: fill the screen under the top bar (3.5rem) and main's padding (3.5rem), so the SaveBar sits at the bottom.
+          page && "pb-[calc(88px+env(safe-area-inset-bottom))] md:min-h-[calc(100dvh-7rem)] md:pb-0",
+          page && layout === "withSide" && "lg:grid-rows-[1fr_auto]",
+        )}
       >
         {layout === "withSide" && (
           <div className="flex flex-col gap-4 lg:sticky lg:top-20 lg:rounded-4xl lg:border lg:border-line/80 lg:bg-surface lg:p-5">
@@ -112,17 +117,19 @@ export const Form = ({
               {form.firstError}
             </p>
           )}
-          {page && (
-            <SaveBar
-              formId={id}
-              backTo={backTo}
-              saving={saving}
-              label={submitLabel}
-              dirty={mode === "create" || form.dirty}
-              status={status}
-            />
-          )}
         </div>
+        {page && (
+          // After both columns, spanning them, pushed to the bottom of the screen even when the fields are short.
+          <SaveBar
+            formId={id}
+            backTo={backTo}
+            saving={saving}
+            label={submitLabel}
+            dirty={mode === "create" || form.dirty}
+            status={status}
+            className="md:mt-auto lg:col-span-2"
+          />
+        )}
       </form>
       {page && (
         <MobileSaveBar formId={id} backTo={backTo} saving={saving} label={submitLabel} disabled={nothingToSave} />
