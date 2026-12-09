@@ -1,3 +1,4 @@
+import { RECORD_TYPE } from "@/constants/exercise"
 import type {
   Equipment,
   Muscle,
@@ -22,7 +23,7 @@ export const exerciseSchema = z
   .transform((v) => ({
     ...v,
     // A unit only means something when sets record weight.
-    weightUnit: v.record === "weight-reps" ? v.weightUnit : null,
+    weightUnit: v.record === RECORD_TYPE.weightReps ? v.weightUnit : null,
   }))
 
 export type ExerciseFormValues = z.input<typeof exerciseSchema>

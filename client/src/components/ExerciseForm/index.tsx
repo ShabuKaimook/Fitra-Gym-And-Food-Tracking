@@ -1,3 +1,4 @@
+import { EQUIPMENT, RECORD_TYPE } from "@/constants/exercise"
 import { Form, inputBase } from "@/components/Form"
 import { useExerciseOptions } from "@/hooks/queries/useGym"
 import type { Exercise, ExerciseOptions } from "@/services/WorkoutService/types/Workout"
@@ -101,14 +102,14 @@ const LoadedForm = ({
           options={options.recordTypes}
           onChange={(x) => form.setValue("record", x)}
         />
-        {v.record === "weight-reps" && (
+        {v.record === RECORD_TYPE.weightReps && (
           <OptionSelect
-            label={v.equipment === "Bodyweight" ? "Added weight unit" : "Weight unit"}
+            label={v.equipment === EQUIPMENT.bodyweight ? "Added weight unit" : "Weight unit"}
             value={v.weightUnit}
             options={options.weightUnits}
             onChange={(x) => form.setValue("weightUnit", x)}
             hint={
-              v.equipment === "Bodyweight"
+              v.equipment === EQUIPMENT.bodyweight
                 ? "Your own weight is the load. This unit is only for extra weight you add, like a plate or vest."
                 : "Choose kg or lb for free weights. Machines without numbers log a pin level."
             }
