@@ -47,6 +47,8 @@ export const router = createBrowserRouter([
       page(ROUTE_PATHS.FOOD_CREATE, () => import("@/pages/food/form"), { fullScreen: true }),
       page(ROUTE_PATHS.FOOD_EDIT, () => import("@/pages/food/form"), { fullScreen: true }),
       // Dev only: import.meta.env.DEV is false in production builds, so this page isn't even bundled there.
+      // Read inline, not via IS_DEV from constants/env: Vite only drops these chunks when the check is a
+      // literal in this file. Through an import they're still built and precached, just never loaded.
       ...(import.meta.env.DEV
         ? [
             page(ROUTE_PATHS.DEV_DESIGN_SYSTEM, () => import("@/pages/dev/design-system")),
