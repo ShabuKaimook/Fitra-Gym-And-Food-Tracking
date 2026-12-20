@@ -17,9 +17,9 @@ const GymLayout = () => {
   const picker = <DatePicker date={date} max={today} onSelect={select} size="sm" />
   // Always today's workout, whatever day the picker shows (the Today card starts the picked day's).
   const start = (
-    <Button size="sm" onClick={() => startWorkout()}>
+    <Button size="sm" aria-label="Start today's workout" onClick={() => startWorkout()}>
       <Play size={14} aria-hidden />
-      Start workout
+      Start
     </Button>
   )
 
@@ -30,7 +30,8 @@ const GymLayout = () => {
       ) : (
         <PageHeader
           title="Gym"
-          mobileComponents={[picker, start]}
+          mobileTitleComponents={[picker]}
+          mobileComponents={[start]}
           pcComponents={[<DatePicker key="date" date={date} max={today} onSelect={select} />, start]}
         />
       )}
