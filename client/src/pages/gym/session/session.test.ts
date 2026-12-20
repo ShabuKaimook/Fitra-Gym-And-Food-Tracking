@@ -80,6 +80,20 @@ describe("toggle", () => {
   })
 })
 
+describe("remove set", () => {
+  test("removes that set but always keeps one", () => {
+    let s = sessionReducer(start(), { type: "edit", ex: 0, set: 1, field: "reps", value: "7" })
+    s = sessionReducer(s, { type: "removeSet", ex: 0, set: 0 })
+    expect(s.exercises[0].sets).toEqual([{ weight: "", reps: "7", done: false }])
+    expect(sessionReducer(s, { type: "removeSet", ex: 0, set: 0 })).toBe(s)
+  })
+  test("removing the last open set finishes the exercise and moves on", () => {
+    let s = sessionReducer(start(), { type: "toggle", ex: 0, set: 0, now: 0, placeholder: ph })
+    s = sessionReducer(s, { type: "removeSet", ex: 0, set: 1 })
+    expect(s.current).toBe(1)
+  })
+})
+
 describe("rest", () => {
   test("±15 moves the end; going past now ends it", () => {
     let s = sessionReducer(start(), { type: "toggle", ex: 0, set: 0, now: 0, placeholder: ph })

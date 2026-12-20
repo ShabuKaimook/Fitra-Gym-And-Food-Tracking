@@ -5,7 +5,7 @@ import { ExerciseThumb } from "@/components/ExerciseThumb"
 import { input } from "@/components/Form"
 import type { PreviousSet } from "@/services/WorkoutService/types/Workout"
 import { cn } from "cn"
-import { Check, Pencil, Plus, Weight } from "lucide-react"
+import { Check, Pencil, Plus, Weight, X } from "lucide-react"
 import type { Dispatch } from "react"
 import {
   formatClock,
@@ -57,11 +57,12 @@ export const ExerciseCard = ({ ex, index, previous, dispatch, onNote, large = fa
 
   const cols = weighted
     ? large
-      ? "grid-cols-[2.25rem_5.5rem_minmax(0,7rem)_minmax(0,7rem)_2.75rem]"
-      : "grid-cols-[1.5rem_minmax(0,1fr)_4.25rem_4.25rem_2.75rem]"
+      ? "grid-cols-[2.25rem_5.5rem_minmax(0,7rem)_minmax(0,7rem)_2.75rem_2rem]"
+      : "grid-cols-[1.25rem_minmax(0,1fr)_3.75rem_3.75rem_2.75rem_1.75rem]"
     : large
-      ? "grid-cols-[2.25rem_5.5rem_minmax(0,7rem)_2.75rem]"
-      : "grid-cols-[1.5rem_minmax(0,1fr)_4.25rem_2.75rem]"
+      ? "grid-cols-[2.25rem_5.5rem_minmax(0,7rem)_2.75rem_2rem]"
+      : "grid-cols-[1.25rem_minmax(0,1fr)_3.75rem_2.75rem_1.75rem]"
+  const canRemove = ex.sets.length > 1
 
   return (
     <Card as="section" aria-label={ex.name} className="flex flex-col gap-3 lg:p-5">
@@ -81,7 +82,7 @@ export const ExerciseCard = ({ ex, index, previous, dispatch, onNote, large = fa
       )}
 
       <div role="table" aria-label={`${ex.name} sets`} className="flex flex-col gap-1.5">
-        <div role="row" className={cn("grid items-center gap-2 text-xs font-bold text-ink-2", cols)}>
+        <div role="row" className={cn("grid items-center gap-1.5 text-xs font-bold text-ink-2 lg:gap-2", cols)}>
           <span role="columnheader" className="text-center">
             Set
           </span>
@@ -97,6 +98,9 @@ export const ExerciseCard = ({ ex, index, previous, dispatch, onNote, large = fa
           <span role="columnheader" className="sr-only">
             Done
           </span>
+          <span role="columnheader" className="sr-only">
+            Remove
+          </span>
         </div>
         {ex.sets.map((set, i) => {
           const ph = placeholderFor(ex, previous?.[i])
@@ -106,7 +110,7 @@ export const ExerciseCard = ({ ex, index, previous, dispatch, onNote, large = fa
               key={i}
               role="row"
               className={cn(
-                "grid items-center gap-2 rounded-xl py-0.5 transition-colors",
+                "grid items-center gap-1.5 rounded-xl py-0.5 transition-colors lg:gap-2",
                 cols,
                 set.done && "bg-activity-tint",
               )}
@@ -157,6 +161,20 @@ export const ExerciseCard = ({ ex, index, previous, dispatch, onNote, large = fa
                 >
                   <Check size={18} strokeWidth={3} aria-hidden />
                 </Button>
+              </span>
+              <span role="cell">
+                {/* One set always stays: Skip drops the whole exercise. */}
+                {canRemove && (
+                  <Button
+                    variant="plain"
+                    size="none"
+                    aria-label={`Remove set ${n}`}
+                    onClick={() => dispatch({ type: "removeSet", ex: index, set: i })}
+                    className="size-8 rounded-lg text-ink-3 hover:bg-surface-2 hover:text-ink"
+                  >
+                    <X size={16} aria-hidden />
+                  </Button>
+                )}
               </span>
             </div>
           )

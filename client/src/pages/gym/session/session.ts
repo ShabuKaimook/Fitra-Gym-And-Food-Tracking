@@ -48,6 +48,7 @@ export type SessionAction =
   | { type: "edit"; ex: number; set: number; field: "weight" | "reps"; value: string }
   | { type: "toggle"; ex: number; set: number; now: number; placeholder: Placeholder }
   | { type: "addSet"; ex: number }
+  | { type: "removeSet"; ex: number; set: number }
   | { type: "skip"; ex: number }
   | { type: "note"; ex: number; note: string }
   | { type: "restAdjust"; seconds: number; now: number }
@@ -157,6 +158,15 @@ export const sessionReducer = (s: SessionState, a: SessionAction): SessionState 
     }
     case "addSet":
       return updateExercise(s, a.ex, (ex) => ({ ...ex, sets: [...ex.sets, emptySet()] }))
+    case "removeSet": {
+      // Keeps one set: an exercise with none could never be done. Skip is for dropping it whole.
+      if (s.exercises[a.ex].sets.length <= 1) return s
+      const next = updateExercise(s, a.ex, (ex) => ({ ...ex, sets: ex.sets.filter((_, j) => j !== a.set) }))
+      // Removing the last open set finishes the exercise, so move on as ticking it would.
+      return exerciseStatus(next.exercises[a.ex]) === "done" && exerciseStatus(s.exercises[a.ex]) !== "done"
+        ? { ...next, current: nextTodo(next.exercises, a.ex) }
+        : next
+    }
     case "skip": {
       const next = updateExercise(s, a.ex, (ex) => ({ ...ex, skipped: !ex.skipped }))
       return next.exercises[a.ex].skipped ? { ...next, current: nextTodo(next.exercises, a.ex) } : next
