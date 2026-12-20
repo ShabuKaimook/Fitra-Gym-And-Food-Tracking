@@ -5,7 +5,7 @@ import { defineConfig } from "vite"
 import { VitePWA } from "vite-plugin-pwa"
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [
     react(),
     tailwindcss(),
@@ -33,10 +33,21 @@ export default defineConfig({
     }),
   ],
   resolve: {
-    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    alias: [
+      // Production builds get an empty list of dev routes, so the dev pages aren't built or precached.
+      ...(command === "build"
+        ? [
+            {
+              find: /^@\/router\/devRoutes$/,
+              replacement: fileURLToPath(new URL("./src/router/devRoutes.prod.ts", import.meta.url)),
+            },
+          ]
+        : []),
+      { find: "@", replacement: fileURLToPath(new URL("./src", import.meta.url)) },
+    ],
   },
   // Lets ngrok and Cloudflare tunnels reach the dev server (Vite blocks unknown hosts by default).
   server: {
     allowedHosts: [".ngrok-free.app", ".ngrok-free.dev", ".ngrok.app", ".trycloudflare.com", ".shabukaimook.com"],
   },
-})
+}))

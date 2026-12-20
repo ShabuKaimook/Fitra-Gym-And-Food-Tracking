@@ -1,3 +1,4 @@
+import { IS_DEV } from "@/constants/env"
 import { Button } from "@/components/Button"
 import { PageHeader } from "@/components/PageHeader"
 import { SaveBar } from "@/components/SaveBar"
@@ -68,7 +69,7 @@ export const Form = ({
   const fullScreen = useFullScreen()
   // The mobile bar replaces the bottom nav; on a route that keeps the nav the two would stack.
   useEffect(() => {
-    if (import.meta.env.DEV && page && !fullScreen) {
+    if (IS_DEV && page && !fullScreen) {
       console.warn(`Form "${id}": mark this route fullScreen so the mobile save bar can replace the bottom nav.`)
     }
   }, [page, fullScreen, id])

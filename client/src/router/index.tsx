@@ -1,20 +1,10 @@
 import { AppLayout } from "@/components/Layouts/AppLayout"
 import { RouteError } from "@/components/RouteError"
 import { MAIN_ROUTE_ID, ROUTE_PATHS } from "@/constants/routePaths"
-import type { RouteHandle } from "@/hooks/useFullScreen"
-import type { ComponentType } from "react"
-import type { NonIndexRouteObject, RouteObject } from "react-router-dom"
+import type { RouteObject } from "react-router-dom"
 import { createBrowserRouter, Navigate } from "react-router-dom"
-
-type PageLoader = () => Promise<{ default: ComponentType }>
-
-// Each page is its own chunk; the route id is its path so the nav can highlight it.
-const page = (path: string, load: PageLoader, handle?: RouteHandle): NonIndexRouteObject => ({
-  id: path,
-  path,
-  handle,
-  lazy: async () => ({ Component: (await load()).default }),
-})
+import { devRoutes } from "@/router/devRoutes"
+import { page } from "./page"
 
 const redirect = (from: string, to: string): RouteObject => ({
   path: from,
@@ -46,13 +36,8 @@ export const router = createBrowserRouter([
       page(ROUTE_PATHS.FOOD_LOG, () => import("@/pages/food/log")),
       page(ROUTE_PATHS.FOOD_CREATE, () => import("@/pages/food/form"), { fullScreen: true }),
       page(ROUTE_PATHS.FOOD_EDIT, () => import("@/pages/food/form"), { fullScreen: true }),
-      // Dev only: import.meta.env.DEV is false in production builds, so this page isn't even bundled there.
-      ...(import.meta.env.DEV
-        ? [
-            page(ROUTE_PATHS.DEV_DESIGN_SYSTEM, () => import("@/pages/dev/design-system")),
-            page(ROUTE_PATHS.DEV_FORM, () => import("@/pages/dev/form"), { fullScreen: true }),
-          ]
-        : []),
+      // Dev only: empty in production builds (see devRoutes.ts).
+      ...devRoutes,
       page(ROUTE_PATHS.NOT_FOUND, () => import("@/pages/not-found")),
     ],
   },
