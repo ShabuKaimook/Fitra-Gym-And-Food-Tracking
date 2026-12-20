@@ -56,15 +56,10 @@ export const LogMenu = () => {
 
   return (
     <>
-      <button
-        type="button"
-        popoverTarget="log-menu"
-        aria-keyshortcuts="L"
-        className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary pr-3 pl-3 text-sm font-extrabold text-on-primary"
-      >
+      <Button size="none" popoverTarget="log-menu" aria-keyshortcuts="L" className="h-10 rounded-full px-3 text-sm">
         <Plus size={16} aria-hidden />
         Log
-      </button>
+      </Button>
 
       {/* Fixed under the Log button: header padding (32px) + avatar and gap (44px) from the right. */}
       <div

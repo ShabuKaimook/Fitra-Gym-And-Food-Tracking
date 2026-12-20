@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button"
 import { ExerciseThumb } from "@/components/ExerciseThumb"
 import { ListItem } from "@/components/ListItem"
 import { Card } from "@/components/Card"
@@ -52,14 +53,15 @@ export const DayEditor = ({
             <label htmlFor={nameId} className="text-sm font-bold text-ink-2">
               {weekday} name
             </label>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setCopying(true)}
-              className="-my-1 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-bold text-primary-ink hover:bg-primary-50"
+              className="-my-1 rounded-lg px-2 font-bold"
             >
               <Copy size={14} aria-hidden />
               Copy to
-            </button>
+            </Button>
           </div>
           <input
             id={nameId}
@@ -97,14 +99,15 @@ export const DayEditor = ({
         )}
       </Card>
 
-      <button
-        type="button"
+      <Button
+        variant="plain"
+        size="none"
         onClick={onAddExercises}
-        className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-dashed border-primary-100 bg-primary-50/50 text-sm font-extrabold text-primary-ink hover:bg-primary-50 lg:hidden"
+        className="min-h-12 gap-2 rounded-2xl border border-dashed border-primary-100 bg-primary-50/50 text-sm font-extrabold text-primary-ink hover:bg-primary-50 lg:hidden"
       >
         <Plus size={16} aria-hidden />
         Add exercises to {weekday}
-      </button>
+      </Button>
       <p className="m-0 text-center text-xs text-ink-2">Sets, reps and rest are set in the plan</p>
       {copying && (
         <CopyDayDialog

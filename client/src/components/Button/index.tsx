@@ -19,12 +19,17 @@ const buttonVariants = cva(
         ghost: "text-primary-ink hover:bg-primary-50",
         /** The main action on an orange (primary) background: Start workout on the workout card. */
         inverse: "bg-surface text-primary-ink hover:bg-primary-50",
+        /** No look of its own: for controls styled by the caller (tabs, chips, nav, icons) that still want Button's behaviour. */
+        plain:
+          "flex-initial gap-0 font-[weight:inherit] whitespace-normal disabled:pointer-events-auto disabled:opacity-100",
       },
       size: {
         sm: "min-h-9 rounded-xl px-3 text-sm",
         md: "min-h-11 rounded-2xl px-4 text-sm",
         lg: "h-13 rounded-2xl px-6 text-base lg:h-11",
         icon: "size-9 rounded-full",
+        /** No size or shape: the caller sets it. */
+        none: "",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },

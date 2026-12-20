@@ -99,9 +99,9 @@ export const LogSheet = ({ ref }: { ref: Ref<HTMLDialogElement> }) => {
                 +{ml} ml
               </Button>
             ))}
-            <button type="button" className={waterPlain} onClick={() => setCustom(true)}>
+            <Button variant="plain" size="none" className={waterPlain} onClick={() => setCustom(true)}>
               Custom
-            </button>
+            </Button>
           </div>
           {custom && (
             <FormDialog

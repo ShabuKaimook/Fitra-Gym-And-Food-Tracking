@@ -2,6 +2,7 @@ import { useCalories } from "@/hooks/queries/useCalories"
 import { addDays, mondayOf, toDateKey } from "@/utils/date"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { Button } from "@/components/Button"
 import { ProgressRing } from "../ProgressRing"
 
 // The caller owns the selected date; this component only shows it and reports taps.
@@ -134,9 +135,9 @@ export const WeekStrip = ({ date, today, onSelect }: Props) => {
 
   return (
     <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-0.5 lg:mx-auto lg:w-full lg:max-w-205 lg:gap-2">
-      <button type="button" className={arrow} aria-label="Previous week" onClick={() => step(-1)}>
+      <Button variant="plain" size="none" className={arrow} aria-label="Previous week" onClick={() => step(-1)}>
         <ChevronLeft size={20} aria-hidden />
-      </button>
+      </Button>
       {/* Carousel: a horizontal scroller where each week snaps into place; overscroll-contain stops iOS back-swipe */}
       <div
         ref={track}
@@ -156,9 +157,10 @@ export const WeekStrip = ({ date, today, onSelect }: Props) => {
               const future = d > today
               const selected = d.getTime() === date.getTime()
               return (
-                <button
+                <Button
                   key={j}
-                  type="button"
+                  variant="plain"
+                  size="none"
                   className={`flex flex-col items-center gap-1.5 rounded-xl px-1 pt-2 pb-2.5 text-sm font-extrabold tabular-nums ${selected ? "bg-line text-primary-ink" : "text-ink-2"}`}
                   aria-pressed={selected}
                   aria-label={d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
@@ -179,21 +181,22 @@ export const WeekStrip = ({ date, today, onSelect }: Props) => {
                     </span>
                   </ProgressRing>
                   {d.getDate()}
-                </button>
+                </Button>
               )
             })}
           </div>
         ))}
       </div>
-      <button
-        type="button"
+      <Button
+        variant="plain"
+        size="none"
         className={arrow}
         aria-label="Next week"
         disabled={visibleAgo === 0}
         onClick={() => step(1)}
       >
         <ChevronRight size={20} aria-hidden />
-      </button>
+      </Button>
     </div>
   )
 }

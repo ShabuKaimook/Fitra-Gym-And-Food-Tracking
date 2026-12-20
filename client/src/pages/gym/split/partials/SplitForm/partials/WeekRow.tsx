@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button"
 import type { SplitDay, SplitSchedule } from "@/services/WorkoutService/types/Workout"
 import { Card } from "@/components/Card"
 import { TabBar } from "@/components/TabBar"
@@ -44,8 +45,9 @@ export const WeekRow = ({ days, schedule, onSchedule, onToggle, onCount }: Props
             onOpenChange={(open) => (!open || lastPointer.current === "mouse") && setShowHint(open)}
           >
             <TooltipTrigger asChild>
-              <button
-                type="button"
+              <Button
+                variant="plain"
+                size="none"
                 aria-label="How the training week works"
                 onPointerEnter={(e) => (lastPointer.current = e.pointerType)}
                 onPointerDown={(e) => {
@@ -63,7 +65,7 @@ export const WeekRow = ({ days, schedule, onSchedule, onToggle, onCount }: Props
                 className={`-my-2 ml-0.5 grid size-8 place-items-center rounded-full hover:bg-surface-2 ${showHint ? "text-primary-ink" : "text-ink-3"}`}
               >
                 <Info size={15} aria-hidden />
-              </button>
+              </Button>
             </TooltipTrigger>
             <TooltipContent side="top">
               {flexible
@@ -88,9 +90,10 @@ export const WeekRow = ({ days, schedule, onSchedule, onToggle, onCount }: Props
                 const n = i + 1
                 const on = n === trainingCount
                 return (
-                  <button
+                  <Button
                     key={n}
-                    type="button"
+                    variant="plain"
+                    size="none"
                     role="radio"
                     aria-checked={on}
                     aria-label={`${n} day${n === 1 ? "" : "s"} a week`}
@@ -98,7 +101,7 @@ export const WeekRow = ({ days, schedule, onSchedule, onToggle, onCount }: Props
                     className={`rounded-xl text-base font-extrabold tabular-nums ${on ? "bg-primary text-on-primary" : "text-ink-2"}`}
                   >
                     {n}
-                  </button>
+                  </Button>
                 )
               })}
             </div>
@@ -108,9 +111,10 @@ export const WeekRow = ({ days, schedule, onSchedule, onToggle, onCount }: Props
               workout name underneath. Tap to switch. */}
           <TabsContent value="fixed" className="grid grid-cols-7 gap-1 pt-1">
             {days.map((day, i) => (
-              <button
+              <Button
                 key={WEEKDAYS[i]}
-                type="button"
+                variant="plain"
+                size="none"
                 aria-pressed={!!day}
                 aria-label={`${WEEKDAYS[i]}, ${day ? dayLabel(days, i) : "rest"}`}
                 onClick={() => onToggle(i)}
@@ -130,7 +134,7 @@ export const WeekRow = ({ days, schedule, onSchedule, onToggle, onCount }: Props
                 >
                   {day ? dayLabel(days, i) : "Rest"}
                 </small>
-              </button>
+              </Button>
             ))}
           </TabsContent>
         </TabBar>

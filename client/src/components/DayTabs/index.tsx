@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button"
 import { ScrollRail } from "@/components/ScrollRail"
 import { dayName, dayTag } from "@/pages/gym/split/split"
 import type { SplitDay } from "@/services/WorkoutService/types/Workout"
@@ -17,9 +18,10 @@ export const DayTabs = ({ days, selected, onSelect, flexible = false }: Props) =
   <ScrollRail role="tablist" label="Training days" scrollLabel="More days" watch={days} rowClassName="gap-2">
     {days.map((d, i) =>
       d ? (
-        <button
+        <Button
           key={i}
-          type="button"
+          variant="plain"
+          size="none"
           role="tab"
           aria-selected={i === selected}
           onClick={() => onSelect(i)}
@@ -33,7 +35,7 @@ export const DayTabs = ({ days, selected, onSelect, flexible = false }: Props) =
           {dayName(days, i, flexible) && (
             <span className="max-w-28 truncate text-sm font-medium">{dayName(days, i, flexible)}</span>
           )}
-        </button>
+        </Button>
       ) : null,
     )}
   </ScrollRail>

@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button"
 import { ROUTE_PATHS } from "@/constants/routePaths"
 import { ChartNoAxesColumn, Dumbbell, House, Plus, Utensils } from "lucide-react"
 import { NavLink } from "react-router-dom"
@@ -39,15 +40,15 @@ export const BottomNav = ({ onLog, hidden }: Props) => (
     aria-label="Main"
   >
     {LEFT.map(link)}
-    <button
-      type="button"
-      className="-mt-6 grid size-14 flex-none place-items-center rounded-full border-4 border-surface bg-primary text-on-primary shadow-primary"
+    <Button
+      size="none"
+      className="-mt-6 size-14 rounded-full border-4 border-surface shadow-primary"
       aria-label="Log something"
       aria-haspopup="dialog"
       onClick={onLog}
     >
       <Plus size={26} aria-hidden />
-    </button>
+    </Button>
     {RIGHT.map(link)}
   </nav>
 )
