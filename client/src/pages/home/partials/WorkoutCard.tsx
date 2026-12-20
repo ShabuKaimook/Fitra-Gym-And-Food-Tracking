@@ -1,11 +1,11 @@
 import { Button } from "@/components/Button"
+import { sessionPath } from "@/constants/routePaths"
 import { Play } from "lucide-react"
 import type { PlannedWorkout } from "@/services/WorkoutService/types/Workout"
 
 type Props = { workout: PlannedWorkout; isToday: boolean }
 
 // The day's planned workout on Home: solid orange with a white Start workout, like Gym's Today card.
-// shortcut: Start workout does nothing yet; wire it to the workout screen once built.
 export const WorkoutCard = ({ workout, isToday }: Props) => (
   <section
     className="flex min-w-0 items-center justify-between gap-3 rounded-3xl bg-linear-to-r from-primary from-30% to-primary/65 px-4 py-4 text-on-primary [grid-area:workout] lg:[grid-area:auto]"
@@ -21,7 +21,7 @@ export const WorkoutCard = ({ workout, isToday }: Props) => (
         {workout.exercises.length} exercises, about {workout.minutes} min
       </div>
     </div>
-    <Button variant="inverse">
+    <Button variant="inverse" to={sessionPath(workout.date)}>
       <Play size={14} aria-hidden />
       Start workout
     </Button>

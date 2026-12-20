@@ -1,7 +1,7 @@
 import type { DateKey } from "@/utils/date"
 
 /** One exercise of a planned workout. reps is a range as written, e.g. '8–12'. */
-export type PlannedExercise = { name: string; sets: number; reps: string; restSeconds: number }
+export type PlannedExercise = { exerciseId: string; name: string; sets: number; reps: string; restSeconds: number }
 
 /** planDay: where it sits in the active plan ("week 3 day 1"); null = not from a plan. */
 export type PlannedWorkout = {
@@ -123,3 +123,18 @@ export type WorkoutTemplate = { id: string; name: string }
 
 /** A finished workout. */
 export type WorkoutSession = { date: DateKey; name: string }
+
+/** One set as last done. weight null = the exercise records no weight (reps only). */
+export type PreviousSet = { weight: number | null; reps: number }
+
+/** One set as done in a session. weight null = no weight recorded. */
+export type SetRecord = { weight: number | null; reps: number }
+
+/** What finishing a workout session (1g) saves. Times are epoch milliseconds. */
+export type FinishedSession = {
+  date: DateKey
+  name: string
+  startedAt: number
+  finishedAt: number
+  exercises: { exerciseId: string; skipped: boolean; note: string; sets: SetRecord[] }[]
+}

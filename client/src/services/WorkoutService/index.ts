@@ -1,13 +1,15 @@
 import type { RequestOptions } from "@/types/api/RequestOptions"
 import type { DateKey } from "@/utils/date"
 import { lastBefore, mockRequest, onDate } from "@/utils/mockRequest"
-import { EXERCISE_OPTIONS, EXERCISES, PLANS, SESSIONS, SPLITS, TEMPLATES, WORKOUTS } from "../mockData"
+import { EXERCISE_OPTIONS, EXERCISES, PLANS, PREVIOUS_SETS, SESSIONS, SPLITS, TEMPLATES, WORKOUTS } from "../mockData"
 import { planScheduleAfter } from "./plans"
 import type {
   Exercise,
   ExerciseOptions,
+  FinishedSession,
   NewPlan,
   PlannedWorkout,
+  PreviousSet,
   Split,
   TrainingPlan,
   WorkoutSession,
@@ -122,6 +124,22 @@ export const WorkoutService = {
     mockRequest(EXERCISE_OPTIONS, options),
 
   getTemplates: async (options?: RequestOptions): Promise<WorkoutTemplate[]> => mockRequest(TEMPLATES, options),
+
+  /** The sets last done for each of these exercises, by exercise id. An exercise never done before is left out. */
+  getPreviousSets: async (exerciseIds: string[], options?: RequestOptions): Promise<Record<string, PreviousSet[]>> =>
+    mockRequest(
+      Object.fromEntries(exerciseIds.filter((id) => PREVIOUS_SETS[id]).map((id) => [id, PREVIOUS_SETS[id]])),
+      options,
+    ),
+
+  /** Saves a finished workout session (1g). */
+  finishSession: async (session: FinishedSession): Promise<WorkoutSession> => {
+    // shortcut: in-memory mock (lost on reload) that keeps only the date and name; the API will own the sets.
+    const saved: WorkoutSession = { date: session.date, name: session.name }
+    SESSIONS.push(saved)
+    SESSIONS.sort((a, b) => a.date.localeCompare(b.date))
+    return mockRequest(saved)
+  },
 
   /** The last workout finished before `date`; null = none. */
   getLastSession: async (date: DateKey, options?: RequestOptions): Promise<WorkoutSession | null> =>

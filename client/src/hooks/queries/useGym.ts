@@ -94,3 +94,20 @@ export const useLastSession = (date: Date) => {
     queryFn: ({ signal }) => WorkoutService.getLastSession(key, { signal }),
   })
 }
+
+// The sets last done for each exercise, by exercise id (the workout session's Previous column).
+export const usePreviousSets = (exerciseIds: string[]) =>
+  useQuery({
+    queryKey: QUERY_KEYS.previousSets(exerciseIds),
+    queryFn: ({ signal }) => WorkoutService.getPreviousSets(exerciseIds, { signal }),
+    enabled: exerciseIds.length > 0,
+  })
+
+// Saves a finished workout; the last-session queries (Gym, Home) refetch.
+export const useFinishSession = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: WorkoutService.finishSession,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["sessions"] }),
+  })
+}

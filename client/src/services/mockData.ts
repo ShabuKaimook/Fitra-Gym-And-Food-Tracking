@@ -27,6 +27,7 @@ import type {
   Muscle,
   PlannedExercise,
   PlannedWorkout,
+  PreviousSet,
   Split,
   TrainingPlan,
   WorkoutSession,
@@ -299,28 +300,36 @@ export const ACTIVITY: DailyActivity[] = [
 ]
 
 // Wednesday is a rest day: no workout planned.
+// exerciseId is the library id (see ex() below: the name, lower case, dashes).
+const pe = (name: string, sets: number, reps: string, restSeconds: number): PlannedExercise => ({
+  exerciseId: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+  name,
+  sets,
+  reps,
+  restSeconds,
+})
 const PUSH: PlannedExercise[] = [
-  { name: "Bench press", sets: 3, reps: "8–12", restSeconds: 120 },
-  { name: "Overhead press", sets: 3, reps: "6–10", restSeconds: 120 },
-  { name: "Incline DB press", sets: 3, reps: "8–12", restSeconds: 90 },
-  { name: "Lateral raise", sets: 3, reps: "12–15", restSeconds: 60 },
-  { name: "Triceps pushdown", sets: 3, reps: "10–12", restSeconds: 60 },
-  { name: "Chest fly", sets: 3, reps: "12–15", restSeconds: 60 },
+  pe("Bench press", 3, "8–12", 120),
+  pe("Overhead press", 3, "6–10", 120),
+  pe("Incline DB press", 3, "8–12", 90),
+  pe("Lateral raise", 3, "12–15", 60),
+  pe("Triceps pushdown", 3, "10–12", 60),
+  pe("Cable crossover", 3, "12–15", 60),
 ]
 const PULL: PlannedExercise[] = [
-  { name: "Pull-up", sets: 3, reps: "6–10", restSeconds: 120 },
-  { name: "Barbell row", sets: 3, reps: "6–10", restSeconds: 120 },
-  { name: "Lat pulldown", sets: 3, reps: "8–12", restSeconds: 90 },
-  { name: "Seated cable row", sets: 3, reps: "10–12", restSeconds: 90 },
-  { name: "Face pull", sets: 3, reps: "12–15", restSeconds: 60 },
-  { name: "Biceps curl", sets: 3, reps: "10–12", restSeconds: 60 },
+  pe("Pull-up", 3, "6–10", 120),
+  pe("Barbell row", 3, "6–10", 120),
+  pe("Lat pulldown", 3, "8–12", 90),
+  pe("Seated cable row", 3, "10–12", 90),
+  pe("Face pull", 3, "12–15", 60),
+  pe("Biceps curl", 3, "10–12", 60),
 ]
 const LEGS: PlannedExercise[] = [
-  { name: "Back squat", sets: 3, reps: "5–8", restSeconds: 180 },
-  { name: "Romanian deadlift", sets: 3, reps: "8–10", restSeconds: 120 },
-  { name: "Leg press", sets: 3, reps: "10–12", restSeconds: 90 },
-  { name: "Leg curl", sets: 3, reps: "10–12", restSeconds: 60 },
-  { name: "Calf raise", sets: 4, reps: "12–15", restSeconds: 60 },
+  pe("Back squat", 3, "5–8", 180),
+  pe("Romanian deadlift", 3, "8–10", 120),
+  pe("Leg press", 3, "10–12", 90),
+  pe("Leg curl", 3, "10–12", 60),
+  pe("Calf raise", 4, "12–15", 60),
 ]
 const workout = (
   date: string,
@@ -564,6 +573,35 @@ export const TEMPLATES: WorkoutTemplate[] = [
   { id: "arms", name: "Arms finisher" },
   { id: "hotel", name: "Hotel gym" },
 ]
+
+// The sets last done for some exercises (the workout session's Previous column). Others have none yet.
+export const PREVIOUS_SETS: Record<string, PreviousSet[]> = {
+  "bench-press": [
+    { weight: 60, reps: 10 },
+    { weight: 60, reps: 9 },
+    { weight: 57.5, reps: 8 },
+  ],
+  "overhead-press": [
+    { weight: 40, reps: 8 },
+    { weight: 40, reps: 7 },
+    { weight: 37.5, reps: 8 },
+  ],
+  "incline-db-press": [
+    { weight: 22, reps: 10 },
+    { weight: 22, reps: 9 },
+    { weight: 20, reps: 10 },
+  ],
+  "lateral-raise": [
+    { weight: 8, reps: 14 },
+    { weight: 8, reps: 12 },
+    { weight: 8, reps: 11 },
+  ],
+  "pull-up": [
+    { weight: null, reps: 8 },
+    { weight: null, reps: 7 },
+    { weight: null, reps: 6 },
+  ],
+}
 
 export const SESSIONS: WorkoutSession[] = [
   { date: "2026-11-16", name: "Pull day" },
