@@ -1,6 +1,7 @@
 // shortcut: sample records for Mon 16 – Thu 19 Nov 2026 (planned workouts run to Sat 28 Nov); delete this file once the services call the API.
 // Days outside this range have no records, so the UI shows its empty states.
 import { EQUIPMENT, RECORD_TYPE } from "@/constants/exercise"
+import { toDateKey } from "@/utils/date"
 import type {
   DailyCalories,
   DailyMacros,
@@ -360,6 +361,9 @@ export const WORKOUTS: PlannedWorkout[] = [
   // Sunday too, so "today" (29 Nov) shows a workout on Gym and Home while developing.
   workout("2026-11-29", "Push day", 55, PUSH, 3, 7),
 ]
+// And the real today, whatever it is, so Start workout (Log menu, Gym) opens a session while developing.
+const TODAY = toDateKey(new Date())
+if (!WORKOUTS.some((w) => w.date === TODAY)) WORKOUTS.push(workout(TODAY, "Push day", 55, PUSH, 3, 7))
 
 // One letter per weekday, Mon first: '-' = rest, any other letter = that day of `names` ('a' = names[0]).
 const days = (pattern: string, names: string[], exercises: Record<string, string[]> = {}) =>

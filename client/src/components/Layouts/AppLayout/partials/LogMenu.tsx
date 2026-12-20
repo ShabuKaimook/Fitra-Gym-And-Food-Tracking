@@ -8,7 +8,7 @@ import { useTodayWater } from "./useTodayWater"
 // shortcut: items without a log form yet open their module's page; link each to its form once built.
 const ITEMS: { label: string; to: string; icon: LucideIcon; key: string }[] = [
   { label: "Food", to: ROUTE_PATHS.FOOD_LOG, icon: Utensils, key: "f" },
-  { label: "Start workout", to: ROUTE_PATHS.GYM, icon: Dumbbell, key: "w" },
+  { label: "Start workout", to: ROUTE_PATHS.GYM_SESSION_TODAY, icon: Dumbbell, key: "w" },
   { label: "Cardio or steps", to: ROUTE_PATHS.ACTIVITY, icon: Bike, key: "c" },
   { label: "Body weight", to: ROUTE_PATHS.BODY, icon: Scale, key: "b" },
   { label: "Sleep", to: ROUTE_PATHS.RECOVERY, icon: Moon, key: "s" },

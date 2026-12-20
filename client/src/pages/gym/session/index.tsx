@@ -3,15 +3,16 @@ import { Skeleton } from "@/components/Skeleton"
 import { ROUTE_PATHS } from "@/constants/routePaths"
 import { useExercises, usePreviousSets } from "@/hooks/queries/useGym"
 import { usePlannedWorkout } from "@/hooks/queries/usePlannedWorkout"
-import { fromDateKey } from "@/utils/date"
+import { fromDateKey, startOfToday } from "@/utils/date"
 import { useMemo } from "react"
 import { useParams } from "react-router-dom"
 import { Session } from "./partials/Session"
 
 // Workout session (/gym/session/:date, wireframe 1g): log the workout planned for that day, set by set.
+// No date (/gym/session, from the Log menu and Gym's header) = today's workout.
 const SessionPage = () => {
-  const { date = "" } = useParams()
-  const day = useMemo(() => fromDateKey(date), [date])
+  const { date } = useParams()
+  const day = useMemo(() => (date ? fromDateKey(date) : startOfToday()), [date])
   const workout = usePlannedWorkout(day)
   const exercises = useExercises()
   const ids = workout.data?.exercises.map((e) => e.exerciseId) ?? []

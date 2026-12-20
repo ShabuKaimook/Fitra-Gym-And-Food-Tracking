@@ -9,7 +9,7 @@ import { useTodayWater } from "./useTodayWater"
 // shortcut: tiles without a log form yet open their module's page; link each to its form once built.
 const TILES: { label: string; to: string; icon: LucideIcon }[] = [
   { label: "Food", to: ROUTE_PATHS.FOOD_LOG, icon: Utensils },
-  { label: "Workout", to: ROUTE_PATHS.GYM, icon: Dumbbell },
+  { label: "Workout", to: ROUTE_PATHS.GYM_SESSION_TODAY, icon: Dumbbell },
   { label: "Cardio", to: ROUTE_PATHS.ACTIVITY, icon: Bike },
   { label: "Weight", to: ROUTE_PATHS.BODY, icon: Scale },
   { label: "Sleep", to: ROUTE_PATHS.RECOVERY, icon: Moon },
