@@ -15,9 +15,9 @@ type Props = {
   className?: string
 }
 
-// Centred modal, or on phones a sheet near the bottom that rests on the keyboard. Native <dialog>
-// gives focus trapping, Esc and an inert page. Mount it only while open: it opens on mount and
-// focuses its first input or text box, if it has one.
+// Centred modal. On phones, one with a text field sits near the bottom instead, resting on the keyboard;
+// one without (a confirm, checkboxes) stays centred. Native <dialog> gives focus trapping, Esc and an
+// inert page. Mount it only while open: it opens on mount and focuses its first input or text box, if it has one.
 export const Dialog = ({ title, subtitle, onClose, children, className }: Props) => {
   // State, not a ref: close() goes to children during render, which a ref can't be read in.
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null)
@@ -56,7 +56,7 @@ export const Dialog = ({ title, subtitle, onClose, children, className }: Props)
       aria-labelledby={titleId}
       tabIndex={-1}
       className={cn(
-        "m-auto w-[calc(100%-2rem)] max-w-sm rounded-4xl bg-surface p-5 text-ink shadow-float outline-none backdrop:animate-fade-in backdrop:bg-ink/40 motion-reduce:backdrop:animate-none max-sm:mt-auto max-sm:mb-[calc(var(--kb,0px)+8px)] max-sm:w-[calc(100%-1rem)] max-sm:max-w-none",
+        "m-auto w-[calc(100%-2rem)] max-w-sm rounded-4xl bg-surface p-5 text-ink shadow-float outline-none backdrop:animate-fade-in backdrop:bg-ink/40 motion-reduce:backdrop:animate-none max-sm:w-[calc(100%-1rem)] max-sm:max-w-none max-sm:has-[input:not([type=checkbox],[type=radio]),textarea]:mt-auto max-sm:has-[input:not([type=checkbox],[type=radio]),textarea]:mb-[calc(var(--kb,0px)+8px)]",
         className,
       )}
       // A click on the dialog itself (not its content) is a click on the backdrop.
