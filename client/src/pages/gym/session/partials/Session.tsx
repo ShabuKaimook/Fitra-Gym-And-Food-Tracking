@@ -3,10 +3,11 @@ import { Card } from "@/components/Card"
 import { PageHeader } from "@/components/PageHeader"
 import { ProgressBar } from "@/components/ProgressBar"
 import { ROUTE_PATHS } from "@/constants/routePaths"
-import { useFinishSession } from "@/hooks/queries/useGym"
+import { ExercisePickerSheet } from "@/components/ExercisePickerSheet"
+import { useFinishSession, usePreviousSets } from "@/hooks/queries/useGym"
 import type { Exercise, PlannedWorkout, PreviousSet } from "@/services/WorkoutService/types/Workout"
 import { cn } from "cn"
-import { Check, ChevronRight, Minus } from "lucide-react"
+import { Check, ChevronRight, Minus, Plus } from "lucide-react"
 import { useReducer, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
@@ -28,18 +29,23 @@ import { RestCard } from "./RestCard"
 type Props = {
   workout: PlannedWorkout
   library: Map<string, Exercise>
+  /** Last time's sets for the planned exercises; ones added during the session are fetched here. */
   previous: Record<string, PreviousSet[]>
 }
 
 // The running session (1g). Phone (and up to xl): every exercise as a card, the rest timer stuck to the
 // bottom. xl: exercise list | the current exercise | rest, last time and progress.
-// shortcut: the session lives in memory only, so a reload starts it again; Add exercise isn't built yet
-// (ai-docs/todo.md, "Workout session: change the day's exercises").
-export const Session = ({ workout, library, previous }: Props) => {
+// Add exercise adds to this session only; the plan stays as it is.
+// shortcut: the session lives in memory only, so a reload starts it again.
+export const Session = ({ workout, library, previous: planned }: Props) => {
   const [state, dispatch] = useReducer(sessionReducer, null, () => initSession(workout, library, Date.now()))
   const now = useNow()
   const [noteFor, setNoteFor] = useState<number | null>(null)
   const [finishing, setFinishing] = useState(false)
+  const [picking, setPicking] = useState(false)
+  const ids = state.exercises.map((ex) => ex.exerciseId)
+  // Keeps showing what it has while an added exercise's last sets load.
+  const previous = usePreviousSets(ids).data ?? planned
   const finish = useFinishSession()
   const navigate = useNavigate()
 
@@ -75,6 +81,12 @@ export const Session = ({ workout, library, previous }: Props) => {
     />
   )
   const last = previous[current.exerciseId]
+  const addButton = (className?: string) => (
+    <Button variant={className ? "ghost" : "outline"} className={className} onClick={() => setPicking(true)}>
+      <Plus size={16} aria-hidden />
+      Add exercise
+    </Button>
+  )
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-3">
@@ -90,6 +102,7 @@ export const Session = ({ workout, library, previous }: Props) => {
       {/* Phone up to xl: every exercise, the rest timer stuck to the bottom of the screen. */}
       <div className="flex flex-col gap-3 xl:hidden">
         {state.exercises.map((_, i) => card(i))}
+        {addButton()}
         {resting && (
           <RestCard
             rest={resting}
@@ -131,6 +144,7 @@ export const Session = ({ workout, library, previous }: Props) => {
               </Button>
             )
           })}
+          {addButton("justify-start rounded-xl px-2")}
           <Button className="mt-3" onClick={() => setFinishing(true)}>
             Finish workout
           </Button>
@@ -172,6 +186,18 @@ export const Session = ({ workout, library, previous }: Props) => {
           note={state.exercises[noteFor].note}
           onSave={(note) => dispatch({ type: "note", ex: noteFor, note })}
           onClose={() => setNoteFor(null)}
+        />
+      )}
+      {picking && (
+        <ExercisePickerSheet
+          target={workout.name}
+          exercises={[...library.values()]}
+          inDay={ids}
+          onAdd={(added) =>
+            dispatch({ type: "addExercises", exercises: added.map((id) => library.get(id)!).filter(Boolean) })
+          }
+          onClose={() => setPicking(false)}
+          className="lg:m-auto lg:h-[90dvh] lg:max-w-3xl lg:rounded-4xl"
         />
       )}
       {finishing && (

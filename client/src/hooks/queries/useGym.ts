@@ -1,7 +1,7 @@
 import { QUERY_KEYS } from "@/constants/queryKeys"
 import { WorkoutService } from "@/services/WorkoutService"
 import { toDateKey } from "@/utils/date"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 // The plan being followed. data null = none.
 export const useActivePlan = () =>
@@ -101,6 +101,8 @@ export const usePreviousSets = (exerciseIds: string[]) =>
     queryKey: QUERY_KEYS.previousSets(exerciseIds),
     queryFn: ({ signal }) => WorkoutService.getPreviousSets(exerciseIds, { signal }),
     enabled: exerciseIds.length > 0,
+    // An exercise added mid-session changes the ids: keep the others' numbers on screen meanwhile.
+    placeholderData: keepPreviousData,
   })
 
 // Saves a finished workout; the last-session queries (Gym, Home) refetch.

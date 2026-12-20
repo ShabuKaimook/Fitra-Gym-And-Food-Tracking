@@ -26,6 +26,8 @@ export type SessionExercise = {
   sets: SessionSet[]
   skipped: boolean
   note: string
+  /** Added during the session (Add exercise), not from the plan: no target. */
+  added: boolean
 }
 
 /** A running rest: when it ends (epoch ms) and how long it is in all, ±15 s included. */
@@ -51,6 +53,7 @@ export type SessionAction =
   | { type: "restAdjust"; seconds: number; now: number }
   | { type: "restSkip" }
   | { type: "select"; ex: number }
+  | { type: "addExercises"; exercises: Exercise[] }
 
 const emptySet = (): SessionSet => ({ weight: "", reps: "", done: false })
 
@@ -73,8 +76,28 @@ export const initSession = (workout: PlannedWorkout, library: Map<string, Exerci
       sets: Array.from({ length: p.sets }, emptySet),
       skipped: false,
       note: "",
+      added: false,
     }
   }),
+})
+
+/** Sets and rest an exercise added during the session starts with (the plan gives it none). */
+export const ADDED_SETS = 3
+export const ADDED_REST_SECONDS = 90
+
+const fromLibrary = (ex: Exercise): SessionExercise => ({
+  exerciseId: ex.id,
+  name: ex.name,
+  targetSets: ADDED_SETS,
+  reps: "",
+  restSeconds: ADDED_REST_SECONDS,
+  record: ex.record,
+  unit: ex.record === "weight-reps" ? (ex.weightUnit ?? "kg") : null,
+  photo: ex.photo,
+  sets: Array.from({ length: ADDED_SETS }, emptySet),
+  skipped: false,
+  note: "",
+  added: true,
 })
 
 /** "8–12" → 8; "10" → 10; anything else → "". */
@@ -151,6 +174,11 @@ export const sessionReducer = (s: SessionState, a: SessionAction): SessionState 
       return { ...s, rest: null }
     case "select":
       return { ...s, current: a.ex }
+    case "addExercises":
+      // At the end, for this session only: the plan doesn't change. The first one added is shown next.
+      return a.exercises.length === 0
+        ? s
+        : { ...s, exercises: [...s.exercises, ...a.exercises.map(fromLibrary)], current: s.exercises.length }
   }
 }
 

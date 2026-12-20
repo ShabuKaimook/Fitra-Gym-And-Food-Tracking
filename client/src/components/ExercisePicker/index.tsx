@@ -18,8 +18,8 @@ type Props = {
   /** Already in the day: tagged "In day" and can't be picked again. */
   inDay: string[]
   onAdd: (ids: string[]) => void
-  /** Opens the new exercise form (1n). */
-  onCustom: () => void
+  /** Opens the new exercise form (1n). Without it there's no + Custom button. */
+  onCustom?: () => void
   /** Mobile sheet: the close button. */
   header?: ReactNode
 }
@@ -58,10 +58,12 @@ export const ExercisePicker = ({ target, exercises = [], inDay, onAdd, onCustom,
         <div className="min-w-0 flex-1">
           <h2 className="m-0 truncate type-card-title font-extrabold">Add to {target}</h2>
         </div>
-        <Button variant="soft" size="sm" onClick={onCustom}>
-          <Plus size={14} aria-hidden />
-          Custom
-        </Button>
+        {onCustom && (
+          <Button variant="soft" size="sm" onClick={onCustom}>
+            <Plus size={14} aria-hidden />
+            Custom
+          </Button>
+        )}
       </div>
 
       <SearchInput label="Search exercises" value={query} onChange={setQuery} />

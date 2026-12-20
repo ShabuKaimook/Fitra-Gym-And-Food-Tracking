@@ -111,6 +111,16 @@ describe("skip, add set, progress, finish", () => {
   })
 })
 
+describe("add exercise", () => {
+  test("adds at the end with 3 empty sets and no target, and shows it next", () => {
+    const s = sessionReducer(start(), { type: "addExercises", exercises: [lib.get("pull-up")!] })
+    expect(s.exercises).toHaveLength(3)
+    expect(s.exercises[2]).toMatchObject({ exerciseId: "pull-up", added: true, reps: "", unit: null })
+    expect(s.exercises[2].sets).toHaveLength(3)
+    expect(s.current).toBe(2)
+  })
+})
+
 describe("formatting", () => {
   test("clocks and placeholders", () => {
     expect(formatClock(84)).toBe("1:24")

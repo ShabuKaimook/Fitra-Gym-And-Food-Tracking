@@ -1,6 +1,7 @@
 import { Button } from "@/components/Button"
 import { DatePicker } from "@/components/DatePicker"
 import { PageHeader } from "@/components/PageHeader"
+import { useStartWorkout } from "@/components/StartWorkout/context"
 import { ROUTE_PATHS } from "@/constants/routePaths"
 import { useSelectedDate } from "@/hooks/useSelectedDate"
 import { Play } from "lucide-react"
@@ -12,10 +13,11 @@ import { GymTabs } from "../partials/GymTabs"
 const GymLayout = () => {
   const { pathname } = useLocation()
   const { date, today, select } = useSelectedDate()
+  const startWorkout = useStartWorkout()
   const picker = <DatePicker date={date} max={today} onSelect={select} size="sm" />
   // Always today's workout, whatever day the picker shows (the Today card starts the picked day's).
   const start = (
-    <Button size="sm" to={ROUTE_PATHS.GYM_SESSION_TODAY}>
+    <Button size="sm" onClick={() => startWorkout()}>
       <Play size={14} aria-hidden />
       Start workout
     </Button>

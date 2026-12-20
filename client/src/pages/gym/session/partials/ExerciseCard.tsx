@@ -37,7 +37,7 @@ export const ExerciseCard = ({ ex, index, previous, dispatch, onNote, large = fa
     <div className="flex min-w-0 flex-1 flex-col">
       <h2 className="m-0 truncate text-base font-extrabold tracking-tight lg:text-lg">{ex.name}</h2>
       <span className="text-xs font-semibold text-ink-2 tabular-nums">
-        Target {ex.targetSets} × {ex.reps}
+        {ex.added ? "Added for today" : `Target ${ex.targetSets} × ${ex.reps}`}
         {ex.restSeconds > 0 && `, rest ${formatClock(ex.restSeconds)}`}
       </span>
     </div>

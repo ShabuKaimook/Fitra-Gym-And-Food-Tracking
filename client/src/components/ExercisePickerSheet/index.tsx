@@ -2,14 +2,19 @@ import { IconButton } from "@/components/IconButton"
 import { X } from "lucide-react"
 import { Sheet } from "@/components/Sheet"
 import { type ComponentProps } from "react"
-import { ExercisePicker } from "./ExercisePicker"
+import { ExercisePicker } from "@/components/ExercisePicker"
 
-type Props = Omit<ComponentProps<typeof ExercisePicker>, "header"> & { onClose: () => void }
+type Props = Omit<ComponentProps<typeof ExercisePicker>, "header"> & {
+  onClose: () => void
+  /** Extra classes for the sheet, e.g. to be a large dialog on desktop (see Sheet). */
+  className?: string
+}
 
-// Mobile: the picker as a full-screen sheet over the builder (desktop docks it beside the day instead).
-// Mount it only while open: it opens on mount, and onClose is the parent's cue to unmount.
-export const PickerSheet = ({ onClose, onAdd, ...picker }: Props) => (
-  <Sheet label={`Add to ${picker.target}`} onClose={onClose}>
+// The exercise picker as a full-screen sheet: the split builder on phones (desktop docks it beside the
+// day), and Add exercise in a workout session. Mount it only while open: it opens on mount, and onClose
+// is the parent's cue to unmount.
+export const ExercisePickerSheet = ({ onClose, onAdd, className, ...picker }: Props) => (
+  <Sheet label={`Add to ${picker.target}`} onClose={onClose} className={className}>
     {(close) => (
       <div className="flex h-full flex-col px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
         <ExercisePicker
