@@ -3,6 +3,7 @@ import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
 import { ExerciseThumb } from "@/components/ExerciseThumb"
 import type { PreviousSet } from "@/services/WorkoutService/types/Workout"
+import { cn } from "cn"
 import { Pencil, Plus } from "lucide-react"
 import type { Dispatch } from "react"
 import { formatClock, placeholderFor, UNIT_SHORT, type SessionAction, type SessionExercise } from "../session"
@@ -46,8 +47,12 @@ export const ExerciseCard = ({ ex, index, previous, dispatch, active, onEdit, on
   }
 
   const set = ex.sets[ex.picked]
-  const { weight, reps } = set.done ? set : placeholderFor(ex, previous?.[ex.picked])
-  const number = "text-2xl font-extrabold tracking-tight text-ink"
+  const last = previous?.[ex.picked]
+  const { weight, reps } = set.done ? set : placeholderFor(ex, last)
+  // Where the numbers under it come from.
+  const status = set.done ? "logged" : `not logged yet${last ? ". Last session:" : ex.reps ? ". Target:" : ""}`
+  // Grey like a placeholder until it's logged.
+  const number = cn("text-2xl font-extrabold tracking-tight", set.done && "text-ink")
 
   return (
     <Card as="section" aria-label={ex.name} className="flex flex-col gap-3 lg:p-5">
@@ -72,10 +77,15 @@ export const ExerciseCard = ({ ex, index, previous, dispatch, active, onEdit, on
           variant="plain"
           size="none"
           onClick={onEdit}
-          className="-mx-2 justify-between gap-3 rounded-xl px-2 py-1 text-left text-sm font-bold text-ink-2 tabular-nums"
+          className={cn(
+            "-mx-2 justify-between gap-3 rounded-xl px-2 py-1 text-left text-sm font-bold tabular-nums",
+            set.done ? "text-ink-2" : "text-ink-3",
+          )}
         >
           <span>
-            <span className="block text-xs">Set {ex.picked + 1}</span>
+            <span className="block text-xs text-ink-2">
+              Set {ex.picked + 1}, {status}
+            </span>
             {ex.unit && (
               <>
                 <span className={number}>{weight || "–"}</span> {UNIT_SHORT[ex.unit]} ×{" "}

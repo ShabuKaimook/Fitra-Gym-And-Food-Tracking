@@ -20,8 +20,9 @@ const show = (weight: string | number | null, reps: string | number) =>
   weight === null || weight === "" ? `${reps} reps` : `${weight} × ${reps}`
 
 // The exercise's sets side by side, like Home's week strip: an orange ring is a logged set, the grey pill is
-// the picked one. Under each ring, today's numbers then last session's. About four fit on a phone; the row
-// scrolls (swipe or arrows) for more, and follows the picked set.
+// the picked one. Under each ring, today's numbers then last session's. They sit in the
+// middle of the card; about four fit on a phone, and with more the row scrolls (swipe or arrows) and follows
+// the picked set.
 export const SetRail = ({ ex, previous, active, onPick }: Props) => {
   const track = useRef<HTMLDivElement>(null)
   const [edge, setEdge] = useState({ start: true, end: true })
@@ -50,6 +51,10 @@ export const SetRail = ({ ex, previous, active, onPick }: Props) => {
     else if (hidden > el.scrollLeft) el.scrollLeft = left(cells.find((c) => left(c) >= hidden)!)
   }, [ex.picked, count])
 
+  // Three or fewer leave room on a phone for a right side as wide as the labels, which puts them in the middle.
+  const few = count <= 3
+  const arrowClass = cn(arrow, edge.start && edge.end && "invisible")
+
   const step = (dir: number) => {
     const el = track.current!
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -58,12 +63,12 @@ export const SetRail = ({ ex, previous, active, onPick }: Props) => {
   }
 
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-1">
-      <div className="flex flex-col text-xs font-bold">
+    <div className="flex gap-1">
+      <div className="flex w-9 flex-none flex-col text-xs font-bold">
         <Button
           variant="plain"
           size="none"
-          className={arrow}
+          className={arrowClass}
           aria-label="Earlier sets"
           disabled={edge.start}
           onClick={() => step(-1)}
@@ -83,7 +88,10 @@ export const SetRail = ({ ex, previous, active, onPick }: Props) => {
         role="group"
         aria-label={`${ex.name} sets`}
         onScroll={update}
-        className="flex snap-x scrollbar-none overflow-x-auto overscroll-x-contain [&::-webkit-scrollbar]:hidden"
+        className={cn(
+          "flex min-w-0 flex-1 snap-x scrollbar-none overflow-x-auto overscroll-x-contain sm:gap-4 [&::-webkit-scrollbar]:hidden",
+          few && "gap-1.5",
+        )}
       >
         {ex.sets.map((set, i) => {
           const picked = i === ex.picked
@@ -100,7 +108,7 @@ export const SetRail = ({ ex, previous, active, onPick }: Props) => {
               aria-label={`Set ${i + 1}, ${today ? `logged ${today}` : "not logged"}, last session ${p ? last : "none"}`}
               onClick={() => onPick(i)}
               className={cn(
-                "min-w-1/4 flex-none snap-start flex-col justify-start rounded-xl px-1 py-2 text-xs whitespace-nowrap tabular-nums sm:min-w-20",
+                "min-w-15.5 flex-none snap-start flex-col justify-start rounded-xl px-1 py-2 text-xs whitespace-nowrap tabular-nums first:ml-auto last:mr-auto sm:min-w-20",
                 picked && "bg-line",
                 now ? "text-primary-ink" : "text-ink-2",
               )}
@@ -121,16 +129,18 @@ export const SetRail = ({ ex, previous, active, onPick }: Props) => {
           )
         })}
       </div>
-      <Button
-        variant="plain"
-        size="none"
-        className={arrow}
-        aria-label="Later sets"
-        disabled={edge.end}
-        onClick={() => step(1)}
-      >
-        <ChevronRight size={20} aria-hidden />
-      </Button>
+      <div className={cn("flex flex-none justify-end sm:w-9", few ? "w-9" : "w-5")}>
+        <Button
+          variant="plain"
+          size="none"
+          className={arrowClass}
+          aria-label="Later sets"
+          disabled={edge.end}
+          onClick={() => step(1)}
+        >
+          <ChevronRight size={20} aria-hidden />
+        </Button>
+      </div>
     </div>
   )
 }
