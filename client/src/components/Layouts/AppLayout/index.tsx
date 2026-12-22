@@ -1,3 +1,4 @@
+import { StartWorkoutProvider } from "@/components/StartWorkoutDialog/StartWorkoutProvider"
 import { useFullScreen } from "@/hooks/useFullScreen"
 import { useModalScrollLock } from "@/hooks/useModalScrollLock"
 import { useRef, useState } from "react"
@@ -20,20 +21,22 @@ export const AppLayout = () => {
   useModalScrollLock()
 
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[220px_1fr]">
-      <Sidebar />
+    <StartWorkoutProvider>
+      <div className="min-h-dvh md:grid md:grid-cols-[220px_1fr]">
+        <Sidebar />
 
-      <div className="min-w-0">
-        <TopBar setTitleSlot={setTitleSlot} />
-        <main
-          className={`mx-auto max-w-300 px-4 pt-5 md:px-8 md:pt-6 md:pb-8 ${fullScreen ? "pb-[calc(16px+env(safe-area-inset-bottom))]" : "pb-[calc(96px+env(safe-area-inset-bottom))]"}`}
-        >
-          <Outlet context={{ titleSlot } satisfies AppLayoutContext} />
-        </main>
+        <div className="min-w-0">
+          <TopBar setTitleSlot={setTitleSlot} />
+          <main
+            className={`mx-auto max-w-300 px-4 pt-5 md:px-8 md:pt-6 md:pb-8 ${fullScreen ? "pb-[calc(16px+env(safe-area-inset-bottom))]" : "pb-[calc(96px+env(safe-area-inset-bottom))]"}`}
+          >
+            <Outlet context={{ titleSlot } satisfies AppLayoutContext} />
+          </main>
+        </div>
+
+        <BottomNav onLog={() => logSheetRef.current?.showModal()} hidden={fullScreen} />
+        <LogSheet ref={logSheetRef} />
       </div>
-
-      <BottomNav onLog={() => logSheetRef.current?.showModal()} hidden={fullScreen} />
-      <LogSheet ref={logSheetRef} />
-    </div>
+    </StartWorkoutProvider>
   )
 }

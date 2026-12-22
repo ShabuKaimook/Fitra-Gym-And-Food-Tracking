@@ -2,6 +2,7 @@ import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
 import type { PlannedWorkout } from "@/services/WorkoutService/types/Workout"
 import { muted } from "@/pages/home/partials/ui"
+import { useStartWorkout } from "@/components/StartWorkoutDialog/context"
 import { Play, Timer } from "lucide-react"
 
 // How many exercises the card lists before "+3 more".
@@ -10,10 +11,20 @@ const SHOWN = 3
 // 120 → "2:00", 90 → "90s": two minutes or more reads as a clock, less as seconds (as in 1e).
 const formatRest = (s: number) => (s >= 120 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : `${s}s`)
 
+// Asks first (useStartWorkout), then opens that day's session.
+const StartButton = ({ date }: { date: string }) => {
+  const startWorkout = useStartWorkout()
+  return (
+    <Button className="flex-none" onClick={() => startWorkout(date)}>
+      <Play size={14} aria-hidden />
+      Start workout
+    </Button>
+  )
+}
+
 // Today's planned workout (1e), under the Gym page's "Today" header: a white card with the workout name,
 // Start workout and the exercises with sets, reps and rest; the same on every screen.
 // workout null = rest day: just "Rest day" and a note.
-// shortcut: Start workout does nothing yet; wire it to the workout screen once built.
 export const TodayPlanCard = ({ workout }: { workout: PlannedWorkout | null }) => {
   if (!workout) {
     return (
@@ -37,10 +48,7 @@ export const TodayPlanCard = ({ workout }: { workout: PlannedWorkout | null }) =
           )}
           <h3 className="m-0 truncate text-xl font-extrabold tracking-tight">{workout.name}</h3>
         </div>
-        <Button className="flex-none">
-          <Play size={14} aria-hidden />
-          Start workout
-        </Button>
+        <StartButton date={workout.date} />
       </div>
 
       <table className="w-full border-collapse type-body">

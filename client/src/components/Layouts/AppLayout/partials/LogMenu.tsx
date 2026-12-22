@@ -1,14 +1,15 @@
 import { ROUTE_PATHS } from "@/constants/routePaths"
 import { Bike, Droplets, Dumbbell, Moon, Plus, Scale, Utensils, type LucideIcon } from "lucide-react"
-import { useEffect, useRef } from "react"
+import { useCallback, useEffect, useRef } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { Button } from "@/components/Button"
+import { useStartWorkout } from "@/components/StartWorkoutDialog/context"
 import { useTodayWater } from "./useTodayWater"
 
 // shortcut: items without a log form yet open their module's page; link each to its form once built.
 const ITEMS: { label: string; to: string; icon: LucideIcon; key: string }[] = [
   { label: "Food", to: ROUTE_PATHS.FOOD_LOG, icon: Utensils, key: "f" },
-  { label: "Start workout", to: ROUTE_PATHS.GYM, icon: Dumbbell, key: "w" },
+  { label: "Start workout", to: ROUTE_PATHS.GYM_SESSION_TODAY, icon: Dumbbell, key: "w" },
   { label: "Cardio or steps", to: ROUTE_PATHS.ACTIVITY, icon: Bike, key: "c" },
   { label: "Body weight", to: ROUTE_PATHS.BODY, icon: Scale, key: "b" },
   { label: "Sleep", to: ROUTE_PATHS.RECOVERY, icon: Moon, key: "s" },
@@ -27,6 +28,12 @@ const waterChip = "min-h-8 rounded-full bg-water-tint px-3 text-xs font-bold tex
 export const LogMenu = () => {
   const menuRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
+  const startWorkout = useStartWorkout()
+  // Start workout asks first (or goes straight there if told not to ask today); the rest just open.
+  const open = useCallback(
+    (to: string) => (to === ROUTE_PATHS.GYM_SESSION_TODAY ? startWorkout() : navigate(to)),
+    [startWorkout, navigate],
+  )
   const { status, add, adding, addingMl } = useTodayWater()
 
   useEffect(() => {
@@ -47,12 +54,12 @@ export const LogMenu = () => {
       if (item) {
         e.preventDefault()
         menu.hidePopover()
-        navigate(item.to)
+        open(item.to)
       }
     }
     document.addEventListener("keydown", onKey)
     return () => document.removeEventListener("keydown", onKey)
-  }, [navigate])
+  }, [open])
 
   return (
     <>
@@ -79,7 +86,13 @@ export const LogMenu = () => {
             key={label}
             to={to}
             aria-keyshortcuts={key.toUpperCase()}
-            onClick={() => menuRef.current?.hidePopover()}
+            onClick={(e) => {
+              menuRef.current?.hidePopover()
+              if (to === ROUTE_PATHS.GYM_SESSION_TODAY) {
+                e.preventDefault()
+                startWorkout()
+              }
+            }}
             className="flex min-h-10 items-center gap-2.5 rounded-xl px-2.5 text-sm font-bold text-ink-2 hover:bg-surface-2 hover:text-ink"
           >
             <Icon size={16} aria-hidden />

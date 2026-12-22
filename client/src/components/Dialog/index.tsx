@@ -28,8 +28,8 @@ export const Dialog = ({ title, subtitle, onClose, children, className }: Props)
   useLayoutEffect(() => {
     if (!dialog) return
     dialog.showModal()
-    // No field: focus the dialog itself, not the first button (the close X), which would show its ring.
-    ;(dialog.querySelector<HTMLElement>("input, textarea") ?? dialog).focus()
+    // No text field (checkboxes don't count): focus the dialog itself, not the first button or checkbox, which would show its ring.
+    ;(dialog.querySelector<HTMLElement>("input:not([type=checkbox],[type=radio]), textarea") ?? dialog).focus()
   }, [dialog])
 
   // --kb = how much of the page the keyboard covers, so the phone sheet's bottom sits on top of it.
