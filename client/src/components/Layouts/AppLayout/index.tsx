@@ -1,4 +1,4 @@
-import { StartWorkoutProvider } from "@/components/StartWorkout"
+import { StartWorkoutProvider } from "@/components/StartWorkout/StartWorkoutProvider"
 import { useFullScreen } from "@/hooks/useFullScreen"
 import { useModalScrollLock } from "@/hooks/useModalScrollLock"
 import { useRef, useState } from "react"
