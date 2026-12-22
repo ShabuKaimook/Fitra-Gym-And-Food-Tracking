@@ -2,7 +2,7 @@ import { Button } from "@/components/Button"
 import { ProgressBar } from "@/components/ProgressBar"
 import { cn } from "cn"
 import type { Dispatch } from "react"
-import { formatClock, restLeft, type Rest, type SessionAction } from "../session"
+import { formatClock, restLeft, type Rest, type SessionAction } from "../utils/sessionHelper"
 
 type Props = { rest: Rest; now: number; dispatch: Dispatch<SessionAction>; className?: string }
 

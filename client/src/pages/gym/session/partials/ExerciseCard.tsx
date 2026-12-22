@@ -14,7 +14,7 @@ import {
   UNIT_SHORT,
   type SessionAction,
   type SessionExercise,
-} from "../session"
+} from "../utils/sessionHelper"
 
 type Props = {
   ex: SessionExercise

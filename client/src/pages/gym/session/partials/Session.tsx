@@ -15,7 +15,7 @@ import { FinishDialog } from "./FinishDialog"
 import { NoteDialog } from "./NoteDialog"
 import { RestCard } from "./RestCard"
 import { SessionStats } from "./SessionStats"
-import { formatElapsed, initSession, restLeft, sessionReducer, setProgress, toFinished } from "../session"
+import { formatElapsed, initSession, restLeft, sessionReducer, setProgress, toFinished } from "../utils/sessionHelper"
 
 type Props = {
   workout: PlannedWorkout

@@ -2,7 +2,7 @@ import { Card } from "@/components/Card"
 import { ProgressBar } from "@/components/ProgressBar"
 import type { PreviousSet } from "@/services/WorkoutService/types/Workout"
 import type { Dispatch } from "react"
-import type { Rest, SessionAction } from "../session"
+import type { Rest, SessionAction } from "../utils/sessionHelper"
 import { RestCard } from "./RestCard"
 
 type Props = {

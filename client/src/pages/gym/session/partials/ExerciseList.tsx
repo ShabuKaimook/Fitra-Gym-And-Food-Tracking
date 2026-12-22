@@ -3,7 +3,7 @@ import { Card } from "@/components/Card"
 import { cn } from "cn"
 import { Check, ChevronRight, Minus } from "lucide-react"
 import type { Dispatch } from "react"
-import { exerciseStatus, type SessionAction, type SessionExercise } from "../session"
+import { exerciseStatus, type SessionAction, type SessionExercise } from "../utils/sessionHelper"
 import { AddExerciseButton } from "./AddExerciseButton"
 
 type Props = {
