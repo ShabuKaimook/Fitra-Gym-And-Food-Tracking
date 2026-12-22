@@ -1,5 +1,5 @@
 import { Button } from "@/components/Button"
-import { useStartWorkout } from "@/components/StartWorkout/context"
+import { useStartWorkout } from "@/components/StartWorkoutDialog/context"
 import { Play } from "lucide-react"
 import type { PlannedWorkout } from "@/services/WorkoutService/types/Workout"
 

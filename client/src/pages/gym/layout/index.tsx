@@ -1,7 +1,7 @@
 import { Button } from "@/components/Button"
 import { DatePicker } from "@/components/DatePicker"
 import { PageHeader } from "@/components/PageHeader"
-import { useStartWorkout } from "@/components/StartWorkout/context"
+import { useStartWorkout } from "@/components/StartWorkoutDialog/context"
 import { ROUTE_PATHS } from "@/constants/routePaths"
 import { useSelectedDate } from "@/hooks/useSelectedDate"
 import { Play } from "lucide-react"

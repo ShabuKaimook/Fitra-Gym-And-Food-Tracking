@@ -3,7 +3,7 @@ import { Bike, Droplets, Dumbbell, Moon, Plus, Scale, Utensils, type LucideIcon 
 import { useCallback, useEffect, useRef } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { Button } from "@/components/Button"
-import { useStartWorkout } from "@/components/StartWorkout/context"
+import { useStartWorkout } from "@/components/StartWorkoutDialog/context"
 import { useTodayWater } from "./useTodayWater"
 
 // shortcut: items without a log form yet open their module's page; link each to its form once built.

@@ -4,7 +4,7 @@ import { ROUTE_PATHS } from "@/constants/routePaths"
 import { Bike, Droplets, Dumbbell, Footprints, Moon, Scale, Utensils, type LucideIcon } from "lucide-react"
 import { useState, type Ref } from "react"
 import { Link } from "react-router-dom"
-import { useStartWorkout } from "@/components/StartWorkout/context"
+import { useStartWorkout } from "@/components/StartWorkoutDialog/context"
 import { useTodayWater } from "./useTodayWater"
 
 // shortcut: tiles without a log form yet open their module's page; link each to its form once built.
