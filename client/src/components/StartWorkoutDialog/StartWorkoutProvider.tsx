@@ -2,7 +2,7 @@ import { ROUTE_PATHS, sessionPath } from "@/constants/routePaths"
 import { startOfToday, toDateKey, type DateKey } from "@/utils/date"
 import { useCallback, useState, type ReactNode } from "react"
 import { useNavigate } from "react-router-dom"
-import { StartWorkoutDialog } from "./StartWorkoutDialog"
+import { StartWorkoutDialog } from "."
 import { StartWorkoutContext } from "./context"
 
 // "Don't ask again today": the day it was ticked. Only this browser remembers it, which is all it needs.
