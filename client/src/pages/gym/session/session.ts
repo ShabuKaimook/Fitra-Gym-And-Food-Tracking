@@ -1,3 +1,4 @@
+import { MAX_SETS } from "@/constants/exercise"
 import type {
   Exercise,
   FinishedSession,
@@ -172,6 +173,7 @@ export const sessionReducer = (s: SessionState, a: SessionAction): SessionState 
       }
     }
     case "addSet":
+      if (s.exercises[a.ex].sets.length >= MAX_SETS) return s
       return updateExercise(s, a.ex, (ex) => {
         const sets = [...ex.sets, emptySet()]
         return { ...ex, sets, picked: nextOpenSet(sets, ex.picked) }
@@ -237,16 +239,15 @@ export const formatElapsed = (ms: number) => {
   return `${pad(Math.floor(t / 3600))}:${pad(Math.floor(t / 60) % 60)}:${pad(t % 60)}`
 }
 
-/** Sets logged, out of every set not skipped. */
-export const setProgress = (s: SessionState) => {
-  const counted = s.exercises.filter((ex) => !ex.skipped)
-  return {
-    done: counted.reduce((n, ex) => n + ex.sets.filter((x) => x.done).length, 0),
-    total: counted.reduce((n, ex) => n + ex.sets.length, 0),
-  }
-}
+export const doneSets = (ex: SessionExercise) => ex.sets.filter((x) => x.done)
 
-/** What Finish saves: only sets logged, as numbers. */
+/** Sets logged, out of every set still counted: a skipped exercise counts only the ones done before skipping. */
+export const setProgress = (s: SessionState) => ({
+  done: s.exercises.reduce((n, ex) => n + doneSets(ex).length, 0),
+  total: s.exercises.reduce((n, ex) => n + (ex.skipped ? doneSets(ex) : ex.sets).length, 0),
+})
+
+/** What Finish saves: only sets logged, as numbers, also the ones done before skipping an exercise. */
 export const toFinished = (s: SessionState, workout: PlannedWorkout, now: number): FinishedSession => ({
   date: workout.date,
   name: workout.name,
@@ -256,11 +257,10 @@ export const toFinished = (s: SessionState, workout: PlannedWorkout, now: number
     exerciseId: ex.exerciseId,
     skipped: ex.skipped,
     note: ex.note.trim(),
-    sets: ex.skipped
-      ? []
-      : ex.sets
-          .filter((x) => x.done)
-          .map((x) => ({ weight: ex.unit && x.weight !== "" ? Number(x.weight) : null, reps: Number(x.reps) || 0 })),
+    sets: doneSets(ex).map((x) => ({
+      weight: ex.unit && x.weight !== "" ? Number(x.weight) : null,
+      reps: Number(x.reps) || 0,
+    })),
   })),
 })
 

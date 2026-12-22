@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+import { MAX_SETS } from "@/constants/exercise"
 import type { Exercise, PlannedWorkout } from "@/services/WorkoutService/types/Workout"
 import {
   formatClock,
@@ -89,6 +90,11 @@ describe("add and remove set", () => {
     s = sessionReducer(s, { type: "addSet", ex: 0 })
     expect(s.exercises[0].picked).toBe(2)
   })
+  test("stops at the most sets an exercise can have", () => {
+    let s = start()
+    for (let i = 0; i < MAX_SETS + 5; i++) s = sessionReducer(s, { type: "addSet", ex: 0 })
+    expect(s.exercises[0].sets).toHaveLength(MAX_SETS)
+  })
   test("removes that set but always keeps one, and the picked set still exists", () => {
     let s = sessionReducer(start(), { type: "pickSet", ex: 0, set: 1 })
     s = sessionReducer(s, { type: "removeSet", ex: 0, set: 1 })
@@ -145,6 +151,14 @@ describe("skip, add set, progress, finish", () => {
     expect(f.exercises[0].sets).toEqual([{ weight: 60, reps: 10 }])
     expect(f.exercises[1]).toMatchObject({ skipped: true, sets: [] })
     expect(f.finishedAt - f.startedAt).toBe(8000)
+  })
+})
+
+describe("skip after some sets", () => {
+  test("the sets already done still count and are saved", () => {
+    const s = sessionReducer(sessionReducer(start(), log(0, 0)), { type: "skip", ex: 0 })
+    expect(setProgress(s)).toEqual({ done: 1, total: 2 })
+    expect(toFinished(s, workout, 9000).exercises[0]).toMatchObject({ skipped: true, sets: [{ weight: 60, reps: 10 }] })
   })
 })
 

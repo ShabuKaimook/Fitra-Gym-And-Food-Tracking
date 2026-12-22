@@ -1,12 +1,13 @@
-import { Badge } from "@/components/Badge"
 import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
 import { ExerciseThumb } from "@/components/ExerciseThumb"
+import { MAX_SETS } from "@/constants/exercise"
 import type { PreviousSet } from "@/services/WorkoutService/types/Workout"
+import { shortNumber } from "@/utils/shortNumber"
 import { cn } from "cn"
 import { Pencil, Plus } from "lucide-react"
 import type { Dispatch } from "react"
-import { formatClock, placeholderFor, UNIT_SHORT, type SessionAction, type SessionExercise } from "../session"
+import { doneSets, formatClock, placeholderFor, UNIT_SHORT, type SessionAction, type SessionExercise } from "../session"
 import { SetRail } from "./SetRail"
 
 type Props = {
@@ -21,31 +22,47 @@ type Props = {
   onNote: () => void
 }
 
+/** Dots on a skipped exercise; the rest of its sets show as +x. */
+const MAX_DOTS = 3
+
 // One exercise of the session: its target, its sets side by side, the picked set's numbers large with a pencil
-// to log or change them, Add note and Add set. Skipped, it folds to one line with Undo.
+// to log or change them, Add note and Add set. Skipped, it folds to one line with a few dots for its sets and Undo.
 export const ExerciseCard = ({ ex, index, previous, dispatch, active, onEdit, onNote }: Props) => {
-  const title = (
-    <div className="flex min-w-0 flex-1 flex-col">
-      <h2 className="m-0 truncate text-base font-extrabold tracking-tight lg:text-lg">{ex.name}</h2>
-      <span className="text-xs font-semibold text-ink-2 tabular-nums">
-        {ex.added ? "Added for today" : `Target ${ex.targetSets} × ${ex.reps}`}
-        {ex.restSeconds > 0 && `, rest ${formatClock(ex.restSeconds)}`}
-      </span>
-    </div>
+  const name = (tone?: string) => (
+    <h2 className={cn("m-0 truncate text-base font-extrabold tracking-tight lg:text-lg", tone)}>{ex.name}</h2>
   )
+  const sub = "text-xs font-semibold text-ink-2 tabular-nums"
 
   if (ex.skipped) {
+    const done = doneSets(ex).length
+    const more = ex.sets.length - MAX_DOTS
     return (
-      <Card tone="dashed" as="section" aria-label={ex.name} className="flex items-center gap-3">
-        {title}
-        <Badge>Skipped</Badge>
-        <Button variant="ghost" size="sm" onClick={() => dispatch({ type: "skip", ex: index })}>
+      <Card as="section" aria-label={ex.name} className="flex items-center gap-3 lg:px-5">
+        <div className="flex min-w-0 flex-1 flex-col">
+          {name("text-ink-2")}
+          <span className={sub}>
+            {done ? `Skipped, ${shortNumber(done)} of ${shortNumber(ex.sets.length)} done` : "Skipped today"}
+          </span>
+        </div>
+        {/* A dot per set, the ones done first and orange, then how many more. The line above says it in words. */}
+        <span className="flex flex-none items-center gap-1" aria-hidden>
+          {ex.sets.slice(0, MAX_DOTS).map((_, i) => (
+            <span key={i} className={cn("size-2.5 rounded-full", i < done ? "bg-primary" : "bg-track")} />
+          ))}
+          {more > 0 && <span className="text-xs font-extrabold text-ink-2 tabular-nums">+{shortNumber(more)}</span>}
+        </span>
+        <Button
+          variant="outline"
+          className="rounded-xl px-3.5 text-sm"
+          onClick={() => dispatch({ type: "skip", ex: index })}
+        >
           Undo
         </Button>
       </Card>
     )
   }
 
+  const full = ex.sets.length >= MAX_SETS
   const set = ex.sets[ex.picked]
   const last = previous?.[ex.picked]
   const { weight, reps } = set.done ? set : placeholderFor(ex, last)
@@ -58,7 +75,13 @@ export const ExerciseCard = ({ ex, index, previous, dispatch, active, onEdit, on
     <Card as="section" aria-label={ex.name} className="flex flex-col gap-3 lg:p-5">
       <div className="flex items-center gap-3">
         <ExerciseThumb src={ex.photo} />
-        {title}
+        <div className="flex min-w-0 flex-1 flex-col">
+          {name()}
+          <span className={sub}>
+            {ex.added ? "Added for today" : `Target ${ex.targetSets} × ${ex.reps}`}
+            {ex.restSeconds > 0 && `, rest ${formatClock(ex.restSeconds)}`}
+          </span>
+        </div>
         <Button variant="ghost" size="sm" onClick={() => dispatch({ type: "skip", ex: index })}>
           Skip
         </Button>
@@ -111,10 +134,11 @@ export const ExerciseCard = ({ ex, index, previous, dispatch, active, onEdit, on
           variant="soft"
           size="sm"
           className="flex-1 lg:flex-none"
+          disabled={full}
           onClick={() => dispatch({ type: "addSet", ex: index })}
         >
-          <Plus size={16} aria-hidden />
-          Add set
+          {!full && <Plus size={16} aria-hidden />}
+          {full ? `${MAX_SETS} sets is the most` : "Add set"}
         </Button>
       </div>
     </Card>

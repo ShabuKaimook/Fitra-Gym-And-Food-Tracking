@@ -13,3 +13,6 @@ export const RECORD_TYPE = {
   reps: "reps",
   time: "time",
 } as const
+
+/** The most sets one exercise can have, in a plan and in a workout session. */
+export const MAX_SETS = 50

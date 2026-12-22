@@ -14,7 +14,7 @@ type Props = {
 export const FinishDialog = ({ done, total, minutes, saving, onFinish, onClose }: Props) => (
   <Dialog
     title="Finish workout?"
-    subtitle={`${done} of ${total} sets done, ${minutes} min.${done < total ? " Sets not ticked off aren't saved." : ""}`}
+    subtitle={`${done} of ${total} sets done, ${minutes} min.${done < total ? " Sets not logged aren't saved." : ""}`}
     onClose={onClose}
   >
     {(close) => (
