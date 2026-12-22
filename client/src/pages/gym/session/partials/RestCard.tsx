@@ -2,7 +2,7 @@ import { Button } from "@/components/Button"
 import { cn } from "cn"
 import { Minus, Plus } from "lucide-react"
 import type { Dispatch, ReactNode } from "react"
-import { formatClock, restLeft, type Rest, type RestAsk, type SessionAction } from "../session"
+import { formatClock, restLeft, type Rest, type RestAsk, type SessionAction } from "../utils/sessionHelper"
 
 type Props = {
   /** Just logged a set: asks before starting. */

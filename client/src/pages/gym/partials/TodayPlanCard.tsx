@@ -2,7 +2,7 @@ import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
 import type { PlannedWorkout } from "@/services/WorkoutService/types/Workout"
 import { muted } from "@/pages/home/partials/ui"
-import { useStartWorkout } from "@/components/StartWorkout/context"
+import { useStartWorkout } from "@/components/StartWorkoutDialog/context"
 import { Play, Timer } from "lucide-react"
 
 // How many exercises the card lists before "+3 more".

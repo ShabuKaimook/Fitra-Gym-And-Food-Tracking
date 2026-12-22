@@ -7,7 +7,14 @@ import { shortNumber } from "@/utils/shortNumber"
 import { cn } from "cn"
 import { Pencil, Plus } from "lucide-react"
 import type { Dispatch } from "react"
-import { doneSets, formatClock, placeholderFor, UNIT_SHORT, type SessionAction, type SessionExercise } from "../session"
+import {
+  doneSets,
+  formatClock,
+  placeholderFor,
+  UNIT_SHORT,
+  type SessionAction,
+  type SessionExercise,
+} from "../utils/sessionHelper"
 import { SetRail } from "./SetRail"
 
 type Props = {

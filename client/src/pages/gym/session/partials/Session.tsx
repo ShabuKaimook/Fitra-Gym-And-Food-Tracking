@@ -1,19 +1,22 @@
 import { Button } from "@/components/Button"
-import { Card } from "@/components/Card"
-import { PageHeader } from "@/components/PageHeader"
-import { ProgressBar } from "@/components/ProgressBar"
-import { ROUTE_PATHS } from "@/constants/routePaths"
 import { ExercisePickerSheet } from "@/components/ExercisePickerSheet"
+import { PageHeader } from "@/components/PageHeader"
+import { ROUTE_PATHS } from "@/constants/routePaths"
 import { useFinishSession, usePreviousSets } from "@/hooks/queries/useGym"
 import type { Exercise, PlannedWorkout, PreviousSet } from "@/services/WorkoutService/types/Workout"
-import { cn } from "cn"
-import { Check, ChevronRight, Minus, Plus } from "lucide-react"
 import { useReducer, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
 import { useNow } from "../hooks/useNow"
+import { AddExerciseButton } from "./AddExerciseButton"
+import { ExerciseCard } from "./ExerciseCard"
+import { ExerciseList } from "./ExerciseList"
+import { FinishDialog } from "./FinishDialog"
+import { NoteDialog } from "./NoteDialog"
+import { RestCard } from "./RestCard"
+import { SessionStats } from "./SessionStats"
+import { SetDialog } from "./SetDialog"
 import {
-  exerciseStatus,
   formatElapsed,
   initSession,
   placeholderFor,
@@ -23,12 +26,7 @@ import {
   toFinished,
   UNIT_SHORT,
   type SessionAction,
-} from "../session"
-import { ExerciseCard } from "./ExerciseCard"
-import { FinishDialog } from "./FinishDialog"
-import { NoteDialog } from "./NoteDialog"
-import { RestCard } from "./RestCard"
-import { SetDialog } from "./SetDialog"
+} from "../utils/sessionHelper"
 
 type Props = {
   workout: PlannedWorkout
@@ -86,9 +84,6 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
       onNote={() => setNoteFor(i)}
     />
   )
-  const restCard = (className?: string) => (
-    <RestCard ask={state.restAsk} rest={resting} now={now} dispatch={dispatch} className={className} />
-  )
   const setDialog = ({ ex: i, set: j }: { ex: number; set: number }) => {
     const ex = state.exercises[i]
     const set = ex.sets[j]
@@ -113,13 +108,6 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
     )
   }
   const last = previous[current.exerciseId]
-  const addButton = (className?: string) => (
-    <Button variant={className ? "ghost" : "outline"} className={className} onClick={() => setPicking(true)}>
-      <Plus size={16} aria-hidden />
-      Add exercise
-    </Button>
-  )
-
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-3">
       <PageHeader
@@ -134,75 +122,39 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
       {/* Phone up to xl: every exercise, the rest timer stuck to the bottom of the screen. */}
       <div className="flex flex-col gap-3 xl:hidden">
         {state.exercises.map((_, i) => card(i))}
-        {addButton()}
-        {(state.restAsk || resting) && restCard("sticky bottom-[calc(16px+env(safe-area-inset-bottom))] shadow-float")}
+        <AddExerciseButton variant="outline" onClick={() => setPicking(true)} />
+        {(state.restAsk || resting) && (
+          <RestCard
+            ask={state.restAsk}
+            rest={resting}
+            now={now}
+            dispatch={dispatch}
+            className="sticky bottom-[calc(16px+env(safe-area-inset-bottom))] shadow-float"
+          />
+        )}
       </div>
 
       {/* xl: list | current exercise | rest and stats. */}
       <div className="hidden grid-cols-[230px_minmax(0,1fr)_270px] items-start gap-4 xl:grid">
-        <Card as="nav" aria-label="Exercises" className="flex flex-col gap-1 p-3">
-          <div className="px-2 pt-1 text-xs font-bold text-ink-2">Session</div>
-          <div className="px-2 pb-2 text-2xl font-extrabold tracking-tight tabular-nums">{elapsed}</div>
-          {state.exercises.map((ex, i) => {
-            const status = exerciseStatus(ex)
-            return (
-              <Button
-                key={ex.exerciseId + i}
-                variant="plain"
-                size="none"
-                aria-current={i === state.current ? "step" : undefined}
-                onClick={() => dispatch({ type: "select", ex: i })}
-                className={cn(
-                  "min-h-10 justify-start gap-2 rounded-xl px-2 text-left text-sm font-bold whitespace-normal",
-                  i === state.current ? "bg-primary-50 text-primary-ink" : "text-ink hover:bg-surface-2",
-                  status === "skipped" && "text-ink-3 line-through",
-                )}
-              >
-                {status === "done" ? (
-                  <Check size={15} className="flex-none text-activity" aria-label="Done" />
-                ) : i === state.current ? (
-                  <ChevronRight size={15} className="flex-none" aria-hidden />
-                ) : (
-                  <Minus size={15} className="flex-none text-ink-3" aria-hidden />
-                )}
-                {ex.name}
-              </Button>
-            )
-          })}
-          {addButton("justify-start rounded-xl px-2")}
-          <Button className="mt-3" onClick={() => setFinishing(true)}>
-            Finish workout
-          </Button>
-        </Card>
+        <ExerciseList
+          exercises={state.exercises}
+          current={state.current}
+          elapsed={elapsed}
+          dispatch={dispatch}
+          onAdd={() => setPicking(true)}
+          onFinish={() => setFinishing(true)}
+        />
 
         {card(state.current)}
 
-        <div className="flex flex-col gap-3">
-          {state.restAsk || resting ? (
-            restCard()
-          ) : (
-            <Card tone="muted" className="text-sm text-ink-2">
-              Log a set and it asks if you want to rest.
-            </Card>
-          )}
-          <Card tone="muted" className="flex flex-col gap-1">
-            <h3 className="m-0 text-sm font-extrabold">Last time</h3>
-            <p className="m-0 text-sm text-ink-2 tabular-nums">
-              {last
-                ? last.map((p) => (p.weight != null ? `${p.weight} × ${p.reps}` : `${p.reps} reps`)).join(", ")
-                : "First time doing this one"}
-            </p>
-          </Card>
-          <Card tone="muted" className="flex flex-col gap-2">
-            <div className="flex items-center justify-between text-sm">
-              <h3 className="m-0 text-sm font-extrabold">Sets</h3>
-              <b className="tabular-nums">
-                {progress.done} / {progress.total}
-              </b>
-            </div>
-            <ProgressBar value={progress.done} max={progress.total} color="var(--color-activity)" />
-          </Card>
-        </div>
+        <SessionStats
+          ask={state.restAsk}
+          rest={resting}
+          now={now}
+          dispatch={dispatch}
+          last={last}
+          progress={progress}
+        />
       </div>
 
       {editing && setDialog(editing)}

@@ -12,7 +12,7 @@ import {
   setProgress,
   toFinished,
   type SessionState,
-} from "./session"
+} from "./sessionHelper"
 
 const workout: PlannedWorkout = {
   date: "2026-11-23",

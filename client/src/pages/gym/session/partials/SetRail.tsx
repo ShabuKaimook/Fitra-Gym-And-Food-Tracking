@@ -3,7 +3,7 @@ import type { PreviousSet } from "@/services/WorkoutService/types/Workout"
 import { cn } from "cn"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import type { SessionExercise } from "../session"
+import type { SessionExercise } from "../utils/sessionHelper"
 
 type Props = {
   ex: SessionExercise
