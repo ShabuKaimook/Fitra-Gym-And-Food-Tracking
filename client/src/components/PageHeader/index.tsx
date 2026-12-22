@@ -13,8 +13,10 @@ type Props = {
   backLabel?: string
   /** Beside the title on every device. */
   children?: ReactNode
-  /** Only on phones (< md). */
+  /** Only on phones (< md), at the right edge. */
   mobileComponents?: ReactNode[]
+  /** Only on phones (< md), right after the title, e.g. a date picker, so the right edge keeps just the action. */
+  mobileTitleComponents?: ReactNode[]
   /** Only from md up, in the top bar. */
   pcComponents?: ReactNode[]
 }
@@ -30,6 +32,7 @@ export const PageHeader = ({
   backLabel = "Back",
   children,
   mobileComponents = [],
+  mobileTitleComponents = [],
   pcComponents = [],
 }: Props) => (
   <>
@@ -50,9 +53,10 @@ export const PageHeader = ({
           <ChevronLeft size={22} aria-hidden />
         </IconButton>
       )}
-      <h1 className="m-0 min-h-10 min-w-0 flex-1 truncate text-2xl leading-7.5 font-extrabold tracking-tight">
-        {title}
-      </h1>
+      <h1 className="m-0 min-h-10 min-w-0 truncate text-2xl leading-7.5 font-extrabold tracking-tight">{title}</h1>
+      {list(mobileTitleComponents)}
+      {/* Pushes children and mobileComponents to the right edge. */}
+      <div className="flex-1" />
       {children}
       {list(mobileComponents)}
     </header>

@@ -7,9 +7,9 @@ import type { Split } from "@/services/WorkoutService/types/Workout"
 import { useMemo, useState } from "react"
 import { useSplitForm } from "./hooks/useSplitForm"
 import { DayEditor } from "./partials/DayEditor"
-import { ExercisePicker } from "./partials/ExercisePicker"
+import { ExercisePicker } from "@/components/ExercisePicker"
 import { NewExerciseSheet } from "./partials/NewExerciseSheet"
-import { PickerSheet } from "./partials/PickerSheet"
+import { ExercisePickerSheet } from "@/components/ExercisePickerSheet"
 import { SplitNameField } from "./partials/SplitNameField"
 import { UpdatePlansDialog } from "./partials/UpdatePlansDialog"
 import { WeekRow } from "./partials/WeekRow"
@@ -87,7 +87,7 @@ export const SplitForm = ({ split }: { split?: Split }) => {
         </div>
       </Form>
 
-      {picking && <PickerSheet {...picker} onClose={() => setPicking(false)} />}
+      {picking && <ExercisePickerSheet {...picker} onClose={() => setPicking(false)} />}
       {creating && (
         <NewExerciseSheet
           target={picker.target}

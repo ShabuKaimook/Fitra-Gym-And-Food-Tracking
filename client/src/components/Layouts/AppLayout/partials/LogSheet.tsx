@@ -4,12 +4,13 @@ import { ROUTE_PATHS } from "@/constants/routePaths"
 import { Bike, Droplets, Dumbbell, Footprints, Moon, Scale, Utensils, type LucideIcon } from "lucide-react"
 import { useState, type Ref } from "react"
 import { Link } from "react-router-dom"
+import { useStartWorkout } from "@/components/StartWorkout/context"
 import { useTodayWater } from "./useTodayWater"
 
 // shortcut: tiles without a log form yet open their module's page; link each to its form once built.
 const TILES: { label: string; to: string; icon: LucideIcon }[] = [
   { label: "Food", to: ROUTE_PATHS.FOOD_LOG, icon: Utensils },
-  { label: "Workout", to: ROUTE_PATHS.GYM, icon: Dumbbell },
+  { label: "Workout", to: ROUTE_PATHS.GYM_SESSION_TODAY, icon: Dumbbell },
   { label: "Cardio", to: ROUTE_PATHS.ACTIVITY, icon: Bike },
   { label: "Weight", to: ROUTE_PATHS.BODY, icon: Scale },
   { label: "Sleep", to: ROUTE_PATHS.RECOVERY, icon: Moon },
@@ -40,6 +41,7 @@ const waterPlain = `${waterBtn} border border-line bg-surface-2 text-ink`
 export const LogSheet = ({ ref }: { ref: Ref<HTMLDialogElement> }) => {
   const { status, add, adding, addingMl } = useTodayWater()
   const [custom, setCustom] = useState(false)
+  const startWorkout = useStartWorkout()
 
   return (
     <dialog
@@ -66,7 +68,14 @@ export const LogSheet = ({ ref }: { ref: Ref<HTMLDialogElement> }) => {
             <Link
               key={label}
               to={to}
-              onClick={(e) => closeSheet(e.currentTarget.closest("dialog"))}
+              onClick={(e) => {
+                closeSheet(e.currentTarget.closest("dialog"))
+                // Workout asks first (or goes straight there if told not to ask today).
+                if (to === ROUTE_PATHS.GYM_SESSION_TODAY) {
+                  e.preventDefault()
+                  startWorkout()
+                }
+              }}
               className="flex h-19.5 flex-col items-center justify-center gap-1.5 rounded-2xl border border-line/80 bg-surface text-sm font-extrabold"
             >
               <span className="grid size-8.5 place-items-center rounded-xl bg-primary-50 text-primary-ink">
