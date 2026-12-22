@@ -8,7 +8,7 @@ import { useState } from "react"
 type DialogProps = { date: DateKey; onStart: (dontAskToday: boolean) => void; onClose: () => void }
 
 // Asks before a session starts, naming the workout. Mount only while open.
-export const StartDialog = ({ date, onStart, onClose }: DialogProps) => {
+export const StartWorkoutDialog = ({ date, onStart, onClose }: DialogProps) => {
   const { data: workout, isPending } = usePlannedWorkout(fromDateKey(date))
   const [dontAsk, setDontAsk] = useState(false)
   const subtitle = isPending
