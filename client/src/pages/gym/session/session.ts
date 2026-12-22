@@ -35,8 +35,8 @@ export type SessionExercise = {
 /** A running rest: when it ends (epoch ms) and how long it is in all, ±15 s included. */
 export type Rest = { endsAt: number; seconds: number }
 
-/** "Start your rest?" after logging a set: which set (0-based), and the plan's rest. */
-export type RestAsk = { set: number; seconds: number }
+/** "Start your rest?" after logging a set: which exercise and set (0-based), and the plan's rest. */
+export type RestAsk = { ex: number; set: number; seconds: number }
 
 export type SessionState = {
   startedAt: number
@@ -141,6 +141,12 @@ const nextOpenSet = (sets: SessionSet[], from: number) => {
   return from
 }
 
+/** The rest question after a set is removed: gone with its set, renumbered when an earlier one went. */
+const askAfterRemove = (ask: RestAsk | null, ex: number, set: number) => {
+  if (ask?.ex !== ex || set > ask.set) return ask
+  return set === ask.set ? null : { ...ask, set: ask.set - 1 }
+}
+
 const updateExercise = (s: SessionState, i: number, change: (ex: SessionExercise) => SessionExercise) => ({
   ...s,
   exercises: s.exercises.map((ex, j) => (j === i ? change(ex) : ex)),
@@ -161,7 +167,7 @@ export const sessionReducer = (s: SessionState, a: SessionAction): SessionState 
       return {
         ...next,
         rest: null,
-        restAsk: before.restSeconds > 0 ? { set: a.set, seconds: before.restSeconds } : null,
+        restAsk: before.restSeconds > 0 ? { ex: a.ex, set: a.set, seconds: before.restSeconds } : null,
         current: exerciseStatus(next.exercises[a.ex]) === "done" ? nextTodo(next.exercises, a.ex) : a.ex,
       }
     }
@@ -173,7 +179,8 @@ export const sessionReducer = (s: SessionState, a: SessionAction): SessionState 
     case "removeSet": {
       // Keeps one set: an exercise with none could never be done. Skip is for dropping it whole.
       if (s.exercises[a.ex].sets.length <= 1) return s
-      const next = updateExercise(s, a.ex, (ex) => {
+      const asked = { ...s, restAsk: askAfterRemove(s.restAsk, a.ex, a.set) }
+      const next = updateExercise(asked, a.ex, (ex) => {
         const sets = ex.sets.filter((_, j) => j !== a.set)
         return { ...ex, sets, picked: nextOpenSet(sets, Math.min(a.set, sets.length - 1)) }
       })

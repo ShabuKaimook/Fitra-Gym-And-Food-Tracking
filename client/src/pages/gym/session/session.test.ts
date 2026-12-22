@@ -57,7 +57,7 @@ describe("log a set", () => {
     const s = sessionReducer(start(), log(0, 0))
     expect(s.exercises[0].sets[0]).toEqual({ weight: "60", reps: "10", done: true })
     expect(s.exercises[0].picked).toBe(1)
-    expect(s.restAsk).toEqual({ set: 0, seconds: 120 })
+    expect(s.restAsk).toEqual({ ex: 0, set: 0, seconds: 120 })
     expect(s.rest).toBeNull()
   })
   test("logging out of order goes back to the set still open", () => {
@@ -95,6 +95,14 @@ describe("add and remove set", () => {
     expect(s.exercises[0].sets).toHaveLength(1)
     expect(s.exercises[0].picked).toBe(0)
     expect(sessionReducer(s, { type: "removeSet", ex: 0, set: 0 })).toBe(s)
+  })
+  test("the rest question keeps naming the set just logged, and goes when that set is removed", () => {
+    const asked = sessionReducer(sessionReducer(start(), log(0, 0)), log(0, 1))
+    const remove = (ex: number, set: number) =>
+      sessionReducer(sessionReducer(asked, { type: "addSet", ex: 1 }), { type: "removeSet", ex, set }).restAsk
+    expect(remove(0, 0)).toEqual({ ex: 0, set: 0, seconds: 120 })
+    expect(remove(0, 1)).toBeNull()
+    expect(remove(1, 0)).toEqual({ ex: 0, set: 1, seconds: 120 })
   })
   test("removing the last open set finishes the exercise and moves on", () => {
     const s = sessionReducer(sessionReducer(start(), log(0, 0)), { type: "removeSet", ex: 0, set: 1 })
