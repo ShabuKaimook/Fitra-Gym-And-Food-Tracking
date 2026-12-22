@@ -16,15 +16,19 @@ import {
   exerciseStatus,
   formatElapsed,
   initSession,
+  placeholderFor,
   restLeft,
   sessionReducer,
   setProgress,
   toFinished,
+  UNIT_SHORT,
+  type SessionAction,
 } from "../session"
 import { ExerciseCard } from "./ExerciseCard"
 import { FinishDialog } from "./FinishDialog"
 import { NoteDialog } from "./NoteDialog"
 import { RestCard } from "./RestCard"
+import { SetDialog } from "./SetDialog"
 
 type Props = {
   workout: PlannedWorkout
@@ -41,6 +45,7 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
   const [state, dispatch] = useReducer(sessionReducer, null, () => initSession(workout, library, Date.now()))
   const now = useNow()
   const [noteFor, setNoteFor] = useState<number | null>(null)
+  const [editing, setEditing] = useState<{ ex: number; set: number } | null>(null)
   const [finishing, setFinishing] = useState(false)
   const [picking, setPicking] = useState(false)
   const ids = state.exercises.map((ex) => ex.exerciseId)
@@ -69,17 +74,44 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
     </Button>
   )
   const timer = <span className="text-sm font-extrabold text-primary-ink tabular-nums">{elapsed}</span>
-  const card = (i: number, large = false) => (
+  const card = (i: number) => (
     <ExerciseCard
       key={state.exercises[i].exerciseId + i}
       ex={state.exercises[i]}
       index={i}
       previous={previous[state.exercises[i].exerciseId]}
       dispatch={dispatch}
+      active={i === state.current}
+      onEdit={() => setEditing({ ex: i, set: state.exercises[i].picked })}
       onNote={() => setNoteFor(i)}
-      large={large}
     />
   )
+  const restCard = (className?: string) => (
+    <RestCard ask={state.restAsk} rest={resting} now={now} dispatch={dispatch} className={className} />
+  )
+  const setDialog = ({ ex: i, set: j }: { ex: number; set: number }) => {
+    const ex = state.exercises[i]
+    const set = ex.sets[j]
+    const prev = previous[ex.exerciseId]?.[j]
+    const unit = ex.unit && UNIT_SHORT[ex.unit]
+    // Unmounts it at once: its close event comes late, and a quick next tap on the pencil would be lost.
+    const apply = (action: SessionAction) => {
+      dispatch(action)
+      setEditing(null)
+    }
+    return (
+      <SetDialog
+        n={j + 1}
+        last={prev && (unit && prev.weight != null ? `${prev.weight} ${unit} × ${prev.reps}` : `${prev.reps} reps`)}
+        initial={set.done ? set : placeholderFor(ex, prev)}
+        unit={unit}
+        done={set.done}
+        onLog={(numbers) => apply({ type: "logSet", ex: i, set: j, ...numbers })}
+        onRemove={ex.sets.length > 1 ? () => apply({ type: "removeSet", ex: i, set: j }) : undefined}
+        onClose={() => setEditing(null)}
+      />
+    )
+  }
   const last = previous[current.exerciseId]
   const addButton = (className?: string) => (
     <Button variant={className ? "ghost" : "outline"} className={className} onClick={() => setPicking(true)}>
@@ -103,14 +135,7 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
       <div className="flex flex-col gap-3 xl:hidden">
         {state.exercises.map((_, i) => card(i))}
         {addButton()}
-        {resting && (
-          <RestCard
-            rest={resting}
-            now={now}
-            dispatch={dispatch}
-            className="sticky bottom-[calc(8px+env(safe-area-inset-bottom))] shadow-float"
-          />
-        )}
+        {(state.restAsk || resting) && restCard("sticky bottom-[calc(16px+env(safe-area-inset-bottom))] shadow-float")}
       </div>
 
       {/* xl: list | current exercise | rest and stats. */}
@@ -150,14 +175,14 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
           </Button>
         </Card>
 
-        {card(state.current, true)}
+        {card(state.current)}
 
         <div className="flex flex-col gap-3">
-          {resting ? (
-            <RestCard rest={resting} now={now} dispatch={dispatch} />
+          {state.restAsk || resting ? (
+            restCard()
           ) : (
             <Card tone="muted" className="text-sm text-ink-2">
-              The rest timer starts when you tick off a set.
+              Log a set and it asks if you want to rest.
             </Card>
           )}
           <Card tone="muted" className="flex flex-col gap-1">
@@ -180,6 +205,7 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
         </div>
       </div>
 
+      {editing && setDialog(editing)}
       {noteFor !== null && (
         <NoteDialog
           exercise={state.exercises[noteFor].name}

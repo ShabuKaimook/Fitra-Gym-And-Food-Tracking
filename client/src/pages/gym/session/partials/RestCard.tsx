@@ -1,45 +1,87 @@
 import { Button } from "@/components/Button"
-import { ProgressBar } from "@/components/ProgressBar"
 import { cn } from "cn"
-import type { Dispatch } from "react"
-import { formatClock, restLeft, type Rest, type SessionAction } from "../session"
+import { Minus, Plus } from "lucide-react"
+import type { Dispatch, ReactNode } from "react"
+import { formatClock, restLeft, type Rest, type RestAsk, type SessionAction } from "../session"
 
-type Props = { rest: Rest; now: number; dispatch: Dispatch<SessionAction>; className?: string }
+type Props = {
+  /** Just logged a set: asks before starting. */
+  ask: RestAsk | null
+  /** Counting down. */
+  rest: Rest | null
+  now: number
+  dispatch: Dispatch<SessionAction>
+  className?: string
+}
 
-// The rest timer after a set: time left, a bar that empties, and −15 / +15 / Skip.
-export const RestCard = ({ rest, now, dispatch, className }: Props) => {
-  const left = restLeft(rest, now)
-  return (
+const button = "rounded-xl text-base"
+const step = "size-11 rounded-xl bg-canvas hover:bg-line"
+
+// Rest after a set, on one line. First it asks (Not now / Start), then it counts down with − and + (15 s each)
+// and Skip. Same box for both, so nothing jumps when the rest starts.
+export const RestCard = ({ ask, rest, now, dispatch, className }: Props) => {
+  const box = (label: string, time: ReactNode, buttons: ReactNode) => (
     <section
       aria-label="Rest timer"
-      className={cn("flex flex-col gap-2 rounded-3xl border border-primary-100 bg-primary-50 p-4", className)}
+      // Wraps where it's narrow (the xl side column): the buttons go under the time.
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-surface p-3.5",
+        className,
+      )}
     >
-      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
-        <div>
-          <div className="text-xs font-bold whitespace-nowrap text-primary-ink">
-            Rest, plan {formatClock(rest.planSeconds)}
-          </div>
-          {/* Announced only when it ends, not every second. */}
-          <div className="text-3xl leading-9 font-extrabold tracking-tight tabular-nums" aria-hidden>
-            {formatClock(left)}
-          </div>
-          <span className="sr-only" aria-live="polite">
-            {left === 0 ? "Rest over" : ""}
-          </span>
-        </div>
-        <div className="flex gap-1.5">
-          <Button variant="inverse" size="sm" onClick={() => dispatch({ type: "restAdjust", seconds: -15, now })}>
-            −15
-          </Button>
-          <Button variant="inverse" size="sm" onClick={() => dispatch({ type: "restAdjust", seconds: 15, now })}>
-            +15
-          </Button>
-          <Button variant="inverse" size="sm" onClick={() => dispatch({ type: "restSkip" })}>
-            Skip
-          </Button>
-        </div>
+      <div className="whitespace-nowrap">
+        <div className="text-sm font-bold text-ink-2">{label}</div>
+        {time}
       </div>
-      <ProgressBar value={left} max={rest.seconds} color="var(--color-primary)" trackColor="var(--color-surface)" />
+      <div className="flex gap-2">{buttons}</div>
     </section>
+  )
+  const clock = "text-4xl leading-9 font-extrabold tracking-tight text-ink tabular-nums"
+
+  if (ask)
+    return box(
+      `Set ${ask.set + 1} logged`,
+      <div className="font-bold text-ink-2">
+        <span className={clock}>{formatClock(ask.seconds)}</span> rest
+      </div>,
+      <>
+        <Button variant="outline" className={cn(button, "px-3")} onClick={() => dispatch({ type: "restSkip" })}>
+          Not now
+        </Button>
+        <Button className={button} onClick={() => dispatch({ type: "restStart", now: Date.now() })}>
+          Start
+        </Button>
+      </>,
+    )
+
+  if (!rest) return null
+  return box(
+    `Rest, ${formatClock(rest.seconds)}`,
+    <div className={clock} role="timer">
+      {formatClock(restLeft(rest, now))}
+    </div>,
+    <>
+      <Button
+        variant="plain"
+        size="none"
+        className={step}
+        aria-label="15 seconds less"
+        onClick={() => dispatch({ type: "restAdjust", seconds: -15, now })}
+      >
+        <Minus size={20} strokeWidth={3} aria-hidden />
+      </Button>
+      <Button
+        variant="plain"
+        size="none"
+        className={step}
+        aria-label="15 seconds more"
+        onClick={() => dispatch({ type: "restAdjust", seconds: 15, now })}
+      >
+        <Plus size={20} strokeWidth={3} aria-hidden />
+      </Button>
+      <Button className={button} onClick={() => dispatch({ type: "restSkip" })}>
+        Skip
+      </Button>
+    </>,
   )
 }
