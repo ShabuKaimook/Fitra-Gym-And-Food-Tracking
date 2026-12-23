@@ -34,6 +34,7 @@ export const router = createBrowserRouter([
       page(ROUTE_PATHS.SPLIT_EDIT, () => import("@/pages/gym/split/edit"), { fullScreen: true }),
       page(ROUTE_PATHS.EXERCISE_NEW, () => import("@/pages/exercise/new"), { fullScreen: true }),
       page(ROUTE_PATHS.GYM_SESSION, () => import("@/pages/gym/session"), { fullScreen: true }),
+      page(ROUTE_PATHS.HISTORY, () => import("@/pages/gym/history")),
       page(ROUTE_PATHS.FOOD_LOG, () => import("@/pages/food/log")),
       page(ROUTE_PATHS.FOOD_CREATE, () => import("@/pages/food/form"), { fullScreen: true }),
       page(ROUTE_PATHS.FOOD_EDIT, () => import("@/pages/food/form"), { fullScreen: true }),

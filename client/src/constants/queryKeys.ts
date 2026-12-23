@@ -26,6 +26,9 @@ export const QUERY_KEYS = {
   exerciseOptions: ["exercise-options"] as const,
   templates: ["templates"] as const,
   lastSession: (date: DateKey) => ["sessions", "last-before", date] as const,
+  /** Every finished workout, newest first. */
+  sessions: ["sessions", "all"] as const,
+  session: (date: DateKey) => ["sessions", "one", date] as const,
   previousSets: (exerciseIds: string[]) => ["sessions", "previous-sets", ...exerciseIds] as const,
   meals: ["meals"] as const,
   units: ["units"] as const,

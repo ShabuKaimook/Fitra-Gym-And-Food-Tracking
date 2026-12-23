@@ -23,6 +23,7 @@ import {
   formatElapsed,
   initSession,
   placeholderFor,
+  previousLabel,
   restLeft,
   sessionReducer,
   setProgress,
@@ -128,8 +129,8 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
     return (
       <SetDialog
         n={j + 1}
-        last={prev && (unit && prev.weight != null ? `${prev.weight} ${unit} × ${prev.reps}` : `${prev.reps} reps`)}
-        initial={set.done ? set : placeholderFor(ex, prev)}
+        last={prev && previousLabel(prev, unit)}
+        initial={{ ...(set.done ? set : placeholderFor(ex, prev)), rir: set.rir ?? "" }}
         unit={unit}
         done={set.done}
         onLog={(numbers) => apply({ type: "logSet", ex: i, set: j, ...numbers })}

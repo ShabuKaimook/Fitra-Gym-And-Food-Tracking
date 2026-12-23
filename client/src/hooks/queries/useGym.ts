@@ -96,6 +96,22 @@ export const useLastSession = (date: Date) => {
   })
 }
 
+// Every finished workout, newest first, without its sets.
+export const useSessions = () =>
+  useQuery({ queryKey: QUERY_KEYS.sessions, queryFn: ({ signal }) => WorkoutService.getSessions({ signal }) })
+
+// The workout done on `date`, with every set; undefined = don't fetch yet. data null = none that day.
+export const useSession = (date: Date | undefined) => {
+  const key = date ? toDateKey(date) : ""
+  return useQuery({
+    queryKey: QUERY_KEYS.session(key),
+    queryFn: ({ signal }) => WorkoutService.getSession(key, { signal }),
+    enabled: date !== undefined,
+    // Moving between days keeps the last one on screen until the new one arrives, instead of blinking.
+    placeholderData: keepPreviousData,
+  })
+}
+
 // The sets last done for each exercise, by exercise id (the workout session's Previous column).
 export const usePreviousSets = (exerciseIds: string[]) =>
   useQuery({

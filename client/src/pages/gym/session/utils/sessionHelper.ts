@@ -11,7 +11,8 @@ import type {
 // The workout session's state (1g) and every change to it, as plain functions so they can be tested
 // without React. A set's numbers stay strings, as typed; toFinished turns them into numbers.
 
-export type SessionSet = { weight: string; reps: string; done: boolean }
+/** rir: reps in reserve, "" = left out; missing on sets not logged, and in workouts saved before RIR existed. */
+export type SessionSet = { weight: string; reps: string; rir?: string; done: boolean }
 
 export type SessionExercise = {
   exerciseId: string
@@ -56,7 +57,7 @@ export type Placeholder = { weight: string; reps: string }
 export type SessionAction =
   | { type: "start"; now: number }
   | { type: "pickSet"; ex: number; set: number }
-  | { type: "logSet"; ex: number; set: number; weight: string; reps: string }
+  | { type: "logSet"; ex: number; set: number; weight: string; reps: string; rir: string }
   | { type: "addSet"; ex: number }
   | { type: "removeSet"; ex: number; set: number }
   | { type: "skip"; ex: number }
@@ -123,6 +124,10 @@ export const placeholderFor = (ex: SessionExercise, previous: PreviousSet | unde
   reps: previous ? String(previous.reps) : minReps(ex.reps),
 })
 
+/** Last session's set as the pop-up says it: "57.5 kg × 8, 2 RIR", or "8 reps". unit null = no weight. */
+export const previousLabel = ({ weight, reps, rir }: PreviousSet, unit: string | null) =>
+  (unit && weight !== null ? `${weight} ${unit} × ${reps}` : `${reps} reps`) + (rir === null ? "" : `, ${rir} RIR`)
+
 export const exerciseStatus = (ex: SessionExercise) =>
   ex.skipped
     ? EXERCISE_STATUS.skipped
@@ -139,14 +144,14 @@ const nextTodo = (exercises: SessionExercise[], from: number) => {
   return from
 }
 
-/** The first set still to do from `from` on, wrapping round to the start; `from` when all are done. */
-const nextOpenSet = (sets: SessionSet[], from: number) => {
-  for (let i = 0; i < sets.length; i++) {
-    const j = (from + i) % sets.length
-    if (!sets[j].done) return j
-  }
-  return from
+/** The first set still to do; `otherwise` when all are done. */
+const nextOpenSet = (sets: SessionSet[], otherwise: number) => {
+  const open = sets.findIndex((x) => !x.done)
+  return open === -1 ? otherwise : open
 }
+
+/** Sets are done in order: only the next one can be logged. Logged ones stay open, to correct them. */
+export const isSetLocked = (sets: SessionSet[], set: number) => !sets[set].done && set !== nextOpenSet(sets, set)
 
 /** The rest question after a set is removed: gone with its set, renumbered when an earlier one went. */
 const askAfterRemove = (ask: RestAsk | null, ex: number, set: number) => {
@@ -164,11 +169,14 @@ export const sessionReducer = (s: SessionState, a: SessionAction): SessionState 
     case "start":
       return s.startedAt ? s : { ...s, startedAt: a.now }
     case "pickSet":
+      if (isSetLocked(s.exercises[a.ex].sets, a.set)) return s
       return { ...updateExercise(s, a.ex, (ex) => ({ ...ex, picked: a.set })), current: a.ex }
     case "logSet": {
       const before = s.exercises[a.ex]
       const next = updateExercise(s, a.ex, (ex) => {
-        const sets = ex.sets.map((x, j) => (j === a.set ? { weight: a.weight, reps: a.reps, done: true } : x))
+        const sets = ex.sets.map((x, j) =>
+          j === a.set ? { weight: a.weight, reps: a.reps, rir: a.rir, done: true } : x,
+        )
         return { ...ex, sets, picked: before.sets[a.set].done ? a.set : nextOpenSet(sets, a.set) }
       })
       // Correcting a set that was already logged: nothing new was lifted, so no rest and no moving on.
@@ -262,13 +270,19 @@ export const toFinished = (s: SessionState, workout: PlannedWorkout, now: number
   name: workout.name,
   startedAt: s.startedAt,
   finishedAt: now,
+  planDay: workout.planDay,
   exercises: s.exercises.map((ex) => ({
     exerciseId: ex.exerciseId,
+    name: ex.name,
+    unit: ex.unit,
     skipped: ex.skipped,
+    added: ex.added,
     note: ex.note.trim(),
     sets: doneSets(ex).map((x) => ({
       weight: ex.unit && x.weight !== "" ? Number(x.weight) : null,
       reps: Number(x.reps) || 0,
+      // Text, so "0" (nothing left) counts as logged.
+      rir: x.rir ? Number(x.rir) : null,
     })),
   })),
 })

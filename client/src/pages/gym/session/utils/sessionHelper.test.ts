@@ -5,8 +5,10 @@ import {
   formatClock,
   formatElapsed,
   initSession,
+  isSetLocked,
   minReps,
   placeholderFor,
+  previousLabel,
   restLeft,
   sessionReducer,
   setProgress,
@@ -42,7 +44,7 @@ const lib = new Map<string, Exercise>([
   ],
 ])
 const start = (): SessionState => initSession(workout, lib, 1000)
-const log = (ex: number, set: number) => ({ type: "logSet", ex, set, weight: "60", reps: "10" }) as const
+const log = (ex: number, set: number) => ({ type: "logSet", ex, set, weight: "60", reps: "10", rir: "2" }) as const
 
 describe("initSession", () => {
   test("one empty set per planned set; the unit follows the library, kg when unknown", () => {
@@ -65,15 +67,22 @@ describe("start", () => {
 describe("log a set", () => {
   test("saves the numbers, picks the next open set and asks about rest without starting it", () => {
     const s = sessionReducer(start(), log(0, 0))
-    expect(s.exercises[0].sets[0]).toEqual({ weight: "60", reps: "10", done: true })
+    expect(s.exercises[0].sets[0]).toEqual({ weight: "60", reps: "10", rir: "2", done: true })
     expect(s.exercises[0].picked).toBe(1)
     expect(s.restAsk).toEqual({ ex: 0, set: 0, seconds: 120 })
     expect(s.rest).toBeNull()
   })
-  test("logging out of order goes back to the set still open", () => {
-    let s = sessionReducer(start(), { type: "pickSet", ex: 0, set: 1 })
-    s = sessionReducer(s, log(0, 1))
+  test("a set is locked until the one before it is logged, in its own exercise only", () => {
+    const pick = (ex: number, set: number) => ({ type: "pickSet", ex, set }) as const
+    let s = start()
+    expect(sessionReducer(s, pick(0, 1))).toBe(s)
+    expect(sessionReducer(s, pick(1, 0)).current).toBe(1)
+    s = sessionReducer(s, log(0, 0))
+    expect(isSetLocked(s.exercises[0].sets, 1)).toBe(false)
+    // Back to the logged one to correct it, then on again.
+    s = sessionReducer(s, pick(0, 0))
     expect(s.exercises[0].picked).toBe(0)
+    expect(sessionReducer(s, pick(0, 1)).exercises[0].picked).toBe(1)
   })
   test("correcting a logged set changes its numbers only", () => {
     let s = sessionReducer(start(), log(0, 0))
@@ -105,7 +114,8 @@ describe("add and remove set", () => {
     expect(s.exercises[0].sets).toHaveLength(MAX_SETS)
   })
   test("removes that set but always keeps one, and the picked set still exists", () => {
-    let s = sessionReducer(start(), { type: "pickSet", ex: 0, set: 1 })
+    let s = sessionReducer(start(), log(0, 0))
+    expect(s.exercises[0].picked).toBe(1)
     s = sessionReducer(s, { type: "removeSet", ex: 0, set: 1 })
     expect(s.exercises[0].sets).toHaveLength(1)
     expect(s.exercises[0].picked).toBe(0)
@@ -157,17 +167,47 @@ describe("skip, add set, progress, finish", () => {
     expect(setProgress(s)).toEqual({ done: 0, total: 3 })
     s = sessionReducer(s, log(0, 0))
     const f = toFinished(s, workout, 9000)
-    expect(f.exercises[0].sets).toEqual([{ weight: 60, reps: 10 }])
+    expect(f.exercises[0].sets).toEqual([{ weight: 60, reps: 10, rir: 2 }])
     expect(f.exercises[1]).toMatchObject({ skipped: true, sets: [] })
     expect(f.finishedAt - f.startedAt).toBe(8000)
   })
+})
+
+describe("RIR", () => {
+  const saved = (rir: string) =>
+    toFinished(sessionReducer(start(), { ...log(0, 0), rir }), workout, 9000).exercises[0].sets[0].rir
+  test("0 is a real answer; left out is none", () => {
+    expect(saved("0")).toBe(0)
+    expect(saved("3")).toBe(3)
+    expect(saved("")).toBeNull()
+  })
+  test("a workout started before RIR existed still saves", () => {
+    const s = sessionReducer(start(), log(0, 0))
+    delete s.exercises[0].sets[0].rir
+    expect(toFinished(s, workout, 9000).exercises[0].sets).toEqual([{ weight: 60, reps: 10, rir: null }])
+  })
+  test("last session's set in words", () => {
+    expect(previousLabel({ weight: 57.5, reps: 8, rir: 0 }, "kg")).toBe("57.5 kg × 8, 0 RIR")
+    expect(previousLabel({ weight: null, reps: 8, rir: null }, null)).toBe("8 reps")
+  })
+})
+
+test("Finish keeps each exercise's name, unit and whether it was added", () => {
+  const s = sessionReducer(start(), { type: "addExercises", exercises: [lib.get("pull-up")!] })
+  const f = toFinished(s, workout, 9000)
+  expect(f.planDay).toEqual({ week: 3, day: 1 })
+  expect(f.exercises[0]).toMatchObject({ name: "Bench press", unit: "kg", added: false })
+  expect(f.exercises[2]).toMatchObject({ name: "Pull-up", unit: null, added: true })
 })
 
 describe("skip after some sets", () => {
   test("the sets already done still count and are saved", () => {
     const s = sessionReducer(sessionReducer(start(), log(0, 0)), { type: "skip", ex: 0 })
     expect(setProgress(s)).toEqual({ done: 1, total: 2 })
-    expect(toFinished(s, workout, 9000).exercises[0]).toMatchObject({ skipped: true, sets: [{ weight: 60, reps: 10 }] })
+    expect(toFinished(s, workout, 9000).exercises[0]).toMatchObject({
+      skipped: true,
+      sets: [{ weight: 60, reps: 10, rir: 2 }],
+    })
   })
 })
 
@@ -188,6 +228,6 @@ describe("formatting", () => {
     expect(minReps("8–12")).toBe("8")
     const ex = start().exercises[0]
     expect(placeholderFor(ex, undefined)).toEqual({ weight: "", reps: "8" })
-    expect(placeholderFor(ex, { weight: 57.5, reps: 8 })).toEqual({ weight: "57.5", reps: "8" })
+    expect(placeholderFor(ex, { weight: 57.5, reps: 8, rir: 2 })).toEqual({ weight: "57.5", reps: "8" })
   })
 })

@@ -25,13 +25,13 @@ import type {
   Equipment,
   Exercise,
   ExerciseOptions,
+  LoggedExercise,
   Muscle,
   PlannedExercise,
   PlannedWorkout,
-  PreviousSet,
   Split,
   TrainingPlan,
-  WorkoutSession,
+  WorkoutLog,
   WorkoutTemplate,
 } from "./WorkoutService/types/Workout"
 
@@ -578,38 +578,88 @@ export const TEMPLATES: WorkoutTemplate[] = [
   { id: "hotel", name: "Hotel gym" },
 ]
 
-// The sets last done for some exercises (the workout session's Previous column). Others have none yet.
-export const PREVIOUS_SETS: Record<string, PreviousSet[]> = {
-  "bench-press": [
-    { weight: 60, reps: 10 },
-    { weight: 60, reps: 9 },
-    { weight: 57.5, reps: 8 },
-  ],
-  "overhead-press": [
-    { weight: 40, reps: 8 },
-    { weight: 40, reps: 7 },
-    { weight: 37.5, reps: 8 },
-  ],
-  "incline-db-press": [
-    { weight: 22, reps: 10 },
-    { weight: 22, reps: 9 },
-    { weight: 20, reps: 10 },
-  ],
-  "lateral-raise": [
-    { weight: 8, reps: 14 },
-    { weight: 8, reps: 12 },
-    { weight: 8, reps: 11 },
-  ],
-  "pull-up": [
-    { weight: null, reps: 8 },
-    { weight: null, reps: 7 },
-    { weight: null, reps: 6 },
-  ],
+// Sets as text: "60x10@3" = 60 kg, 10 reps, 3 RIR; "8@2" = no weight; no @ = RIR not logged.
+const logged = (name: string, sets: string, fewerReps = 0, extra: Partial<LoggedExercise> = {}): LoggedExercise => {
+  const { id, weightUnit } = EXERCISES.find((e) => e.name === name)!
+  return {
+    exerciseId: id,
+    name,
+    unit: weightUnit,
+    skipped: false,
+    added: false,
+    note: "",
+    sets: sets
+      .split(" ")
+      .filter(Boolean)
+      .map((text) => {
+        const [, weight, reps, rir] = text.match(/^(?:([\d.]+)x)?(\d+)(?:@(\d+))?$/)!
+        return {
+          weight: weight === undefined ? null : Number(weight),
+          reps: Number(reps) - fewerReps,
+          rir: rir === undefined ? null : Number(rir),
+        }
+      }),
+    ...extra,
+  }
 }
+const pushSets = (fewer = 0) => [
+  logged("Bench press", "60x10@3 60x9@2 57.5x8@1", fewer),
+  logged("Overhead press", "40x8@2 40x7@1 37.5x7@0", fewer),
+  logged("Incline DB press", "24x10@2 24x10@1 24x8@1", fewer),
+  logged("Lateral raise", "10x15@2 10x14@1 10x12@0", fewer),
+  logged("Triceps pushdown", "30x12@2 30x12@1 30x10", fewer),
+]
+const pullSets = (fewer = 0) => [
+  logged("Pull-up", "8@2 7@1 6@0", fewer),
+  logged("Barbell row", "60x10@2 60x9@1 60x8@1", fewer),
+  logged("Lat pulldown", "55x12@2 55x10@1 50x10@1", fewer),
+  logged("Seated cable row", "50x12@2 50x11@1 50x10@1", fewer),
+  logged("Face pull", "20x15@3 20x14@2 20x13@1", fewer),
+  logged("Biceps curl", "12x12@2 12x11@1 12x10@0", fewer),
+]
+const legSets = (fewer = 0) => [
+  logged("Back squat", "90x8@2 90x7@1 90x6@1", fewer),
+  logged("Romanian deadlift", "80x10@2 80x9@2 80x8@1", fewer),
+  logged("Leg press", "140x12@2 140x11@1 140x10@1", fewer),
+  logged("Leg curl", "40x12@2 40x11@1 40x10@0", fewer),
+  logged("Calf raise", "60x15@2 60x14@1 60x13@1 60x12@0", fewer),
+]
+const log = (
+  date: string,
+  name: string,
+  week: number,
+  day: number,
+  minutes: number,
+  exercises: LoggedExercise[],
+): WorkoutLog => ({
+  date,
+  name,
+  minutes,
+  planDay: { week, day },
+  split: "Push / Pull / Legs",
+  plan: "Hypertrophy block",
+  exercises,
+})
 
-export const SESSIONS: WorkoutSession[] = [
-  { date: "2026-11-16", name: "Pull day" },
-  { date: "2026-11-17", name: "Leg day" },
-  { date: "2026-11-19", name: "Push day" },
-  { date: "2026-11-23", name: "Push day" },
+// Every finished workout (History, last session, last time's sets).
+export const SESSIONS: WorkoutLog[] = [
+  log("2026-11-16", "Pull day", 2, 2, 52, pullSets(3)),
+  log("2026-11-17", "Leg day", 2, 3, 64, legSets(3)),
+  log("2026-11-19", "Push day", 2, 4, 57, pushSets(3)),
+  log("2026-11-23", "Push day", 3, 1, 59, pushSets(3)),
+  log("2026-12-08", "Pull day", 2, 2, 57, pullSets(2)),
+  log("2026-12-09", "Leg day", 2, 3, 66, legSets(1)),
+  log("2026-12-10", "Push day", 2, 4, 63, pushSets(2)),
+  log("2026-12-12", "Pull day", 2, 5, 58, pullSets(1)),
+  log("2026-12-14", "Push day", 3, 1, 60, pushSets(1)),
+  log("2026-12-15", "Pull day", 3, 2, 58, pullSets(1)),
+  log("2026-12-16", "Leg day", 3, 3, 68, legSets()),
+  // The one in the design: a note, an exercise added that day and one skipped.
+  log("2026-12-17", "Push day", 3, 4, 62, [
+    ...pushSets().map((e) => (e.name === "Overhead press" ? { ...e, note: "Left shoulder a bit tight" } : e)),
+    logged("Pull-up", "8@2 7@1", 0, { added: true }),
+    logged("Cable crossover", "", 0, { skipped: true }),
+  ]),
+  log("2026-12-19", "Pull day", 3, 5, 59, pullSets()),
+  log("2026-12-21", "Push day", 4, 1, 64, pushSets()),
 ]

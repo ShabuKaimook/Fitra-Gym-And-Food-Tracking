@@ -1,7 +1,8 @@
 import type { RequestOptions } from "@/types/api/RequestOptions"
 import type { DateKey } from "@/utils/date"
+import { exercisesVolume } from "@/utils/volume"
 import { lastBefore, mockRequest, onDate } from "@/utils/mockRequest"
-import { EXERCISE_OPTIONS, EXERCISES, PLANS, PREVIOUS_SETS, SESSIONS, SPLITS, TEMPLATES, WORKOUTS } from "../mockData"
+import { EXERCISE_OPTIONS, EXERCISES, PLANS, SESSIONS, SPLITS, TEMPLATES, WORKOUTS } from "../mockData"
 import { planScheduleAfter } from "./plans"
 import type {
   Exercise,
@@ -12,9 +13,20 @@ import type {
   PreviousSet,
   Split,
   TrainingPlan,
+  WorkoutLog,
   WorkoutSession,
   WorkoutTemplate,
 } from "./types/Workout"
+
+const summary = ({ date, name, minutes, exercises }: WorkoutLog): WorkoutSession => ({
+  date,
+  name,
+  minutes,
+  volume: exercisesVolume(exercises),
+})
+
+/** Newest first. */
+const newestFirst = () => [...SESSIONS].sort((a, b) => b.date.localeCompare(a.date))
 
 export const WorkoutService = {
   /** null = rest day, nothing planned. */
@@ -126,22 +138,41 @@ export const WorkoutService = {
   getTemplates: async (options?: RequestOptions): Promise<WorkoutTemplate[]> => mockRequest(TEMPLATES, options),
 
   /** The sets last done for each of these exercises, by exercise id. An exercise never done before is left out. */
-  getPreviousSets: async (exerciseIds: string[], options?: RequestOptions): Promise<Record<string, PreviousSet[]>> =>
-    mockRequest(
-      Object.fromEntries(exerciseIds.filter((id) => PREVIOUS_SETS[id]).map((id) => [id, PREVIOUS_SETS[id]])),
-      options,
-    ),
+  getPreviousSets: async (exerciseIds: string[], options?: RequestOptions): Promise<Record<string, PreviousSet[]>> => {
+    const done = newestFirst().flatMap((s) => s.exercises.filter((ex) => ex.sets.length > 0))
+    const last = exerciseIds.flatMap((id) => {
+      const ex = done.find((d) => d.exerciseId === id)
+      return ex ? [[id, ex.sets] as const] : []
+    })
+    return mockRequest(Object.fromEntries(last), options)
+  },
 
   /** Saves a finished workout session (1g). */
-  finishSession: async (session: FinishedSession): Promise<WorkoutSession> => {
-    // shortcut: in-memory mock (lost on reload) that keeps only the date and name; the API will own the sets.
-    const saved: WorkoutSession = { date: session.date, name: session.name }
-    SESSIONS.push(saved)
-    SESSIONS.sort((a, b) => a.date.localeCompare(b.date))
-    return mockRequest(saved)
+  finishSession: async ({ startedAt, finishedAt, ...session }: FinishedSession): Promise<WorkoutSession> => {
+    // shortcut: in-memory mock (lost on reload); the API will own this. One workout a day: finishing the same
+    // day again replaces it. The plan is the active one, the only plan a workout can come from.
+    const plan = session.planDay && PLANS.find((p) => p.status === "active")
+    const saved: WorkoutLog = {
+      ...session,
+      minutes: Math.round((finishedAt - startedAt) / 60000),
+      split: plan?.split ?? null,
+      plan: plan?.name ?? null,
+    }
+    const same = SESSIONS.findIndex((s) => s.date === session.date)
+    if (same === -1) SESSIONS.push(saved)
+    else SESSIONS[same] = saved
+    return mockRequest(summary(saved))
   },
+
+  /** Every finished workout, newest first, without its sets (History's list). */
+  getSessions: async (options?: RequestOptions): Promise<WorkoutSession[]> =>
+    mockRequest(newestFirst().map(summary), options),
+
+  /** The workout done on `date`, with every set; null = none that day. */
+  getSession: async (date: DateKey, options?: RequestOptions): Promise<WorkoutLog | null> =>
+    mockRequest(onDate(SESSIONS, date), options),
 
   /** The last workout finished before `date`; null = none. */
   getLastSession: async (date: DateKey, options?: RequestOptions): Promise<WorkoutSession | null> =>
-    mockRequest(lastBefore(SESSIONS, date), options),
+    mockRequest(lastBefore(SESSIONS.map(summary), date), options),
 }

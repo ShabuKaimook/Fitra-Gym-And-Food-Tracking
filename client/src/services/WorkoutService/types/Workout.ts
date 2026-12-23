@@ -121,14 +121,29 @@ export type Exercise = {
 
 export type WorkoutTemplate = { id: string; name: string }
 
-/** A finished workout. */
-export type WorkoutSession = { date: DateKey; name: string }
+/** A finished workout in a list. volume = weight × reps, over every set. */
+export type WorkoutSession = { date: DateKey; name: string; minutes: number; volume: number }
 
-/** One set as last done. weight null = the exercise records no weight (reps only). */
-export type PreviousSet = { weight: number | null; reps: number }
+/** One set as done in a session. weight null = no weight recorded (reps only).
+ * rir = reps in reserve, how many more could have been done (0 = none left); null = not logged. */
+export type SetRecord = { weight: number | null; reps: number; rir: number | null }
 
-/** One set as done in a session. weight null = no weight recorded. */
-export type SetRecord = { weight: number | null; reps: number }
+/** One set as last done. */
+export type PreviousSet = SetRecord
+
+/** One exercise as done. name and unit are copied in, so editing the exercise later doesn't change history. */
+export type LoggedExercise = {
+  exerciseId: string
+  name: string
+  /** null = it records no weight. */
+  unit: WeightUnit | null
+  skipped: boolean
+  /** Added during the workout, not from the plan. */
+  added: boolean
+  note: string
+  /** Only the sets logged. Skipping partway keeps the ones done before. */
+  sets: SetRecord[]
+}
 
 /** What finishing a workout session (1g) saves. Times are epoch milliseconds. */
 export type FinishedSession = {
@@ -136,5 +151,13 @@ export type FinishedSession = {
   name: string
   startedAt: number
   finishedAt: number
-  exercises: { exerciseId: string; skipped: boolean; note: string; sets: SetRecord[] }[]
+  planDay: PlannedWorkout["planDay"]
+  exercises: LoggedExercise[]
+}
+
+/** One finished workout with every set (History). split and plan are the names they had then; null = not from a plan. */
+export type WorkoutLog = Omit<FinishedSession, "startedAt" | "finishedAt"> & {
+  minutes: number
+  split: string | null
+  plan: string | null
 }

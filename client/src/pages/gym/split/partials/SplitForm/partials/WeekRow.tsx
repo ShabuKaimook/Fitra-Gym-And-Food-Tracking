@@ -1,12 +1,10 @@
 import { Button } from "@/components/Button"
 import type { SplitDay, SplitSchedule } from "@/services/WorkoutService/types/Workout"
 import { Card } from "@/components/Card"
+import { InfoTip } from "@/components/InfoTip"
 import { TabBar } from "@/components/TabBar"
 import { TabsContent } from "@/components/ui/tabs"
 import { WEEKDAYS } from "@/utils/date"
-import { Info } from "lucide-react"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { useRef, useState } from "react"
 import { dayLabel } from "@/pages/gym/split/split"
 
 type Props = {
@@ -28,51 +26,17 @@ const MODES: { value: SplitSchedule; label: string }[] = [
 export const WeekRow = ({ days, schedule, onSchedule, onToggle, onCount }: Props) => {
   const flexible = schedule === "flexible"
   const trainingCount = days.filter(Boolean).length
-  const [showHint, setShowHint] = useState(false)
-  const lastPointer = useRef("mouse")
-  // Open or not when the press began; null for a click with no press (keyboard Enter / Space).
-  const openOnPress = useRef<boolean | null>(null)
   return (
     // The card wraps the fieldset: a fieldset with a border would draw its legend across it.
     <Card className="p-3 lg:p-4">
       <fieldset className="m-0 flex min-w-0 flex-col border-0 p-0">
         <legend className="mb-2 flex w-full items-center p-0 text-sm font-bold text-ink-2">
           Training week
-          <Tooltip
-            open={showHint}
-            // Radix opens it on hover and focus; a tap also focuses the button, so only a mouse may open it
-            // that way. Taps toggle it in onClick. Closing (tap outside, Esc, mouse away) always goes through.
-            onOpenChange={(open) => (!open || lastPointer.current === "mouse") && setShowHint(open)}
-          >
-            <TooltipTrigger asChild>
-              <Button
-                variant="plain"
-                size="none"
-                aria-label="How the training week works"
-                onPointerEnter={(e) => (lastPointer.current = e.pointerType)}
-                onPointerDown={(e) => {
-                  lastPointer.current = e.pointerType
-                  // Radix counts this press as "outside" the open tooltip and closes it before the click,
-                  // so the click goes by what it was when the press began.
-                  openOnPress.current = showHint
-                  e.preventDefault()
-                }}
-                onClick={(e) => {
-                  e.preventDefault()
-                  setShowHint(!(openOnPress.current ?? showHint))
-                  openOnPress.current = null
-                }}
-                className={`-my-2 ml-0.5 grid size-8 place-items-center rounded-full hover:bg-surface-2 ${showHint ? "text-primary-ink" : "text-ink-3"}`}
-              >
-                <Info size={15} aria-hidden />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top">
-              {flexible
-                ? "Train on any days: do Day 1, then Day 2 and so on. It starts again each week."
-                : "Tap a day to make it rest, tap again to train"}
-            </TooltipContent>
-          </Tooltip>
+          <InfoTip label="How the training week works">
+            {flexible
+              ? "Train on any days: do Day 1, then Day 2 and so on. It starts again each week."
+              : "Tap a day to make it rest, tap again to train"}
+          </InfoTip>
           <span className="ml-auto font-medium tabular-nums">
             {trainingCount} days{flexible && " a week"}
           </span>
