@@ -1,12 +1,15 @@
 import { Button } from "@/components/Button"
-import { Card } from "@/components/Card"
+import { EXERCISE_STATUS } from "@/constants/exercise"
 import { cn } from "cn"
-import { Check, ChevronRight, Minus } from "lucide-react"
+import { Play } from "lucide-react"
 import type { Dispatch } from "react"
 import { exerciseStatus, type SessionAction, type SessionExercise } from "../utils/sessionHelper"
 import { AddExerciseButton } from "./AddExerciseButton"
 
 type Props = {
+  /** false: the button is Start, not Finish. */
+  started: boolean
+  onStart: () => void
   exercises: SessionExercise[]
   /** Index of the exercise shown in the middle column. */
   current: number
@@ -16,11 +19,14 @@ type Props = {
   onFinish: () => void
 }
 
-// The wide screen's left column: every exercise with its status, Add exercise and Finish workout.
-export const ExerciseList = ({ exercises, current, elapsed, dispatch, onAdd, onFinish }: Props) => (
-  <Card as="nav" aria-label="Exercises" className="flex flex-col gap-1 p-3">
+// The wide screen's left column: every exercise with its status dot, Add exercise and Finish workout. Picking
+// one scrolls to it.
+export const ExerciseList = ({ started, onStart, exercises, current, elapsed, dispatch, onAdd, onFinish }: Props) => (
+  <nav aria-label="Exercises" className="sticky top-20 flex flex-col gap-1">
     <div className="px-2 pt-1 text-xs font-bold text-ink-2">Session</div>
-    <div className="px-2 pb-2 text-2xl font-extrabold tracking-tight tabular-nums">{elapsed}</div>
+    <div className={cn("px-2 pb-2 text-2xl font-extrabold tracking-tight tabular-nums", !started && "text-ink-3")}>
+      {elapsed}
+    </div>
     {exercises.map((ex, i) => {
       const status = exerciseStatus(ex)
       return (
@@ -29,27 +35,38 @@ export const ExerciseList = ({ exercises, current, elapsed, dispatch, onAdd, onF
           variant="plain"
           size="none"
           aria-current={i === current ? "step" : undefined}
-          onClick={() => dispatch({ type: "select", ex: i })}
+          onClick={() => {
+            dispatch({ type: "select", ex: i })
+            const still = matchMedia("(prefers-reduced-motion: reduce)").matches
+            document.getElementById(`exercise-${i}`)?.scrollIntoView({ behavior: still ? "auto" : "smooth" })
+          }}
           className={cn(
             "min-h-10 justify-start gap-2 rounded-xl px-2 text-left text-sm font-bold whitespace-normal",
             i === current ? "bg-primary-50 text-primary-ink" : "text-ink hover:bg-surface-2",
-            status === "skipped" && "text-ink-3 line-through",
+            status === EXERCISE_STATUS.skipped && "text-ink-3 line-through",
           )}
         >
-          {status === "done" ? (
-            <Check size={15} className="flex-none text-activity" aria-label="Done" />
-          ) : i === current ? (
-            <ChevronRight size={15} className="flex-none" aria-hidden />
-          ) : (
-            <Minus size={15} className="flex-none text-ink-3" aria-hidden />
-          )}
+          {/* Solid: done. Orange ring: being done. Grey ring: still to do. */}
+          <span
+            className={cn(
+              "size-3 flex-none rounded-full border-3",
+              status === EXERCISE_STATUS.done
+                ? "border-primary bg-primary"
+                : i === current
+                  ? "border-primary"
+                  : "border-track",
+            )}
+            aria-hidden
+          />
+          {status === EXERCISE_STATUS.done && <span className="sr-only">Done:</span>}
           {ex.name}
         </Button>
       )
     })}
     <AddExerciseButton variant="ghost" className="justify-start rounded-xl px-2" onClick={onAdd} />
-    <Button className="mt-3" onClick={onFinish}>
-      Finish workout
+    <Button className="mt-3" onClick={started ? onFinish : onStart}>
+      {!started && <Play size={16} aria-hidden />}
+      {started ? "Finish workout" : "Start workout"}
     </Button>
-  </Card>
+  </nav>
 )

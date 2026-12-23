@@ -1,3 +1,4 @@
+import { MAX_SETS } from "@/constants/exercise"
 import { cn } from "cn"
 import { ExerciseThumb } from "@/components/ExerciseThumb"
 import { inputBase } from "@/components/Form"
@@ -257,7 +258,7 @@ export const TargetRow = ({ id, path, exercise, target: t, onChange, rest, open,
             value={t.sets}
             onChange={(sets) => onChange({ sets })}
             min={1}
-            max={100}
+            max={MAX_SETS}
             className="w-full"
           />
         </Cell>

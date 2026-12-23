@@ -1,3 +1,4 @@
+import { clearSavedSession } from "@/utils/savedSession"
 import { QUERY_KEYS } from "@/constants/queryKeys"
 import { WorkoutService } from "@/services/WorkoutService"
 import { toDateKey } from "@/utils/date"
@@ -110,6 +111,10 @@ export const useFinishSession = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: WorkoutService.finishSession,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["sessions"] }),
+    // Cleared here, not on the page, so it happens even if the page is left while saving.
+    onSuccess: (_, session) => {
+      clearSavedSession(session.date)
+      return queryClient.invalidateQueries({ queryKey: ["sessions"] })
+    },
   })
 }

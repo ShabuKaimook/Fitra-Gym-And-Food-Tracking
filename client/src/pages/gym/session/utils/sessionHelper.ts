@@ -1,3 +1,4 @@
+import { EXERCISE_STATUS, MAX_SETS } from "@/constants/exercise"
 import type {
   Exercise,
   FinishedSession,
@@ -8,7 +9,7 @@ import type {
 } from "@/services/WorkoutService/types/Workout"
 
 // The workout session's state (1g) and every change to it, as plain functions so they can be tested
-// without React. Inputs stay strings while typing; toFinished turns them into numbers.
+// without React. A set's numbers stay strings, as typed; toFinished turns them into numbers.
 
 export type SessionSet = { weight: string; reps: string; done: boolean }
 
@@ -24,6 +25,8 @@ export type SessionExercise = {
   unit: WeightUnit | null
   photo?: string
   sets: SessionSet[]
+  /** The set picked in the rail: the one the card shows large. */
+  picked: number
   skipped: boolean
   note: string
   /** Added during the session (Add exercise), not from the plan: no target. */
@@ -31,26 +34,34 @@ export type SessionExercise = {
 }
 
 /** A running rest: when it ends (epoch ms) and how long it is in all, ±15 s included. */
-export type Rest = { endsAt: number; seconds: number; planSeconds: number }
+export type Rest = { endsAt: number; seconds: number }
+
+/** "Start your rest?" after logging a set: which exercise and set (0-based), and the plan's rest. */
+export type RestAsk = { ex: number; set: number; seconds: number }
 
 export type SessionState = {
+  /** 0 until Start is pressed. */
   startedAt: number
   exercises: SessionExercise[]
+  /** Only ever one of these two: asking, then resting once Start is pressed. */
+  restAsk: RestAsk | null
   rest: Rest | null
-  /** The exercise shown in the middle column on wide screens. */
+  /** The exercise being done: highlighted in the list and on its name. */
   current: number
 }
 
-/** What a set shows greyed out before anything is typed: last time's numbers, else the low end of the target. */
+/** What a set starts from before it's logged: last time's numbers, else the low end of the target. */
 export type Placeholder = { weight: string; reps: string }
 
 export type SessionAction =
-  | { type: "edit"; ex: number; set: number; field: "weight" | "reps"; value: string }
-  | { type: "toggle"; ex: number; set: number; now: number; placeholder: Placeholder }
+  | { type: "start"; now: number }
+  | { type: "pickSet"; ex: number; set: number }
+  | { type: "logSet"; ex: number; set: number; weight: string; reps: string }
   | { type: "addSet"; ex: number }
   | { type: "removeSet"; ex: number; set: number }
   | { type: "skip"; ex: number }
   | { type: "note"; ex: number; note: string }
+  | { type: "restStart"; now: number }
   | { type: "restAdjust"; seconds: number; now: number }
   | { type: "restSkip" }
   | { type: "select"; ex: number }
@@ -60,6 +71,7 @@ const emptySet = (): SessionSet => ({ weight: "", reps: "", done: false })
 
 export const initSession = (workout: PlannedWorkout, library: Map<string, Exercise>, now: number): SessionState => ({
   startedAt: now,
+  restAsk: null,
   rest: null,
   current: 0,
   exercises: workout.exercises.map((p) => {
@@ -75,6 +87,7 @@ export const initSession = (workout: PlannedWorkout, library: Map<string, Exerci
       unit: record === "weight-reps" ? (ex?.weightUnit ?? "kg") : null,
       photo: ex?.photo,
       sets: Array.from({ length: p.sets }, emptySet),
+      picked: 0,
       skipped: false,
       note: "",
       added: false,
@@ -96,6 +109,7 @@ const fromLibrary = (ex: Exercise): SessionExercise => ({
   unit: ex.record === "weight-reps" ? (ex.weightUnit ?? "kg") : null,
   photo: ex.photo,
   sets: Array.from({ length: ADDED_SETS }, emptySet),
+  picked: 0,
   skipped: false,
   note: "",
   added: true,
@@ -110,15 +124,34 @@ export const placeholderFor = (ex: SessionExercise, previous: PreviousSet | unde
 })
 
 export const exerciseStatus = (ex: SessionExercise) =>
-  ex.skipped ? "skipped" : ex.sets.length > 0 && ex.sets.every((s) => s.done) ? "done" : "todo"
+  ex.skipped
+    ? EXERCISE_STATUS.skipped
+    : ex.sets.length > 0 && ex.sets.every((s) => s.done)
+      ? EXERCISE_STATUS.done
+      : EXERCISE_STATUS.todo
 
 /** The first exercise after `from` still to do, else `from`. */
 const nextTodo = (exercises: SessionExercise[], from: number) => {
   for (let i = 1; i <= exercises.length; i++) {
     const j = (from + i) % exercises.length
-    if (exerciseStatus(exercises[j]) === "todo") return j
+    if (exerciseStatus(exercises[j]) === EXERCISE_STATUS.todo) return j
   }
   return from
+}
+
+/** The first set still to do from `from` on, wrapping round to the start; `from` when all are done. */
+const nextOpenSet = (sets: SessionSet[], from: number) => {
+  for (let i = 0; i < sets.length; i++) {
+    const j = (from + i) % sets.length
+    if (!sets[j].done) return j
+  }
+  return from
+}
+
+/** The rest question after a set is removed: gone with its set, renumbered when an earlier one went. */
+const askAfterRemove = (ask: RestAsk | null, ex: number, set: number) => {
+  if (ask?.ex !== ex || set > ask.set) return ask
+  return set === ask.set ? null : { ...ask, set: ask.set - 1 }
 }
 
 const updateExercise = (s: SessionState, i: number, change: (ex: SessionExercise) => SessionExercise) => ({
@@ -128,42 +161,42 @@ const updateExercise = (s: SessionState, i: number, change: (ex: SessionExercise
 
 export const sessionReducer = (s: SessionState, a: SessionAction): SessionState => {
   switch (a.type) {
-    case "edit":
-      return updateExercise(s, a.ex, (ex) => ({
-        ...ex,
-        sets: ex.sets.map((set, j) => (j === a.set ? { ...set, [a.field]: a.value } : set)),
-      }))
-    case "toggle": {
-      const set = s.exercises[a.ex].sets[a.set]
-      const done = !set.done
-      const next = updateExercise(s, a.ex, (ex) => ({
-        ...ex,
-        // Ticking an untouched set takes the greyed-out numbers, as most people repeat last time.
-        sets: ex.sets.map((x, j) =>
-          j !== a.set
-            ? x
-            : done
-              ? { weight: x.weight || a.placeholder.weight, reps: x.reps || a.placeholder.reps, done }
-              : { ...x, done },
-        ),
-      }))
-      if (!done) return next
-      const plan = s.exercises[a.ex].restSeconds
-      const finished = exerciseStatus(next.exercises[a.ex]) === "done"
+    case "start":
+      return s.startedAt ? s : { ...s, startedAt: a.now }
+    case "pickSet":
+      return { ...updateExercise(s, a.ex, (ex) => ({ ...ex, picked: a.set })), current: a.ex }
+    case "logSet": {
+      const before = s.exercises[a.ex]
+      const next = updateExercise(s, a.ex, (ex) => {
+        const sets = ex.sets.map((x, j) => (j === a.set ? { weight: a.weight, reps: a.reps, done: true } : x))
+        return { ...ex, sets, picked: before.sets[a.set].done ? a.set : nextOpenSet(sets, a.set) }
+      })
+      // Correcting a set that was already logged: nothing new was lifted, so no rest and no moving on.
+      if (before.sets[a.set].done) return next
       return {
         ...next,
-        rest: plan > 0 ? { endsAt: a.now + plan * 1000, seconds: plan, planSeconds: plan } : null,
-        current: finished ? nextTodo(next.exercises, a.ex) : a.ex,
+        rest: null,
+        restAsk: before.restSeconds > 0 ? { ex: a.ex, set: a.set, seconds: before.restSeconds } : null,
+        current: exerciseStatus(next.exercises[a.ex]) === EXERCISE_STATUS.done ? nextTodo(next.exercises, a.ex) : a.ex,
       }
     }
     case "addSet":
-      return updateExercise(s, a.ex, (ex) => ({ ...ex, sets: [...ex.sets, emptySet()] }))
+      if (s.exercises[a.ex].sets.length >= MAX_SETS) return s
+      return updateExercise(s, a.ex, (ex) => {
+        const sets = [...ex.sets, emptySet()]
+        return { ...ex, sets, picked: nextOpenSet(sets, ex.picked) }
+      })
     case "removeSet": {
       // Keeps one set: an exercise with none could never be done. Skip is for dropping it whole.
       if (s.exercises[a.ex].sets.length <= 1) return s
-      const next = updateExercise(s, a.ex, (ex) => ({ ...ex, sets: ex.sets.filter((_, j) => j !== a.set) }))
-      // Removing the last open set finishes the exercise, so move on as ticking it would.
-      return exerciseStatus(next.exercises[a.ex]) === "done" && exerciseStatus(s.exercises[a.ex]) !== "done"
+      const asked = { ...s, restAsk: askAfterRemove(s.restAsk, a.ex, a.set) }
+      const next = updateExercise(asked, a.ex, (ex) => {
+        const sets = ex.sets.filter((_, j) => j !== a.set)
+        return { ...ex, sets, picked: nextOpenSet(sets, Math.min(a.set, sets.length - 1)) }
+      })
+      // Removing the last open set finishes the exercise, so move on as logging it would.
+      return exerciseStatus(next.exercises[a.ex]) === EXERCISE_STATUS.done &&
+        exerciseStatus(s.exercises[a.ex]) !== EXERCISE_STATUS.done
         ? { ...next, current: nextTodo(next.exercises, a.ex) }
         : next
     }
@@ -173,6 +206,14 @@ export const sessionReducer = (s: SessionState, a: SessionAction): SessionState 
     }
     case "note":
       return updateExercise(s, a.ex, (ex) => ({ ...ex, note: a.note }))
+    case "restStart":
+      return s.restAsk
+        ? {
+            ...s,
+            restAsk: null,
+            rest: { endsAt: a.now + s.restAsk.seconds * 1000, seconds: s.restAsk.seconds },
+          }
+        : s
     case "restAdjust": {
       if (!s.rest) return s
       const endsAt = s.rest.endsAt + a.seconds * 1000
@@ -181,7 +222,7 @@ export const sessionReducer = (s: SessionState, a: SessionAction): SessionState 
       return { ...s, rest: { ...s.rest, endsAt, seconds: s.rest.seconds + a.seconds } }
     }
     case "restSkip":
-      return { ...s, rest: null }
+      return { ...s, restAsk: null, rest: null }
     case "select":
       return { ...s, current: a.ex }
     case "addExercises":
@@ -192,9 +233,10 @@ export const sessionReducer = (s: SessionState, a: SessionAction): SessionState 
   }
 }
 
-/** Whole seconds of rest left, 0 once it's over. */
+/** Whole seconds of rest left, 0 once it's over. Capped at the whole rest: the screen's clock runs a little
+ * behind, so a new 2:00 rest would otherwise flash 2:01. */
 export const restLeft = (rest: Rest | null, now: number) =>
-  rest ? Math.max(0, Math.ceil((rest.endsAt - now) / 1000)) : 0
+  rest ? Math.min(rest.seconds, Math.max(0, Math.ceil((rest.endsAt - now) / 1000))) : 0
 
 /** 84 → "1:24". */
 export const formatClock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
@@ -206,16 +248,15 @@ export const formatElapsed = (ms: number) => {
   return `${pad(Math.floor(t / 3600))}:${pad(Math.floor(t / 60) % 60)}:${pad(t % 60)}`
 }
 
-/** Sets ticked off, out of every set not skipped. */
-export const setProgress = (s: SessionState) => {
-  const counted = s.exercises.filter((ex) => !ex.skipped)
-  return {
-    done: counted.reduce((n, ex) => n + ex.sets.filter((x) => x.done).length, 0),
-    total: counted.reduce((n, ex) => n + ex.sets.length, 0),
-  }
-}
+export const doneSets = (ex: SessionExercise) => ex.sets.filter((x) => x.done)
 
-/** What Finish saves: only sets ticked off, as numbers. */
+/** Sets logged, out of every set still counted: a skipped exercise counts only the ones done before skipping. */
+export const setProgress = (s: SessionState) => ({
+  done: s.exercises.reduce((n, ex) => n + doneSets(ex).length, 0),
+  total: s.exercises.reduce((n, ex) => n + (ex.skipped ? doneSets(ex) : ex.sets).length, 0),
+})
+
+/** What Finish saves: only sets logged, as numbers, also the ones done before skipping an exercise. */
 export const toFinished = (s: SessionState, workout: PlannedWorkout, now: number): FinishedSession => ({
   date: workout.date,
   name: workout.name,
@@ -225,14 +266,12 @@ export const toFinished = (s: SessionState, workout: PlannedWorkout, now: number
     exerciseId: ex.exerciseId,
     skipped: ex.skipped,
     note: ex.note.trim(),
-    sets: ex.skipped
-      ? []
-      : ex.sets
-          .filter((x) => x.done)
-          .map((x) => ({ weight: ex.unit && x.weight !== "" ? Number(x.weight) : null, reps: Number(x.reps) || 0 })),
+    sets: doneSets(ex).map((x) => ({
+      weight: ex.unit && x.weight !== "" ? Number(x.weight) : null,
+      reps: Number(x.reps) || 0,
+    })),
   })),
 })
 
-export const UNIT_LABEL: Record<WeightUnit, string> = { kg: "kg (kilograms)", lb: "lb (pounds)", level: "pin level" }
-/** The Weight column's short unit: "kg", "lb", "level". */
+/** The unit beside a weight: "kg", "lb", "level". */
 export const UNIT_SHORT: Record<WeightUnit, string> = { kg: "kg", lb: "lb", level: "level" }

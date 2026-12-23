@@ -6,12 +6,20 @@ const SCROLL_KEYS = new Set([" ", "ArrowUp", "ArrowDown", "PageUp", "PageDown", 
 // wheel/trackpad, finger drags (iOS, including panning while the keyboard is up) and scroll keys.
 // No styles change, so the layout never moves. Don't use overflow: hidden (Firefox drops the sticky
 // sidebar and top bar) or position: fixed on the body (breaks sticky everywhere).
+// iOS still scrolls the page itself, to make room for the keyboard, and leaves it there: so once the dialog
+// closes, the page goes back to where it was.
 // Watches the DOM, so every dialog is covered without each one opting in.
 export const useModalScrollLock = () => {
   useEffect(() => {
     let locked = false
+    let opened = { path: "", top: 0 }
     const sync = () => {
-      locked = document.querySelector("dialog[open]") !== null
+      const open = document.querySelector("dialog[open]") !== null
+      if (open === locked) return
+      locked = open
+      if (open) opened = { path: location.pathname, top: window.scrollY }
+      // Not after moving to another page, which starts at its own place.
+      else if (location.pathname === opened.path) window.scrollTo(0, opened.top)
     }
 
     // A list that scrolls inside an open dialog marks itself data-scroll-area (e.g. the exercise picker);

@@ -1,0 +1,116 @@
+import { Button } from "@/components/Button"
+import { Dialog } from "@/components/Dialog"
+import { Field, input } from "@/components/Form"
+import { useInlineValidation } from "@/hooks/useInlineValidation"
+import { capAtMax, numbersOnly } from "@/utils/numbersOnly"
+import { cn } from "cn"
+import { Trash2 } from "lucide-react"
+import { useState, type ComponentProps } from "react"
+
+type Numbers = { weight: string; reps: string }
+
+type Props = {
+  /** 1-based, as shown. */
+  n: number
+  /** Last session's numbers for this set, e.g. "57.5 kg × 8"; none the first time. */
+  last?: string
+  /** What the fields start with: the logged numbers, else last session's. */
+  initial: Numbers
+  /** null = it records no weight, so only reps are asked. */
+  unit: string | null
+  /** Already logged: this corrects it. */
+  done: boolean
+  onLog: (numbers: Numbers) => void
+  /** Left out for an exercise's only set. */
+  onRemove?: () => void
+  onClose: () => void
+}
+
+type NumberInputProps = Omit<ComponentProps<"input">, "onChange"> & { unit: string; onValue: (value: string) => void }
+
+// Number field with its unit inside, at the right.
+const NumberInput = ({ unit, onValue, ...props }: NumberInputProps) => (
+  <span className="relative flex-1">
+    <input
+      {...props}
+      type="number"
+      required
+      onBeforeInput={numbersOnly}
+      onChange={capAtMax((e) => onValue(e.target.value))}
+      // The numbers are usually changed, not added to: typing replaces them.
+      onFocus={(e) => e.target.select()}
+      className={cn(input, "h-13 pr-14 text-xl font-extrabold")}
+    />
+    <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-ink-2">{unit}</span>
+  </span>
+)
+
+// One set's weight and reps (the pencil in ExerciseCard). Log set saves them and marks the set done. Mount
+// only while open.
+export const SetDialog = ({ n, last, initial, unit, done, onLog, onRemove, onClose }: Props) => {
+  const [weight, setWeight] = useState(initial.weight)
+  const [reps, setReps] = useState(initial.reps)
+  const { attach, message, clear } = useInlineValidation()
+  return (
+    <Dialog title={`Set ${n}`} subtitle={last ? `Last session ${last}` : "First time doing this set"} onClose={onClose}>
+      {(close) => (
+        <form
+          ref={attach}
+          className="flex flex-col gap-4"
+          onInput={clear}
+          onSubmit={(e) => {
+            e.preventDefault()
+            onLog({ weight: unit ? weight : "", reps })
+            close()
+          }}
+        >
+          <div className="flex gap-3 *:min-w-0 *:flex-1">
+            {unit && (
+              <Field label="Weight">
+                <NumberInput
+                  unit={unit}
+                  inputMode="decimal"
+                  min={0}
+                  max={1000}
+                  step="any"
+                  value={weight}
+                  onValue={setWeight}
+                />
+              </Field>
+            )}
+            <Field label="Reps">
+              <NumberInput unit="reps" inputMode="numeric" min={1} max={999} value={reps} onValue={setReps} />
+            </Field>
+          </div>
+
+          {message && (
+            <p role="alert" className="m-0 text-sm font-bold text-danger">
+              {message}
+            </p>
+          )}
+
+          {onRemove && (
+            <Button
+              variant="ghost"
+              className="-ml-2 self-start px-2 text-ink-2 hover:bg-surface-2"
+              onClick={() => {
+                onRemove()
+                close()
+              }}
+            >
+              <Trash2 size={18} aria-hidden />
+              Remove set
+            </Button>
+          )}
+
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="outline" onClick={close}>
+              Cancel
+            </Button>
+            <Button type="submit">{done ? "Save set" : "Log set"}</Button>
+          </div>
+        </form>
+      )}
+    </Dialog>
+  )
+}
