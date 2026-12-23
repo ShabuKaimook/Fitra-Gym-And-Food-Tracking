@@ -4,7 +4,8 @@ import { cn } from "cn"
 import { Tabs as TabsPrimitive } from "radix-ui"
 
 // shadcn/ui Tabs (npx shadcn add tabs), plus a Fitra "outline" variant, the default here: bordered white
-// tabs side by side, the picked one solid orange, no shadow (like DayTabs). "default" and "line" are shadcn's.
+// tabs side by side, the picked one solid orange, no shadow (like DayTabs). One font weight, picked or not, so no
+// tab changes width. "default" and "line" are shadcn's.
 
 function Tabs({ className, orientation = "horizontal", ...props }: React.ComponentProps<typeof TabsPrimitive.Root>) {
   return (
@@ -57,7 +58,7 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
         "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all outline-none group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 dark:text-muted-foreground group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
         "data-active:bg-background data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground",
-        "group-data-[variant=outline]/tabs-list:h-auto group-data-[variant=outline]/tabs-list:min-h-11 group-data-[variant=outline]/tabs-list:cursor-pointer group-data-[variant=outline]/tabs-list:rounded-2xl group-data-[variant=outline]/tabs-list:border-line group-data-[variant=outline]/tabs-list:bg-surface group-data-[variant=outline]/tabs-list:px-4 group-data-[variant=outline]/tabs-list:font-bold group-data-[variant=outline]/tabs-list:text-ink-2 group-data-[variant=outline]/tabs-list:data-active:border-primary group-data-[variant=outline]/tabs-list:data-active:bg-primary group-data-[variant=outline]/tabs-list:data-active:font-extrabold group-data-[variant=outline]/tabs-list:data-active:text-on-primary",
+        "group-data-[variant=outline]/tabs-list:h-auto group-data-[variant=outline]/tabs-list:min-h-11 group-data-[variant=outline]/tabs-list:cursor-pointer group-data-[variant=outline]/tabs-list:rounded-2xl group-data-[variant=outline]/tabs-list:border-line group-data-[variant=outline]/tabs-list:bg-surface group-data-[variant=outline]/tabs-list:px-4 group-data-[variant=outline]/tabs-list:font-extrabold group-data-[variant=outline]/tabs-list:text-ink-2 group-data-[variant=outline]/tabs-list:data-active:border-primary group-data-[variant=outline]/tabs-list:data-active:bg-primary group-data-[variant=outline]/tabs-list:data-active:text-on-primary",
         "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
         className,
       )}
