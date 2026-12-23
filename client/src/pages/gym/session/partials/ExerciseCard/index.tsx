@@ -124,7 +124,7 @@ export const ExerciseCard = ({ ex, index, previous, dispatch, active, onEdit, on
             set.done ? "text-ink-2" : "text-ink-3",
           )}
         >
-          <span>
+          <span className="min-w-0">
             <span className="block text-xs text-ink-2">
               Set {ex.picked + 1}, {status}
             </span>
@@ -134,6 +134,12 @@ export const ExerciseCard = ({ ex, index, previous, dispatch, active, onEdit, on
               </>
             )}
             <span className={number}>{reps || "–"}</span> reps
+            {/* RIR is text here, so "0" (nothing left) still shows. */}
+            {set.done && set.rir && (
+              <span className="ml-3 inline-block rounded-full bg-canvas px-2.5 py-0.5 align-[3px] font-extrabold text-ink">
+                {set.rir} RIR
+              </span>
+            )}
           </span>
           <span className="grid size-11 flex-none place-items-center text-primary-ink">
             <Pencil size={20} aria-hidden />

@@ -6,12 +6,14 @@ import { Button } from "@/components/Button"
 import { ProgressRing } from "../ProgressRing"
 
 // The caller owns the selected date; this component only shows it and reports taps.
-// Each day's ring is calories eaten vs target, fetched here for every loaded week.
+// Each day's ring is calories eaten vs target, fetched here for every loaded week, unless the page says what fills it.
 type Props = {
   date: Date
   /** Days after this are future: disabled, empty ring. */
   today: Date
   onSelect: (d: Date) => void
+  /** How full a day's ring is, 0 to 1, e.g. 1 = a workout that day. Default: its calories. */
+  progressOf?: (d: Date) => number
 }
 
 const arrow = "grid h-11 w-6 place-items-center text-ink-2 hover:enabled:text-ink disabled:text-line"
@@ -30,7 +32,7 @@ const weekWidth = (el: HTMLElement) => (el.firstElementChild as HTMLElement).off
 //
 // Weeks are identified by "ago": 0 = this week, 1 = last week, …
 // They render oldest first, so the week at index i has ago = count - 1 - i.
-export const WeekStrip = ({ date, today, onSelect }: Props) => {
+export const WeekStrip = ({ date, today, onSelect, progressOf }: Props) => {
   const track = useRef<HTMLDivElement>(null)
   const prevWidth = useRef(0) // track width before the last render, for effect ①
   const thisMonday = mondayOf(today)
@@ -44,8 +46,8 @@ export const WeekStrip = ({ date, today, onSelect }: Props) => {
 
   // Calories for every loaded week (oldest Monday → this Sunday). keepPrevious: when older weeks
   // load, the rings on screen keep their data until the bigger range arrives instead of blanking.
-  const calories = useCalories(mondays[0], addDays(thisMonday, 6), { keepPrevious: true })
-  const progressOf = (d: Date) => {
+  const calories = useCalories(mondays[0], addDays(thisMonday, 6), { keepPrevious: true, enabled: !progressOf })
+  const caloriesOf = (d: Date) => {
     const c = calories.data?.byDay.get(toDateKey(d))
     return c ? c.eaten / c.target : 0
   }
@@ -170,7 +172,7 @@ export const WeekStrip = ({ date, today, onSelect }: Props) => {
                   {/* The light disc behind the letter keeps it readable on the grey selected pill. */}
                   <ProgressRing
                     className="aspect-square min-h-0 w-full max-w-10 text-sm leading-none"
-                    value={future ? 0 : progressOf(d)}
+                    value={future ? 0 : (progressOf ?? caloriesOf)(d)}
                     max={1}
                     color="var(--color-primary)"
                     trackColor="var(--color-track)"

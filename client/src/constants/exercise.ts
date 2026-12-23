@@ -17,6 +17,9 @@ export const RECORD_TYPE = {
 /** The most sets one exercise can have, in a plan and in a workout session. */
 export const MAX_SETS = 50
 
+/** The most reps in reserve a set can record: past this nobody can tell. */
+export const MAX_RIR = 10
+
 /** Where an exercise stands in a workout session. */
 export const EXERCISE_STATUS = {
   todo: "todo",

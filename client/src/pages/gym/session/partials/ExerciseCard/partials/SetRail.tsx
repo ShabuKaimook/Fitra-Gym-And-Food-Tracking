@@ -51,6 +51,9 @@ export const SetRail = ({ ex, previous, active, onPick }: Props) => {
     else if (hidden > el.scrollLeft) el.scrollLeft = left(cells.find((c) => left(c) >= hidden)!)
   }, [ex.picked, count])
 
+  // Each logged set's RIR gets its own line under today's numbers, once any set of the exercise has one.
+  const hasRir = ex.sets.some((s) => s.done && s.rir)
+
   // Three or fewer leave room on a phone for a right side as wide as the labels, which puts them in the middle.
   const few = count <= 3
   const arrowClass = cn(arrow, edge.start && edge.end && "invisible")
@@ -79,6 +82,7 @@ export const SetRail = ({ ex, previous, active, onPick }: Props) => {
         <span className="leading-5" aria-hidden>
           Today
         </span>
+        {hasRir && <span className="h-5" aria-hidden />}
         <span className="text-ink-2" aria-hidden>
           Last
         </span>
@@ -99,13 +103,14 @@ export const SetRail = ({ ex, previous, active, onPick }: Props) => {
           const p = previous?.[i]
           const last = p ? show(ex.unit && p.weight, p.reps) : "–"
           const today = set.done ? show(ex.unit && set.weight, set.reps) : null
+          const rir = set.done && set.rir ? `${set.rir} RIR` : ""
           return (
             <Button
               key={i}
               variant="plain"
               size="none"
               aria-pressed={picked}
-              aria-label={`Set ${i + 1}, ${today ? `logged ${today}` : "not logged"}, last session ${p ? last : "none"}`}
+              aria-label={`Set ${i + 1}, ${today ? `logged ${today}${rir && `, ${rir}`}` : "not logged"}, last session ${p ? last : "none"}`}
               onClick={() => onPick(i)}
               className={cn(
                 "min-w-15.5 flex-none snap-start flex-col justify-start rounded-xl px-1 py-2 text-xs whitespace-nowrap tabular-nums first:ml-auto last:mr-auto sm:min-w-20",
@@ -124,6 +129,7 @@ export const SetRail = ({ ex, previous, active, onPick }: Props) => {
               <span className={cn("leading-5 font-extrabold", set.done && "text-ink")}>
                 {today ?? (now ? "Now" : "–")}
               </span>
+              {hasRir && <span className="h-5 leading-5 font-extrabold text-ink">{rir}</span>}
               <span className="text-ink-2">{last}</span>
             </Button>
           )

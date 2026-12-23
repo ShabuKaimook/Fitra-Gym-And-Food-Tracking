@@ -13,12 +13,13 @@ export const summarizeCalories = (days: DailyCalories[]) => ({
 })
 
 // Calories from `from` to `to` (inclusive; one day if `to` is left out): the range total plus each day.
-// keepPrevious: while a new range loads, keep showing the old one (e.g. week rings) instead of nothing.
-export const useCalories = (from: Date, to: Date = from, { keepPrevious = false } = {}) => {
+// enabled false: don't fetch. keepPrevious: while a new range loads, keep showing the old one (e.g. week rings) instead of nothing.
+export const useCalories = (from: Date, to: Date = from, { keepPrevious = false, enabled = true } = {}) => {
   const [f, t] = [toDateKey(from), toDateKey(to)]
   return useQuery({
     queryKey: QUERY_KEYS.calories(f, t),
     queryFn: ({ signal }) => FoodService.getCalories(f, t, { signal }),
+    enabled,
     select: summarizeCalories,
     placeholderData: keepPrevious ? keepPreviousData : undefined,
   })

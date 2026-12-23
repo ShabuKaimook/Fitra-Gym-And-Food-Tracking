@@ -1,4 +1,5 @@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { cn } from "cn"
 import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 
@@ -14,6 +15,11 @@ type Props<T extends string> = {
   label: string
   items: TabItem<T>[]
   value: T
+  /** card (default): a white bar, the picked tab solid orange. underline: tabs across the whole width of the
+   * card they're in, with a line under them and an orange one under the picked tab. */
+  variant?: "card" | "underline"
+  /** A heading at the left of the bar, which then only takes the room it needs. */
+  title?: string
   /** For panel tabs; link tabs navigate on their own. */
   onValueChange?: (value: T) => void
   /** The panels (TabsContent from @/components/ui/tabs), shown under the bar. */
@@ -27,32 +33,64 @@ const CARD = "gap-1 rounded-2xl border border-line bg-surface p-1"
 const TAB =
   "group-data-[variant=outline]/tabs-list:min-h-10 group-data-[variant=outline]/tabs-list:rounded-xl group-data-[variant=outline]/tabs-list:border-transparent group-data-[variant=outline]/tabs-list:bg-transparent"
 
+const UNDERLINE =
+  "grid w-full auto-cols-fr grid-flow-col gap-0 border-y border-line p-0 group-data-horizontal/tabs:h-12.5"
+const UNDERLINE_TAB =
+  "h-full cursor-pointer gap-2 rounded-none text-base font-extrabold text-ink-2 after:h-0.75! after:bg-primary group-data-horizontal/tabs:after:-bottom-px hover:text-ink data-active:text-primary-ink [&_svg:not([class*='size-'])]:size-4.5"
+
 // The app's tab bar, on shadcn's radix Tabs: bordered tabs side by side, the picked one solid orange. Two
 // uses: switching panels in place (Set days / Any days, with TabsContent as children) and moving between
 // sibling pages (Gym's Overview / Plans / Splits, with `to` on each item). Arrow keys move along the bar.
-export const TabBar = <T extends string>({ label, items, value, onValueChange, children, className }: Props<T>) => (
-  <Tabs
-    value={value}
-    onValueChange={(v) => onValueChange?.(v as T)}
-    // Link tabs: arrows only move focus; Enter follows the link (automatic would select without navigating).
-    activationMode={items.some((i) => i.to) ? "manual" : "automatic"}
-    className={className}
-  >
-    <TabsList aria-label={label} className={CARD}>
+export const TabBar = <T extends string>({
+  label,
+  items,
+  value,
+  variant = "card",
+  title,
+  onValueChange,
+  children,
+  className,
+}: Props<T>) => {
+  const underline = variant === "underline"
+  const tab = underline ? UNDERLINE_TAB : TAB
+  const bar = (
+    <TabsList
+      aria-label={label}
+      variant={underline ? "line" : "outline"}
+      className={cn(underline ? UNDERLINE : CARD, title && "w-auto flex-none")}
+    >
       {items.map((item) =>
         item.to ? (
-          <TabsTrigger key={item.value} value={item.value} asChild className={TAB}>
+          <TabsTrigger key={item.value} value={item.value} asChild className={tab}>
             <Link to={item.to} className="no-underline">
               {item.label}
             </Link>
           </TabsTrigger>
         ) : (
-          <TabsTrigger key={item.value} value={item.value} className={TAB}>
+          <TabsTrigger key={item.value} value={item.value} className={tab}>
             {item.label}
           </TabsTrigger>
         ),
       )}
     </TabsList>
-    {children}
-  </Tabs>
-)
+  )
+  return (
+    <Tabs
+      value={value}
+      onValueChange={(v) => onValueChange?.(v as T)}
+      // Link tabs: arrows only move focus; Enter follows the link (automatic would select without navigating).
+      activationMode={items.some((i) => i.to) ? "manual" : "automatic"}
+      className={className}
+    >
+      {title ? (
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="m-0 type-card-title font-extrabold tracking-tight">{title}</h2>
+          {bar}
+        </div>
+      ) : (
+        bar
+      )}
+      {children}
+    </Tabs>
+  )
+}
