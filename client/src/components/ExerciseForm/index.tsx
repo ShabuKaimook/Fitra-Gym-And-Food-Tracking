@@ -12,7 +12,7 @@ import { SecondaryMuscles } from "./partials/SecondaryMuscles"
 type Props = {
   /** The form's id, for a Save button outside it (the sheet's header) and Cmd/Ctrl+S. */
   formId: string
-  /** "page": a route with its own header and save bars. "sheet": inside the split builder's sheet, which has its own header and Save. */
+  /** "page": a route with its own header and save bars. "sheet": inside the plan form's sheet, which has its own header and Save. */
   variant?: "page" | "sheet"
   /** Where Back and Cancel go (page variant). */
   backTo?: string
@@ -25,7 +25,7 @@ type Props = {
 const field = inputBase.replace("bg-surface-2", "bg-surface")
 
 // New custom exercise (wireframe 1n): photo, name, muscles, equipment, and what a set records.
-// Desktop adds a live preview beside it. Used by its own page and by the split builder's sheet.
+// Desktop adds a live preview beside it. Used by its own page and by the plan form's sheet.
 export const ExerciseForm = (props: Props) => {
   const { data: options } = useExerciseOptions()
   // The form starts on the first option of each list, so it waits for them.

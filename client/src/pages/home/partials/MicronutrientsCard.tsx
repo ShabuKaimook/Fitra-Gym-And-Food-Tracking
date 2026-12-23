@@ -1,7 +1,7 @@
-import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
+import { Collapse, CollapseButton } from "@/components/Collapse"
 import type { Micronutrient } from "@/services/FoodService/types/Food"
-import { ChevronDown, ListChecks } from "lucide-react"
+import { ListChecks } from "lucide-react"
 import { useState } from "react"
 import { cardLabel, muted } from "./ui"
 
@@ -45,31 +45,20 @@ export const MicronutrientsCard = ({ micros }: Props) => {
       ) : (
         <div id="micros-list" className="lg:-mr-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-2">
           <ul className="[&>li:first-child]:border-t-0">{micros.slice(0, MOBILE_ROWS).map(row)}</ul>
-          {/* Rows past 4 open with a height animation: grid rows 0fr → 1fr. invisible keeps the
-              collapsed rows away from screen readers once they have slid shut. Desktop always shows them. */}
-          <div
-            className={`grid grid-rows-[1fr] transition-[grid-template-rows,visibility] duration-300 ease-out motion-reduce:transition-none ${collapsed ? "max-lg:invisible max-lg:grid-rows-[0fr]" : ""}`}
-          >
-            <ul className="min-h-0 overflow-hidden">{micros.slice(MOBILE_ROWS).map(row)}</ul>
-          </div>
+          {/* Rows past 4 fold away on phones; desktop always shows them. */}
+          <Collapse open={!collapsed} alwaysOpenFrom="lg">
+            <ul>{micros.slice(MOBILE_ROWS).map(row)}</ul>
+          </Collapse>
         </div>
       )}
       {canExpand && (
-        <Button
-          variant="plain"
-          size="none"
-          className="-mb-1.5 grid min-h-8 place-items-center rounded-lg text-ink-2 hover:bg-surface-2 lg:hidden"
-          aria-expanded={expanded}
-          aria-controls="micros-list"
-          aria-label={expanded ? "Show fewer micronutrients" : "Show all micronutrients"}
-          onClick={() => setExpanded(!expanded)}
-        >
-          <ChevronDown
-            size={18}
-            aria-hidden
-            className={`transition-transform duration-300 motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
-          />
-        </Button>
+        <CollapseButton
+          open={expanded}
+          onToggle={() => setExpanded(!expanded)}
+          what="all micronutrients"
+          controls="micros-list"
+          className="-mb-1.5 min-h-8 lg:hidden"
+        />
       )}
     </Card>
   )

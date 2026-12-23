@@ -4,6 +4,7 @@ import type { Exercise, PlannedWorkout } from "@/services/WorkoutService/types/W
 import {
   formatClock,
   formatElapsed,
+  fromSaved,
   initSession,
   isSetLocked,
   minReps,
@@ -20,10 +21,11 @@ const workout: PlannedWorkout = {
   date: "2026-11-23",
   name: "Push day",
   minutes: 55,
+  planId: "ppl",
   planDay: { week: 3, day: 1 },
   exercises: [
-    { exerciseId: "bench-press", name: "Bench press", sets: 2, reps: "8–12", restSeconds: 120 },
-    { exerciseId: "pull-up", name: "Pull-up", sets: 1, reps: "6–10", restSeconds: 0 },
+    { exerciseId: "bench-press", name: "Bench press", sets: 2, reps: "8–12", restSeconds: 120, startWeight: 50 },
+    { exerciseId: "pull-up", name: "Pull-up", sets: 1, reps: "6–10", restSeconds: 0, startWeight: null },
   ],
 }
 const lib = new Map<string, Exercise>([
@@ -166,7 +168,7 @@ describe("skip, add set, progress, finish", () => {
     s = sessionReducer(s, { type: "skip", ex: 1 })
     expect(setProgress(s)).toEqual({ done: 0, total: 3 })
     s = sessionReducer(s, log(0, 0))
-    const f = toFinished(s, workout, 9000)
+    const f = toFinished(s, workout.date, 9000)
     expect(f.exercises[0].sets).toEqual([{ weight: 60, reps: 10, rir: 2 }])
     expect(f.exercises[1]).toMatchObject({ skipped: true, sets: [] })
     expect(f.finishedAt - f.startedAt).toBe(8000)
@@ -175,7 +177,7 @@ describe("skip, add set, progress, finish", () => {
 
 describe("RIR", () => {
   const saved = (rir: string) =>
-    toFinished(sessionReducer(start(), { ...log(0, 0), rir }), workout, 9000).exercises[0].sets[0].rir
+    toFinished(sessionReducer(start(), { ...log(0, 0), rir }), workout.date, 9000).exercises[0].sets[0].rir
   test("0 is a real answer; left out is none", () => {
     expect(saved("0")).toBe(0)
     expect(saved("3")).toBe(3)
@@ -184,7 +186,7 @@ describe("RIR", () => {
   test("a workout started before RIR existed still saves", () => {
     const s = sessionReducer(start(), log(0, 0))
     delete s.exercises[0].sets[0].rir
-    expect(toFinished(s, workout, 9000).exercises[0].sets).toEqual([{ weight: 60, reps: 10, rir: null }])
+    expect(toFinished(s, workout.date, 9000).exercises[0].sets).toEqual([{ weight: 60, reps: 10, rir: null }])
   })
   test("last session's set in words", () => {
     expect(previousLabel({ weight: 57.5, reps: 8, rir: 0 }, "kg")).toBe("57.5 kg × 8, 0 RIR")
@@ -194,8 +196,8 @@ describe("RIR", () => {
 
 test("Finish keeps each exercise's name, unit and whether it was added", () => {
   const s = sessionReducer(start(), { type: "addExercises", exercises: [lib.get("pull-up")!] })
-  const f = toFinished(s, workout, 9000)
-  expect(f.planDay).toEqual({ week: 3, day: 1 })
+  const f = toFinished(s, workout.date, 9000)
+  expect(f).toMatchObject({ date: "2026-11-23", name: "Push day", planId: "ppl", planDay: { week: 3, day: 1 } })
   expect(f.exercises[0]).toMatchObject({ name: "Bench press", unit: "kg", added: false })
   expect(f.exercises[2]).toMatchObject({ name: "Pull-up", unit: null, added: true })
 })
@@ -204,11 +206,22 @@ describe("skip after some sets", () => {
   test("the sets already done still count and are saved", () => {
     const s = sessionReducer(sessionReducer(start(), log(0, 0)), { type: "skip", ex: 0 })
     expect(setProgress(s)).toEqual({ done: 1, total: 2 })
-    expect(toFinished(s, workout, 9000).exercises[0]).toMatchObject({
+    expect(toFinished(s, workout.date, 9000).exercises[0]).toMatchObject({
       skipped: true,
       sets: [{ weight: 60, reps: 10, rir: 2 }],
     })
   })
+})
+
+test("a workout saved before it kept its plan still opens, and finishes without one", () => {
+  const old: Partial<SessionState> = sessionReducer(start(), log(0, 0))
+  delete old.name
+  delete old.planId
+  delete old.planDay
+  const s = fromSaved(old)!
+  expect(toFinished(s, "2026-11-23", 9000)).toMatchObject({ name: "Workout", planId: null, planDay: null })
+  expect(fromSaved(start())!.name).toBe("Push day")
+  expect(fromSaved(null)).toBeNull()
 })
 
 describe("add exercise", () => {
@@ -227,7 +240,7 @@ describe("formatting", () => {
     expect(formatElapsed(2538000)).toBe("00:42:18")
     expect(minReps("8–12")).toBe("8")
     const ex = start().exercises[0]
-    expect(placeholderFor(ex, undefined)).toEqual({ weight: "", reps: "8" })
+    expect(placeholderFor(ex, undefined)).toEqual({ weight: "50", reps: "8" })
     expect(placeholderFor(ex, { weight: 57.5, reps: 8, rir: 2 })).toEqual({ weight: "57.5", reps: "8" })
   })
 })

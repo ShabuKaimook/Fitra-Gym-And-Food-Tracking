@@ -3,11 +3,11 @@ import { PageHeader } from "@/components/PageHeader"
 import { WeekStrip } from "@/components/WeekStrip"
 import { useActivity } from "@/hooks/queries/useActivity"
 import { useCalories } from "@/hooks/queries/useCalories"
+import { useDayWorkout } from "@/hooks/queries/useDayWorkout"
 import { useEnergy } from "@/hooks/queries/useEnergy"
 import { useMacros } from "@/hooks/queries/useMacros"
 import { useMicronutrients } from "@/hooks/queries/useMicronutrients"
 import { useNote } from "@/hooks/queries/useNote"
-import { usePlannedWorkout } from "@/hooks/queries/usePlannedWorkout"
 import { useRecovery } from "@/hooks/queries/useRecovery"
 import { useSleep } from "@/hooks/queries/useSleep"
 import { usePreviousWaist, useWaist } from "@/hooks/queries/useWaist"
@@ -37,7 +37,7 @@ const HomePage = () => {
   const energy = useEnergy(date)
   const recovery = useRecovery(date)
   const note = useNote(date)
-  const workout = usePlannedWorkout(date)
+  const workout = useDayWorkout(date)
   // shortcut: no error states yet (mock data can't fail); add retry UI when the services call the API.
 
   return (

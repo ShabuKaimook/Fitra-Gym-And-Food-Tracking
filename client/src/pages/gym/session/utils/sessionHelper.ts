@@ -1,8 +1,10 @@
 import { EXERCISE_STATUS, MAX_SETS } from "@/constants/exercise"
+import type { DateKey } from "@/utils/date"
 import type {
   Exercise,
   FinishedSession,
   PlannedWorkout,
+  PlanPosition,
   PreviousSet,
   RecordType,
   WeightUnit,
@@ -21,6 +23,8 @@ export type SessionExercise = {
   targetSets: number
   reps: string
   restSeconds: number
+  /** The plan's start weight, for an exercise never done before. */
+  startWeight?: number | null
   record: RecordType
   /** null = it records no weight (reps or time only). */
   unit: WeightUnit | null
@@ -41,6 +45,10 @@ export type Rest = { endsAt: number; seconds: number }
 export type RestAsk = { ex: number; set: number; seconds: number }
 
 export type SessionState = {
+  /** The workout's name and where it comes from, kept here so changing the plan meanwhile doesn't change them. */
+  name: string
+  planId: string | null
+  planDay: PlanPosition | null
   /** 0 until Start is pressed. */
   startedAt: number
   exercises: SessionExercise[]
@@ -51,7 +59,8 @@ export type SessionState = {
   current: number
 }
 
-/** What a set starts from before it's logged: last time's numbers, else the low end of the target. */
+/** What a set starts from before it's logged: last time's numbers, else the plan's start weight and the low end of
+ * the target. */
 export type Placeholder = { weight: string; reps: string }
 
 export type SessionAction =
@@ -71,6 +80,9 @@ export type SessionAction =
 const emptySet = (): SessionSet => ({ weight: "", reps: "", done: false })
 
 export const initSession = (workout: PlannedWorkout, library: Map<string, Exercise>, now: number): SessionState => ({
+  name: workout.name,
+  planId: workout.planId,
+  planDay: workout.planDay,
   startedAt: now,
   restAsk: null,
   rest: null,
@@ -84,6 +96,7 @@ export const initSession = (workout: PlannedWorkout, library: Map<string, Exerci
       targetSets: p.sets,
       reps: p.reps,
       restSeconds: p.restSeconds,
+      startWeight: p.startWeight,
       record,
       unit: record === "weight-reps" ? (ex?.weightUnit ?? "kg") : null,
       photo: ex?.photo,
@@ -95,6 +108,10 @@ export const initSession = (workout: PlannedWorkout, library: Map<string, Exerci
     }
   }),
 })
+
+/** A workout saved in this browser, as it is today: ones begun before workouts kept their name and plan don't say. */
+export const fromSaved = (saved: Partial<SessionState> | null): SessionState | null =>
+  saved && ({ name: "Workout", planId: null, planDay: null, ...saved } as SessionState)
 
 /** Sets and rest an exercise added during the session starts with (the plan gives it none). */
 export const ADDED_SETS = 3
@@ -120,7 +137,7 @@ const fromLibrary = (ex: Exercise): SessionExercise => ({
 export const minReps = (reps: string) => reps.match(/\d+/)?.[0] ?? ""
 
 export const placeholderFor = (ex: SessionExercise, previous: PreviousSet | undefined): Placeholder => ({
-  weight: previous?.weight != null ? String(previous.weight) : "",
+  weight: String((previous ? previous.weight : ex.startWeight) ?? ""),
   reps: previous ? String(previous.reps) : minReps(ex.reps),
 })
 
@@ -265,12 +282,13 @@ export const setProgress = (s: SessionState) => ({
 })
 
 /** What Finish saves: only sets logged, as numbers, also the ones done before skipping an exercise. */
-export const toFinished = (s: SessionState, workout: PlannedWorkout, now: number): FinishedSession => ({
-  date: workout.date,
-  name: workout.name,
+export const toFinished = (s: SessionState, date: DateKey, now: number): FinishedSession => ({
+  date,
+  name: s.name,
   startedAt: s.startedAt,
   finishedAt: now,
-  planDay: workout.planDay,
+  planId: s.planId,
+  planDay: s.planDay,
   exercises: s.exercises.map((ex) => ({
     exerciseId: ex.exerciseId,
     name: ex.name,

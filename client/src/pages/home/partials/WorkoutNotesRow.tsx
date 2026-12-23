@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/Skeleton"
 import { useSetNote } from "@/hooks/queries/useNote"
 import type { DailyNote } from "@/services/HealthService/types/Health"
-import type { PlannedWorkout } from "@/services/WorkoutService/types/Workout"
+import type { useDayWorkout } from "@/hooks/queries/useDayWorkout"
 import type { Loadable } from "@/types/Loadable"
 import { toDateKey } from "@/utils/date"
 import { toast } from "react-toastify"
@@ -12,11 +12,11 @@ import { cardSkeleton, row } from "./ui"
 type Props = {
   date: Date
   isToday: boolean
-  workout: Loadable<PlannedWorkout | null>
+  workout: ReturnType<typeof useDayWorkout>
   note: Loadable<DailyNote | null>
 }
 
-// The day's plan and its note: planned workout (hidden on rest days) beside the note on desktop,
+// The day's workout and its note: the workout done or next (hidden when there's neither) beside the note on desktop,
 // same widths as the calories row above. With no workout the note takes the whole row.
 export const WorkoutNotesRow = ({ date, isToday, workout, note }: Props) => {
   const setNote = useSetNote(date)
@@ -26,7 +26,7 @@ export const WorkoutNotesRow = ({ date, isToday, workout, note }: Props) => {
       {workout.isPending ? (
         <Skeleton className={`${cardSkeleton} min-h-24 [grid-area:workout]`} />
       ) : (
-        workout.data && <WorkoutCard workout={workout.data} isToday={isToday} />
+        (workout.done || workout.next) && <WorkoutCard done={workout.done} next={workout.next} isToday={isToday} />
       )}
       {note.isPending ? (
         <Skeleton className={`${cardSkeleton} min-h-32 [grid-area:note]`} />

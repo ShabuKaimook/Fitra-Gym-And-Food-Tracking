@@ -10,8 +10,7 @@ type Props = Omit<ComponentProps<typeof ExercisePicker>, "header"> & {
   className?: string
 }
 
-// The exercise picker as a full-screen sheet: the split builder on phones (desktop docks it beside the
-// day), and Add exercise in a workout session. Mount it only while open: it opens on mount, and onClose
+// The exercise picker as a full-screen sheet: Add exercises in the plan form and in a workout session. Mount it only while open: it opens on mount, and onClose
 // is the parent's cue to unmount.
 export const ExercisePickerSheet = ({ onClose, onAdd, className, ...picker }: Props) => (
   <Sheet label={`Add to ${picker.target}`} onClose={onClose} className={className}>

@@ -1,16 +1,20 @@
 import { ListItem } from "@/components/ListItem"
 import { ROUTE_PATHS } from "@/constants/routePaths"
 import type { WorkoutSession } from "@/services/WorkoutService/types/Workout"
+import { startOfToday, toDateKey } from "@/utils/date"
 import { ChevronRight, History, LayoutList, Library, type LucideIcon } from "lucide-react"
 import { Link } from "react-router-dom"
 
 type Props = {
   templates: number | undefined
-  lastSession: WorkoutSession | null | undefined
+  /** The last workout, that day's own included. */
+  lastSession: Pick<WorkoutSession, "name" | "date"> | null | undefined
 }
 
 const shortDate = (date: string) =>
-  new Date(`${date}T00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric" })
+  date === toDateKey(startOfToday())
+    ? "today"
+    : new Date(`${date}T00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric" })
 
 // Templates, the exercise library and workout history,
 // as tappable rows. Counts show once loaded.

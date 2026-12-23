@@ -26,14 +26,9 @@ export const hasRir = (ex: LoggedExercise) => ex.sets.some((s) => s.rir !== null
 
 export const rirLabel = ({ rir }: SetRecord) => (rir === null ? "No RIR" : `${rir} RIR`)
 
-/** The split and plan it came from, one line each. */
-export const planLines = ({ split, plan, planDay }: WorkoutLog) => {
-  const lines = [
-    split && `${split} split`,
-    plan && (planDay ? `${plan}, week ${planDay.week} day ${planDay.day}` : plan),
-  ].filter((line): line is string => Boolean(line))
-  return lines.length > 0 ? lines : ["Not from a plan"]
-}
+/** The plan it came from, and where in it. */
+export const planLine = ({ plan, planDay }: WorkoutLog) =>
+  !plan ? "Not from a plan" : planDay ? `${plan}, week ${planDay.week} day ${planDay.day}` : plan
 
 /** How volume is counted, naming the exercises left out of the total. */
 export const volumeNote = (exercises: LoggedExercise[]) => {

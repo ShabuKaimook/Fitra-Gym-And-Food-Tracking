@@ -1,7 +1,6 @@
-// shortcut: sample records for Mon 16 – Thu 19 Nov 2026 (planned workouts run to Sat 28 Nov); delete this file once the services call the API.
+// shortcut: sample records for Mon 16 – Thu 19 Nov 2026, and workouts up to Mon 21 Dec; delete this file once the services call the API.
 // Days outside this range have no records, so the UI shows its empty states.
 import { EQUIPMENT, RECORD_TYPE } from "@/constants/exercise"
-import { toDateKey } from "@/utils/date"
 import type {
   DailyCalories,
   DailyMacros,
@@ -27,9 +26,10 @@ import type {
   ExerciseOptions,
   LoggedExercise,
   Muscle,
-  PlannedExercise,
-  PlannedWorkout,
-  Split,
+  PlanDay,
+  PlanRest,
+  PlanTarget,
+  RecommendedPlan,
   TrainingPlan,
   WorkoutLog,
   WorkoutTemplate,
@@ -300,204 +300,167 @@ export const ACTIVITY: DailyActivity[] = [
   { date: "2026-11-19", steps: 6420, stepsTarget: 10000, cardioMinutes: null },
 ]
 
-// Wednesday is a rest day: no workout planned.
-// exerciseId is the library id (see ex() below: the name, lower case, dashes).
-const pe = (name: string, sets: number, reps: string, restSeconds: number): PlannedExercise => ({
-  exerciseId: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+// An exercise in a plan day, as text: "3x8-12 60kg 120s" = 3 sets of 8–12, from 60 kg, 2:00 rest. No kg = none set;
+// no rest = the plan's default. The id is the library's (see ex() below: the name, lower case, dashes).
+const target = (name: string, text: string): PlanTarget => {
+  const [, sets, min, max, weight, rest] = text.match(/^(\d+)x(\d+)-(\d+)(?: ([\d.]+)kg)?(?: (\d+)s)?$/)!
+  return {
+    exerciseId: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    sets: Number(sets),
+    repsMin: Number(min),
+    repsMax: Number(max),
+    startWeight: weight ? Number(weight) : null,
+    restSeconds: rest ? Number(rest) : null,
+  }
+}
+const day = (name: string, exercises: Record<string, string>): PlanDay => ({
   name,
-  sets,
-  reps,
-  restSeconds,
-})
-const PUSH: PlannedExercise[] = [
-  pe("Bench press", 3, "8–12", 120),
-  pe("Overhead press", 3, "6–10", 120),
-  pe("Incline DB press", 3, "8–12", 90),
-  pe("Lateral raise", 3, "12–15", 60),
-  pe("Triceps pushdown", 3, "10–12", 60),
-  pe("Cable crossover", 3, "12–15", 60),
-]
-const PULL: PlannedExercise[] = [
-  pe("Pull-up", 3, "6–10", 120),
-  pe("Barbell row", 3, "6–10", 120),
-  pe("Lat pulldown", 3, "8–12", 90),
-  pe("Seated cable row", 3, "10–12", 90),
-  pe("Face pull", 3, "12–15", 60),
-  pe("Biceps curl", 3, "10–12", 60),
-]
-const LEGS: PlannedExercise[] = [
-  pe("Back squat", 3, "5–8", 180),
-  pe("Romanian deadlift", 3, "8–10", 120),
-  pe("Leg press", 3, "10–12", 90),
-  pe("Leg curl", 3, "10–12", 60),
-  pe("Calf raise", 4, "12–15", 60),
-]
-const workout = (
-  date: string,
-  name: string,
-  minutes: number,
-  exercises: PlannedExercise[],
-  week: number,
-  day: number,
-) => ({
-  date,
-  name,
-  minutes,
-  exercises,
-  planDay: { week, day },
+  exercises: Object.entries(exercises).map(([exercise, text]) => target(exercise, text)),
 })
 
-// Push / Pull / Legs twice a week: week 2 of the plan, then week 3 (23 – 28 Nov).
-export const WORKOUTS: PlannedWorkout[] = [
-  workout("2026-11-16", "Pull day", 50, PULL, 2, 2),
-  workout("2026-11-17", "Leg day", 60, LEGS, 2, 3),
-  workout("2026-11-19", "Push day", 55, PUSH, 2, 4),
-  workout("2026-11-23", "Push day", 55, PUSH, 3, 1),
-  workout("2026-11-24", "Pull day", 50, PULL, 3, 2),
-  workout("2026-11-25", "Leg day", 60, LEGS, 3, 3),
-  workout("2026-11-26", "Push day", 55, PUSH, 3, 4),
-  workout("2026-11-27", "Pull day", 50, PULL, 3, 5),
-  workout("2026-11-28", "Leg day", 60, LEGS, 3, 6),
-  // Sunday too, so "today" (29 Nov) shows a workout on Gym and Home while developing.
-  workout("2026-11-29", "Push day", 55, PUSH, 3, 7),
+const PUSH = day("Push", {
+  "Bench press": "3x8-12 60kg 120s",
+  "Overhead press": "3x6-10 40kg 120s",
+  "Incline DB press": "3x8-12 24kg",
+  "Lateral raise": "3x12-15 10kg 60s",
+  "Triceps pushdown": "3x10-12 30kg 60s",
+})
+const PULL = day("Pull", {
+  "Pull-up": "3x6-10 120s",
+  "Barbell row": "3x6-10 60kg 120s",
+  "Seated cable row": "3x10-12 50kg",
+  "Face pull": "3x12-15 20kg 60s",
+  "Biceps curl": "3x10-12 12kg 60s",
+})
+const LEGS = day("Legs", {
+  "Back squat": "3x5-8 90kg 180s",
+  "Romanian deadlift": "3x8-10 80kg 120s",
+  "Leg press": "3x10-12 140kg",
+  "Leg curl": "3x10-12 40kg 60s",
+  "Calf raise": "4x12-15 60kg 60s",
+})
+const UPPER = day("Upper", {
+  "Bench press": "3x8-12 60kg 120s",
+  "Barbell row": "3x8-12 55kg 120s",
+  "Overhead press": "3x6-8 40kg 120s",
+  "Lat pulldown": "3x8-12 50kg",
+})
+const LOWER = day("Lower", {
+  "Back squat": "3x5-8 90kg 180s",
+  "Romanian deadlift": "3x8-10 80kg 120s",
+  "Walking lunge": "3x10-12 16kg",
+  "Calf raise": "4x12-15 60kg 60s",
+})
+const FULL_BODY = [
+  day("Full body A", {
+    "Back squat": "3x5-8 180s",
+    "Bench press": "3x8-12 120s",
+    "Barbell row": "3x8-12",
+    "Biceps curl": "3x8-12 60s",
+  }),
+  day("Full body B", {
+    "Romanian deadlift": "3x8-10 120s",
+    "Overhead press": "3x6-10 120s",
+    "Lat pulldown": "3x8-12",
+    "Cable crunch": "3x12-15 60s",
+  }),
+  day("Full body C", {
+    "Leg press": "3x10-12 120s",
+    "Incline DB press": "3x8-12",
+    "Seated cable row": "3x10-12",
+    "Calf raise": "3x12-15 60s",
+  }),
 ]
-// And the real today, whatever it is, so Start workout (Log menu, Gym) opens a session while developing.
-const TODAY = toDateKey(new Date())
-if (!WORKOUTS.some((w) => w.date === TODAY)) WORKOUTS.push(workout(TODAY, "Push day", 55, PUSH, 3, 7))
-
-// One letter per weekday, Mon first: '-' = rest, any other letter = that day of `names` ('a' = names[0]).
-const days = (pattern: string, names: string[], exercises: Record<string, string[]> = {}) =>
-  [...pattern].map((c) => {
-    if (c === "-") return null
-    const name = names[c.charCodeAt(0) - 97]
-    return { name, exerciseIds: exercises[name] ?? [] }
-  })
-
-export const SPLITS: Split[] = [
-  {
-    id: "my-4-day",
-    name: "My 4-day",
-    kind: "custom",
-    days: days("ab-ab--", ["Upper", "Lower"], {
-      Upper: ["bench-press", "seated-cable-row", "lateral-raise"],
-      Lower: ["back-squat", "romanian-deadlift", "leg-curl"],
-    }),
-  },
-  {
-    id: "ppl",
-    name: "PPL",
-    kind: "builtin",
-    days: days("abcabc-", ["Push", "Pull", "Legs"], {
-      Push: ["bench-press", "overhead-press", "incline-db-press", "lateral-raise", "triceps-pushdown"],
-      Pull: ["pull-up", "barbell-row", "seated-cable-row", "face-pull", "biceps-curl"],
-      Legs: ["back-squat", "romanian-deadlift", "leg-press", "leg-curl", "calf-raise"],
-    }),
-  },
-  {
-    id: "upper-lower",
-    name: "Upper / Lower",
-    kind: "builtin",
-    days: days("ab-ab--", ["Upper", "Lower"], {
-      Upper: ["bench-press", "barbell-row", "overhead-press", "lat-pulldown"],
-      Lower: ["back-squat", "romanian-deadlift", "walking-lunge", "calf-raise"],
-    }),
-  },
-  {
-    id: "full-body",
-    name: "Full Body",
-    kind: "builtin",
-    days: days("a-b-c--", ["Full body A", "Full body B", "Full body C"], {
-      "Full body A": ["back-squat", "bench-press", "barbell-row", "plank"],
-      "Full body B": ["romanian-deadlift", "overhead-press", "lat-pulldown", "cable-crunch"],
-      "Full body C": ["leg-press", "incline-db-press", "seated-cable-row", "calf-raise"],
-    }),
-  },
-  {
-    id: "bro",
-    name: "Body part",
-    kind: "builtin",
-    days: days("abcde--", ["Chest", "Back", "Shoulders", "Legs", "Arms"], {
-      Chest: ["bench-press", "incline-db-press", "db-fly", "cable-crossover"],
-      Back: ["pull-up", "barbell-row", "lat-pulldown", "one-arm-db-row"],
-      Shoulders: ["overhead-press", "lateral-raise", "face-pull"],
-      Legs: ["back-squat", "leg-press", "leg-curl", "calf-raise"],
-      Arms: ["biceps-curl", "triceps-pushdown"],
-    }),
-  },
+const BODY_PART = [
+  day("Chest", {
+    "Bench press": "4x6-10 120s",
+    "Incline DB press": "3x8-12",
+    "DB fly": "3x10-12",
+    "Cable crossover": "3x12-15 60s",
+  }),
+  day("Back", {
+    "Pull-up": "4x6-10 120s",
+    "Barbell row": "3x8-12 120s",
+    "Lat pulldown": "3x8-12",
+    "One-arm DB row": "3x10-12",
+  }),
+  day("Shoulders", { "Overhead press": "4x6-10 120s", "Lateral raise": "4x12-15 60s", "Face pull": "3x12-15 60s" }),
+  day("Legs", {
+    "Back squat": "4x5-8 180s",
+    "Leg press": "3x10-12 120s",
+    "Leg curl": "3x10-12",
+    "Calf raise": "4x12-15 60s",
+  }),
+  day("Arms", { "Biceps curl": "4x8-12", "Triceps pushdown": "4x8-12" }),
 ]
 
-const splitDays = (id: string) => SPLITS.find((s) => s.id === id)!.days
-const plan = (
-  id: string,
-  name: string,
-  splitId: string,
-  status: TrainingPlan["status"],
-  weeks: number,
-  currentWeek: number,
-): TrainingPlan => ({
+const PPL = [PUSH, PULL, LEGS, PUSH, PULL, LEGS]
+const UPPER_LOWER = [UPPER, LOWER, UPPER, LOWER]
+// Ready-made plans carry no weights: those are the user's own.
+const noWeights = (days: PlanDay[]) =>
+  days.map((d) => ({ ...d, exercises: d.exercises.map((e) => ({ ...e, startWeight: null })) }))
+
+export const RECOMMENDED_PLANS: RecommendedPlan[] = [
+  { id: "ppl", name: "PPL", days: noWeights(PPL) },
+  { id: "upper-lower", name: "Upper / Lower", days: noWeights(UPPER_LOWER) },
+  { id: "full-body", name: "Full Body", days: FULL_BODY },
+  { id: "body-part", name: "Body part", days: BODY_PART },
+]
+
+const REST: PlanRest = { seconds: 90, autoStart: true, alertAtEnd: true, notifyAtEnd: false }
+const upcoming = (id: string, name: string, days: PlanDay[], weeks: number, startDate: string): TrainingPlan => ({
   id,
   name,
-  splitId,
-  split: SPLITS.find((s) => s.id === splitId)!.name,
-  status,
+  status: "upcoming",
   weeks,
-  currentWeek,
-  schedule: [{ fromWeek: 1, days: structuredClone(splitDays(splitId)) }],
+  currentWeek: 0,
+  nextDay: 1,
+  schedule: [{ fromWeek: 1, days }],
+  rest: REST,
+  startDate,
+})
+/** `week`: the week it was ended early in; without it, it ran to the end. */
+const finished = (
+  id: string,
+  name: string,
+  days: PlanDay[],
+  weeks: number,
+  startDate: string,
+  endedOn: string,
+  week?: number,
+): TrainingPlan => ({
+  ...upcoming(id, name, days, weeks, startDate),
+  status: "finished",
+  currentWeek: week ?? weeks,
+  endedOn,
+  endedEarly: week !== undefined,
 })
 
-// One active plan; the other two use "My 4-day" so editing that split has plans to ask about.
 export const PLANS: TrainingPlan[] = [
-  { ...plan("hypertrophy", "Hypertrophy block", "ppl", "active", 12, 3), split: "Push / Pull / Legs" },
-  // Up next, in start order: dates follow on from the plan before.
-  plan("winter-cut", "Winter cut", "my-4-day", "upcoming", 8, 0),
-  plan("strength-base", "Strength base", "upper-lower", "upcoming", 6, 0),
-  plan("deload-1", "Deload week", "full-body", "upcoming", 1, 0),
-  plan("power-phase", "Power phase", "ppl", "upcoming", 8, 0),
-  plan("arm-focus", "Arm focus", "bro", "upcoming", 4, 0),
-  plan("deload-2", "Deload week", "full-body", "upcoming", 1, 0),
-  plan("spring-cut", "Spring cut", "my-4-day", "upcoming", 10, 0),
-  plan("peak-week", "Peak week", "upper-lower", "upcoming", 2, 0),
-  plan("summer-shred", "Summer shred", "ppl", "upcoming", 8, 0),
-  plan("recovery-block", "Recovery block", "full-body", "upcoming", 3, 0),
+  // The last workout below is week 4 day 1, so day 2 is next.
+  {
+    ...upcoming("hypertrophy", "Hypertrophy block", PPL, 12, "2026-11-30"),
+    status: "active",
+    currentWeek: 4,
+    nextDay: 2,
+  },
+  // Up next, one after another.
+  upcoming("winter-cut", "Winter cut", UPPER_LOWER, 8, "2027-02-22"),
+  upcoming("strength-base", "Strength base", UPPER_LOWER, 6, "2027-04-19"),
+  upcoming("deload-1", "Deload week", FULL_BODY, 1, "2027-05-31"),
+  upcoming("power-phase", "Power phase", PPL, 8, "2027-06-07"),
+  upcoming("arm-focus", "Arm focus", BODY_PART, 4, "2027-08-02"),
+  upcoming("deload-2", "Deload week", FULL_BODY, 1, "2027-08-30"),
+  upcoming("spring-cut", "Spring cut", UPPER_LOWER, 10, "2027-09-06"),
   // Finished, newest first: a gap of a week or two before each later plan.
-  { ...plan("autumn-bulk", "Autumn bulk", "ppl", "finished", 8, 8), startedOn: "2026-09-21", endedOn: "2026-11-15" },
-  {
-    ...plan("summer-cut", "Summer cut", "upper-lower", "finished", 8, 5),
-    startedOn: "2026-08-10",
-    endedOn: "2026-09-10",
-  },
-  {
-    ...plan("spring-strength", "Spring strength", "my-4-day", "finished", 6, 6),
-    startedOn: "2026-06-22",
-    endedOn: "2026-08-02",
-  },
-  { ...plan("beach-prep", "Beach prep", "bro", "finished", 6, 3), startedOn: "2026-05-25", endedOn: "2026-06-11" },
-  {
-    ...plan("winter-bulk-25", "Winter bulk", "ppl", "finished", 12, 12),
-    startedOn: "2026-02-23",
-    endedOn: "2026-05-17",
-  },
-  {
-    ...plan("fall-reset", "Fall reset", "full-body", "finished", 4, 4),
-    startedOn: "2026-01-19",
-    endedOn: "2026-02-15",
-  },
-  {
-    ...plan("knee-rehab", "Knee rehab", "upper-lower", "finished", 6, 2),
-    startedOn: "2025-12-29",
-    endedOn: "2026-01-08",
-  },
-  {
-    ...plan("first-split", "First split", "full-body", "finished", 8, 8),
-    startedOn: "2025-10-27",
-    endedOn: "2025-12-21",
-  },
-  { ...plan("push-pull", "Push pull trial", "ppl", "finished", 4, 1), startedOn: "2025-10-13", endedOn: "2025-10-16" },
-  {
-    ...plan("starter", "Starter block", "full-body", "finished", 6, 6),
-    startedOn: "2025-08-25",
-    endedOn: "2025-10-05",
-  },
+  finished("autumn-bulk", "Autumn bulk", PPL, 8, "2026-09-21", "2026-11-15"),
+  finished("summer-cut", "Summer cut", UPPER_LOWER, 8, "2026-08-10", "2026-09-10", 5),
+  finished("spring-strength", "Spring strength", UPPER_LOWER, 6, "2026-06-22", "2026-08-02"),
+  finished("beach-prep", "Beach prep", BODY_PART, 6, "2026-05-25", "2026-06-11", 3),
+  finished("winter-bulk-25", "Winter bulk", PPL, 12, "2026-02-23", "2026-05-17"),
+  finished("fall-reset", "Fall reset", FULL_BODY, 4, "2026-01-19", "2026-02-15"),
+  finished("knee-rehab", "Knee rehab", UPPER_LOWER, 6, "2025-12-29", "2026-01-08", 2),
+  finished("starter", "Starter block", FULL_BODY, 6, "2025-08-25", "2025-10-05"),
 ]
 
 export const EXERCISE_OPTIONS: ExerciseOptions = {
@@ -635,31 +598,32 @@ const log = (
   date,
   name,
   minutes,
+  planId: "hypertrophy",
   planDay: { week, day },
-  split: "Push / Pull / Legs",
   plan: "Hypertrophy block",
   exercises,
 })
+const NO_PLAN = { planId: null, planDay: null, plan: null }
 
 // Every finished workout (History, last session, last time's sets).
 export const SESSIONS: WorkoutLog[] = [
-  log("2026-11-16", "Pull day", 2, 2, 52, pullSets(3)),
-  log("2026-11-17", "Leg day", 2, 3, 64, legSets(3)),
-  log("2026-11-19", "Push day", 2, 4, 57, pushSets(3)),
-  log("2026-11-23", "Push day", 3, 1, 59, pushSets(3)),
-  log("2026-12-08", "Pull day", 2, 2, 57, pullSets(2)),
-  log("2026-12-09", "Leg day", 2, 3, 66, legSets(1)),
-  log("2026-12-10", "Push day", 2, 4, 63, pushSets(2)),
-  log("2026-12-12", "Pull day", 2, 5, 58, pullSets(1)),
-  log("2026-12-14", "Push day", 3, 1, 60, pushSets(1)),
-  log("2026-12-15", "Pull day", 3, 2, 58, pullSets(1)),
-  log("2026-12-16", "Leg day", 3, 3, 68, legSets()),
+  { ...log("2026-11-16", "Pull", 2, 2, 52, pullSets(3)), ...NO_PLAN },
+  { ...log("2026-11-17", "Legs", 2, 3, 64, legSets(3)), ...NO_PLAN },
+  { ...log("2026-11-19", "Push", 2, 4, 57, pushSets(3)), ...NO_PLAN },
+  { ...log("2026-11-23", "Push", 3, 1, 59, pushSets(3)), ...NO_PLAN },
+  log("2026-12-08", "Pull", 2, 2, 57, pullSets(2)),
+  log("2026-12-09", "Legs", 2, 3, 66, legSets(1)),
+  log("2026-12-10", "Push", 2, 4, 63, pushSets(2)),
+  log("2026-12-12", "Pull", 2, 5, 58, pullSets(1)),
+  log("2026-12-14", "Push", 3, 1, 60, pushSets(1)),
+  log("2026-12-15", "Pull", 3, 2, 58, pullSets(1)),
+  log("2026-12-16", "Legs", 3, 3, 68, legSets()),
   // The one in the design: a note, an exercise added that day and one skipped.
-  log("2026-12-17", "Push day", 3, 4, 62, [
+  log("2026-12-17", "Push", 3, 4, 62, [
     ...pushSets().map((e) => (e.name === "Overhead press" ? { ...e, note: "Left shoulder a bit tight" } : e)),
     logged("Pull-up", "8@2 7@1", 0, { added: true }),
     logged("Cable crossover", "", 0, { skipped: true }),
   ]),
-  log("2026-12-19", "Pull day", 3, 5, 59, pullSets()),
-  log("2026-12-21", "Push day", 4, 1, 64, pushSets()),
+  log("2026-12-19", "Pull", 3, 5, 59, pullSets()),
+  log("2026-12-21", "Push", 4, 1, 64, pushSets()),
 ]

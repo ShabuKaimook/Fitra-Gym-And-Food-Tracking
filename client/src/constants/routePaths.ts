@@ -3,14 +3,12 @@ export const ROUTE_PATHS = {
   HOME: "/home",
   GYM: "/gym",
   PLANS: "/gym/plans",
-  /** Not built yet (ai-docs/todo.md): the sidebar links to it already. */
-  SPLITS: "/gym/splits",
   PLAN_NEW: "/gym/plans/new",
+  /** All plans with this one open. */
   PLAN: "/gym/plans/:id",
-  SPLIT_NEW: "/gym/splits/new",
-  SPLIT_EDIT: "/gym/splits/:id/edit",
+  PLAN_EDIT: "/gym/plans/:id/edit",
   EXERCISE_NEW: "/gym/exercises/new",
-  /** A workout session (1g) for the workout planned on :date (YYYY-MM-DD); no date = today. */
+  /** A workout session (1g) on :date (YYYY-MM-DD); no date = today. ?day=3 = that day of the plan, not the next one. */
   GYM_SESSION: "/gym/session/:date?",
   /** Today's workout session: the Log menu and Gym's Start workout. */
   GYM_SESSION_TODAY: "/gym/session",
@@ -36,7 +34,10 @@ export const planPath = (id: string) => ROUTE_PATHS.PLAN.replace(":id", encodeUR
 
 export const foodEditPath = (id: string) => ROUTE_PATHS.FOOD_EDIT.replace(":id", encodeURIComponent(id))
 
-export const splitEditPath = (id: string) => ROUTE_PATHS.SPLIT_EDIT.replace(":id", encodeURIComponent(id))
+export const planEditPath = (id: string) => ROUTE_PATHS.PLAN_EDIT.replace(":id", encodeURIComponent(id))
+
+/** New plan, starting from a copy of this one. */
+export const planCopyPath = (id: string) => `${ROUTE_PATHS.PLAN_NEW}?from=${encodeURIComponent(id)}`
 
 export const MAIN_ROUTE_ID = "main"
 

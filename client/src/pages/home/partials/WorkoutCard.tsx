@@ -1,32 +1,51 @@
 import { Button } from "@/components/Button"
 import { useStartWorkout } from "@/components/StartWorkoutDialog/context"
+import { historyPath } from "@/constants/routePaths"
+import { countOf } from "@/pages/gym/plan/plan"
+import { dayTitle } from "@/services/WorkoutService/plans"
+import type { PlannedWorkout, WorkoutLog } from "@/services/WorkoutService/types/Workout"
 import { Play } from "lucide-react"
-import type { PlannedWorkout } from "@/services/WorkoutService/types/Workout"
 
-type Props = { workout: PlannedWorkout; isToday: boolean }
+type Props = {
+  /** The workout logged that day. */
+  done: WorkoutLog | null
+  /** The plan's next one, today only. One of the two is always there. */
+  next: PlannedWorkout | null
+  isToday: boolean
+}
 
-// The day's planned workout on Home: solid orange with a white Start workout, like Gym's Today card.
-export const WorkoutCard = ({ workout, isToday }: Props) => {
+// The day's workout on Home, solid orange: the plan's next one with Start workout, or the one done with See workout.
+export const WorkoutCard = ({ done, next, isToday }: Props) => {
   const startWorkout = useStartWorkout()
+  const label = done ? (isToday ? "Done today" : "Workout") : "Next workout"
+  const detail = done
+    ? next
+      ? `Next time ${dayTitle(next.planDay?.day, next.name)}`
+      : `${countOf(done.exercises.length, "exercise")}, ${done.minutes} min`
+    : next && `${countOf(next.exercises.length, "exercise")}, about ${next.minutes} min`
   return (
     <section
       className="flex min-w-0 items-center justify-between gap-3 rounded-3xl bg-linear-to-r from-primary from-30% to-primary/65 px-4 py-4 text-on-primary [grid-area:workout] lg:[grid-area:auto]"
       aria-labelledby="workout-title"
     >
-      <div>
-        <div className="text-xs font-bold">{isToday ? "Today's workout" : "Workout"}</div>
-        <h2 id="workout-title" className="m-0 text-xl leading-6.5 font-extrabold tracking-tight">
-          {workout.name}
+      <div className="min-w-0">
+        <div className="text-xs font-bold">{label}</div>
+        <h2 id="workout-title" className="m-0 truncate text-xl leading-6.5 font-extrabold tracking-tight">
+          {(done ?? next)?.name}
         </h2>
         {/* Bold: white on orange is only 2.9:1, so small text here stays heavy (design-system §2). */}
-        <div className="text-xs font-bold tabular-nums">
-          {workout.exercises.length} exercises, about {workout.minutes} min
-        </div>
+        <div className="truncate text-xs font-bold tabular-nums">{detail}</div>
       </div>
-      <Button variant="inverse" onClick={() => startWorkout(workout.date)}>
-        <Play size={14} aria-hidden />
-        Start workout
-      </Button>
+      {done ? (
+        <Button variant="inverse" className="flex-none" to={historyPath(done.date)}>
+          See workout
+        </Button>
+      ) : (
+        <Button variant="inverse" className="flex-none" onClick={() => startWorkout()}>
+          <Play size={14} aria-hidden />
+          Start workout
+        </Button>
+      )}
     </section>
   )
 }

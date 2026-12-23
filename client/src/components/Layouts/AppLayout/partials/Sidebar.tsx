@@ -16,7 +16,6 @@ const SECTIONS: { section: string; items: NavItem[] }[] = [
         sub: [
           { to: ROUTE_PATHS.GYM, label: "Overview", end: true },
           { to: ROUTE_PATHS.PLANS, label: "All plans" },
-          { to: ROUTE_PATHS.SPLITS, label: "Splits" },
           { to: ROUTE_PATHS.GYM_SESSION_TODAY, label: "Workout" },
           { to: ROUTE_PATHS.HISTORY_LATEST, label: "History" },
         ],

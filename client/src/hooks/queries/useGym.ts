@@ -1,8 +1,10 @@
+import { askToStartAgain } from "@/utils/askToStart"
 import { clearSavedSession } from "@/utils/savedSession"
 import { QUERY_KEYS } from "@/constants/queryKeys"
 import { WorkoutService } from "@/services/WorkoutService"
 import { toDateKey } from "@/utils/date"
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import type { TrainingPlan } from "@/services/WorkoutService/types/Workout"
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 
 // The plan being followed. data null = none.
 export const useActivePlan = () =>
@@ -16,53 +18,29 @@ export const usePlan = (id: string) =>
 export const usePlans = () =>
   useQuery({ queryKey: QUERY_KEYS.plans, queryFn: ({ signal }) => WorkoutService.getPlans({ signal }) })
 
-export const useCreatePlan = () => {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: WorkoutService.createPlan,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.plans }),
-  })
-}
-
-// The user's splits, their own first.
-export const useSplits = () =>
-  useQuery({ queryKey: QUERY_KEYS.splits, queryFn: ({ signal }) => WorkoutService.getSplits({ signal }) })
-
-// One split. data null = no such split.
-export const useSplit = (id: string) =>
-  useQuery({ queryKey: QUERY_KEYS.split(id), queryFn: ({ signal }) => WorkoutService.getSplit(id, { signal }) })
-
-export const useUpdateSplit = () => {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: WorkoutService.updateSplit,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.splits }),
-  })
-}
-
-// Plans built on the split, so saving can ask which to update.
-export const usePlansUsingSplit = (splitId: string | undefined) =>
+// Ready-made plans to start a new one from.
+export const useRecommendedPlans = () =>
   useQuery({
-    queryKey: QUERY_KEYS.plansUsingSplit(splitId ?? ""),
-    queryFn: ({ signal }) => WorkoutService.getPlansUsingSplit(splitId!, { signal }),
-    enabled: splitId !== undefined,
+    queryKey: QUERY_KEYS.recommendedPlans,
+    queryFn: ({ signal }) => WorkoutService.getRecommendedPlans({ signal }),
+    staleTime: Infinity,
   })
 
-export const useUpdatePlansFromSplit = () => {
+// Any change to a plan can change what's next, so the planned workout refetches with the plans.
+const refreshPlans = (queryClient: QueryClient) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.plans }),
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.plannedWorkouts }),
+  ])
+
+const usePlanMutation = <T>(mutationFn: (input: T) => Promise<TrainingPlan>) => {
   const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: WorkoutService.updatePlansFromSplit,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.plans }),
-  })
+  return useMutation({ mutationFn, onSuccess: () => refreshPlans(queryClient) })
 }
 
-export const useCreateSplit = () => {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: WorkoutService.createSplit,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.splits }),
-  })
-}
+export const useCreatePlan = () => usePlanMutation(WorkoutService.createPlan)
+export const useUpdatePlan = () => usePlanMutation(WorkoutService.updatePlan)
+export const useEndPlan = () => usePlanMutation(WorkoutService.endPlan)
 
 export const useCreateExercise = () => {
   const queryClient = useQueryClient()
@@ -122,7 +100,7 @@ export const usePreviousSets = (exerciseIds: string[]) =>
     placeholderData: keepPreviousData,
   })
 
-// Saves a finished workout; the last-session queries (Gym, Home) refetch.
+// Saves a finished workout. What was done and what is next (Gym, Home, Plans) refetch.
 export const useFinishSession = () => {
   const queryClient = useQueryClient()
   return useMutation({
@@ -130,7 +108,8 @@ export const useFinishSession = () => {
     // Cleared here, not on the page, so it happens even if the page is left while saving.
     onSuccess: (_, session) => {
       clearSavedSession(session.date)
-      return queryClient.invalidateQueries({ queryKey: ["sessions"] })
+      askToStartAgain()
+      return Promise.all([queryClient.invalidateQueries({ queryKey: ["sessions"] }), refreshPlans(queryClient)])
     },
   })
 }

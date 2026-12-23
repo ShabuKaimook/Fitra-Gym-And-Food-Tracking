@@ -26,12 +26,13 @@ export const router = createBrowserRouter([
         children: [
           page(ROUTE_PATHS.GYM, () => import("@/pages/gym")),
           page(ROUTE_PATHS.PLANS, () => import("@/pages/gym/plan")),
+          page(ROUTE_PATHS.PLAN, () => import("@/pages/gym/plan")),
         ],
       },
-      page(ROUTE_PATHS.PLAN, () => import("@/pages/gym/plan/one")),
       page(ROUTE_PATHS.PLAN_NEW, () => import("@/pages/gym/plan/new"), { fullScreen: true }),
-      page(ROUTE_PATHS.SPLIT_NEW, () => import("@/pages/gym/split/new"), { fullScreen: true }),
-      page(ROUTE_PATHS.SPLIT_EDIT, () => import("@/pages/gym/split/edit"), { fullScreen: true }),
+      page(ROUTE_PATHS.PLAN_EDIT, () => import("@/pages/gym/plan/edit"), { fullScreen: true }),
+      // Splits are gone: a plan holds its own days. Old links go to the plans.
+      redirect("/gym/splits/*", ROUTE_PATHS.PLANS),
       page(ROUTE_PATHS.EXERCISE_NEW, () => import("@/pages/exercise/new"), { fullScreen: true }),
       page(ROUTE_PATHS.GYM_SESSION, () => import("@/pages/gym/session"), { fullScreen: true }),
       page(ROUTE_PATHS.HISTORY, () => import("@/pages/gym/history")),
