@@ -16,3 +16,10 @@ export const RECORD_TYPE = {
 
 /** The most sets one exercise can have, in a plan and in a workout session. */
 export const MAX_SETS = 50
+
+/** Where an exercise stands in a workout session. */
+export const EXERCISE_STATUS = {
+  todo: "todo",
+  done: "done",
+  skipped: "skipped",
+} as const

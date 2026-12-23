@@ -1,5 +1,6 @@
 import { ROUTE_PATHS, sessionPath } from "@/constants/routePaths"
 import { startOfToday, toDateKey, type DateKey } from "@/utils/date"
+import { loadSavedSession } from "@/utils/savedSession"
 import { useCallback, useState, type ReactNode } from "react"
 import { useNavigate } from "react-router-dom"
 import { StartWorkoutDialog } from "."
@@ -27,6 +28,9 @@ const skipToday = () => {
 const pathFor = (date: DateKey | undefined) =>
   !date || date === today() ? ROUTE_PATHS.GYM_SESSION_TODAY : sessionPath(date)
 
+// Tells the session page to start its timer, not wait for its own Start button.
+const START = { state: { start: true } }
+
 // Gives useStartWorkout to the app and shows its "Start workout?" dialog.
 export const StartWorkoutProvider = ({ children }: { children: ReactNode }) => {
   const navigate = useNavigate()
@@ -35,7 +39,9 @@ export const StartWorkoutProvider = ({ children }: { children: ReactNode }) => {
 
   const start = useCallback(
     (date?: DateKey) => {
-      if (skippingToday()) navigate(pathFor(date))
+      // Already running: go back to it, nothing to ask.
+      if (loadSavedSession(date ?? today())) navigate(pathFor(date))
+      else if (skippingToday()) navigate(pathFor(date), START)
       else setAsking(date ?? today())
     },
     [navigate],
@@ -49,7 +55,7 @@ export const StartWorkoutProvider = ({ children }: { children: ReactNode }) => {
           date={asking}
           onStart={(dontAsk) => {
             if (dontAsk) skipToday()
-            navigate(pathFor(asking))
+            navigate(pathFor(asking), START)
           }}
           onClose={() => setAsking(undefined)}
         />

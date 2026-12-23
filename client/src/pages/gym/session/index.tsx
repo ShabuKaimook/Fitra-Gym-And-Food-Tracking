@@ -32,7 +32,7 @@ const SessionPage = () => {
       />
     )
   }
-  return <Session workout={workout.data} library={library} previous={previous.data ?? {}} />
+  return <Session key={workout.data.date} workout={workout.data} library={library} previous={previous.data ?? {}} />
 }
 
 export default SessionPage

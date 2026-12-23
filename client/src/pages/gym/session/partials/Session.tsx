@@ -4,8 +4,11 @@ import { PageHeader } from "@/components/PageHeader"
 import { ROUTE_PATHS } from "@/constants/routePaths"
 import { useFinishSession, usePreviousSets } from "@/hooks/queries/useGym"
 import type { Exercise, PlannedWorkout, PreviousSet } from "@/services/WorkoutService/types/Workout"
-import { useReducer, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { loadSavedSession, saveSession } from "@/utils/savedSession"
+import { cn } from "cn"
+import { Play } from "lucide-react"
+import { useEffect, useReducer, useState } from "react"
+import { useLocation, useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
 import { useNow } from "../hooks/useNow"
 import { AddExerciseButton } from "./AddExerciseButton"
@@ -14,7 +17,6 @@ import { ExerciseList } from "./ExerciseList"
 import { FinishDialog } from "./FinishDialog"
 import { NoteDialog } from "./NoteDialog"
 import { RestCard } from "./RestCard"
-import { SessionStats } from "./SessionStats"
 import { SetDialog } from "./SetDialog"
 import {
   formatElapsed,
@@ -26,7 +28,11 @@ import {
   toFinished,
   UNIT_SHORT,
   type SessionAction,
+  type SessionState,
 } from "../utils/sessionHelper"
+
+// Not started: everything under each exercise's name is faded.
+const locked = "[&_section>:not(:first-child)]:opacity-40 [&_section>:first-child>button]:opacity-40"
 
 type Props = {
   workout: PlannedWorkout
@@ -36,11 +42,16 @@ type Props = {
 }
 
 // The running session (1g). Phone (and up to xl): every exercise as a card, the rest timer stuck to the
-// bottom. xl: exercise list | the current exercise | rest, last time and progress.
+// bottom. xl: exercise list | every exercise on one surface, the rest timer stuck to the bottom of it.
 // Add exercise adds to this session only; the plan stays as it is.
-// shortcut: the session lives in memory only, so a reload starts it again.
+// Before Start the sets are faded and locked. Once started it is saved in this browser until Finish.
 export const Session = ({ workout, library, previous: planned }: Props) => {
-  const [state, dispatch] = useReducer(sessionReducer, null, () => initSession(workout, library, Date.now()))
+  const [state, dispatch] = useReducer(
+    sessionReducer,
+    null,
+    () => loadSavedSession<SessionState>(workout.date) ?? initSession(workout, library, 0),
+  )
+  const started = state.startedAt > 0
   const now = useNow()
   const [noteFor, setNoteFor] = useState<number | null>(null)
   const [editing, setEditing] = useState<{ ex: number; set: number } | null>(null)
@@ -51,11 +62,24 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
   const previous = usePreviousSets(ids).data ?? planned
   const finish = useFinishSession()
   const navigate = useNavigate()
+  const location = useLocation()
+  const startNow = Boolean((location.state as { start?: boolean } | null)?.start)
+  const start = () => dispatch({ type: "start", now: Date.now() })
 
-  const elapsed = formatElapsed(now - state.startedAt)
+  // Came from a Start workout button. The flag is then dropped, so going Back can't start another.
+  useEffect(() => {
+    if (!startNow) return
+    dispatch({ type: "start", now: Date.now() })
+    navigate(location.pathname, { replace: true, state: null })
+  }, [startNow, location.pathname, navigate])
+
+  useEffect(() => {
+    if (state.startedAt) saveSession(workout.date, state)
+  }, [state, workout.date])
+
+  const elapsed = formatElapsed(started ? now - state.startedAt : 0)
   const progress = setProgress(state)
   const resting = state.rest && restLeft(state.rest, now) > 0 ? state.rest : null
-  const current = state.exercises[state.current]
 
   const save = () =>
     finish.mutate(toFinished(state, workout, Date.now()), {
@@ -66,13 +90,14 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
       onError: () => toast.error("Couldn't save the workout. Try again."),
     })
 
-  const finishButton = (className?: string) => (
-    <Button size="sm" className={className} onClick={() => setFinishing(true)}>
-      Finish
+  const headerButton = (className?: string) => (
+    <Button size="sm" className={className} onClick={started ? () => setFinishing(true) : start}>
+      {started ? "Finish" : <Play size={14} aria-hidden />}
+      {!started && "Start"}
     </Button>
   )
   const timer = <span className="text-sm font-extrabold text-primary-ink tabular-nums">{elapsed}</span>
-  const card = (i: number) => (
+  const card = (i: number, labelled = false) => (
     <ExerciseCard
       key={state.exercises[i].exerciseId + i}
       ex={state.exercises[i]}
@@ -82,7 +107,11 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
       active={i === state.current}
       onEdit={() => setEditing({ ex: i, set: state.exercises[i].picked })}
       onNote={() => setNoteFor(i)}
+      labelled={labelled}
     />
+  )
+  const restCard = (className: string) => (
+    <RestCard ask={state.restAsk} rest={resting} now={now} dispatch={dispatch} className={className} />
   )
   const setDialog = ({ ex: i, set: j }: { ex: number; set: number }) => {
     const ex = state.exercises[i]
@@ -107,7 +136,6 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
       />
     )
   }
-  const last = previous[current.exerciseId]
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-3">
       <PageHeader
@@ -115,46 +143,39 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
         crumb="Gym /"
         backTo={ROUTE_PATHS.GYM}
         backLabel="Back to Gym"
-        mobileComponents={[timer, finishButton()]}
-        pcComponents={[timer, finishButton("xl:hidden")]}
+        mobileComponents={started ? [timer, headerButton()] : [headerButton()]}
+        pcComponents={started ? [timer, headerButton("xl:hidden")] : [headerButton("xl:hidden")]}
       />
 
       {/* Phone up to xl: every exercise, the rest timer stuck to the bottom of the screen. */}
       <div className="flex flex-col gap-3 xl:hidden">
-        {state.exercises.map((_, i) => card(i))}
+        <div inert={!started} className={cn("flex flex-col gap-3", !started && locked)}>
+          {state.exercises.map((_, i) => card(i))}
+        </div>
         <AddExerciseButton variant="outline" onClick={() => setPicking(true)} />
-        {(state.restAsk || resting) && (
-          <RestCard
-            ask={state.restAsk}
-            rest={resting}
-            now={now}
-            dispatch={dispatch}
-            className="sticky bottom-[calc(16px+env(safe-area-inset-bottom))] shadow-float"
-          />
-        )}
+        {(state.restAsk || resting) && restCard("sticky bottom-[calc(16px+env(safe-area-inset-bottom))] shadow-float")}
       </div>
 
-      {/* xl: list | current exercise | rest and stats. */}
-      <div className="hidden grid-cols-[230px_minmax(0,1fr)_270px] items-start gap-4 xl:grid">
-        <ExerciseList
-          exercises={state.exercises}
-          current={state.current}
-          elapsed={elapsed}
-          dispatch={dispatch}
-          onAdd={() => setPicking(true)}
-          onFinish={() => setFinishing(true)}
-        />
-
-        {card(state.current)}
-
-        <SessionStats
-          ask={state.restAsk}
-          rest={resting}
-          now={now}
-          dispatch={dispatch}
-          last={last}
-          progress={progress}
-        />
+      {/* xl: list | every exercise, joined on one surface. */}
+      <div className="hidden grid-cols-[240px_minmax(0,1fr)] rounded-3xl border border-line bg-surface xl:grid">
+        <div className="border-r border-line p-3">
+          <ExerciseList
+            started={started}
+            onStart={start}
+            exercises={state.exercises}
+            current={state.current}
+            elapsed={elapsed}
+            dispatch={dispatch}
+            onAdd={() => setPicking(true)}
+            onFinish={() => setFinishing(true)}
+          />
+        </div>
+        <div className="flex min-w-0 flex-col gap-3">
+          <div inert={!started} className={cn("flex flex-col px-6 py-3", !started && locked)}>
+            {state.exercises.map((_, i) => card(i, true))}
+          </div>
+          {(state.restAsk || resting) && restCard("sticky bottom-4 mx-3 mb-3 shadow-float")}
+        </div>
       </div>
 
       {editing && setDialog(editing)}

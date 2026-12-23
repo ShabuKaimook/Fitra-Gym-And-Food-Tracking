@@ -53,6 +53,15 @@ describe("initSession", () => {
   })
 })
 
+describe("start", () => {
+  test("sets the start time once", () => {
+    const waiting = initSession(workout, lib, 0)
+    const running = sessionReducer(waiting, { type: "start", now: 5000 })
+    expect(running.startedAt).toBe(5000)
+    expect(sessionReducer(running, { type: "start", now: 9000 }).startedAt).toBe(5000)
+  })
+})
+
 describe("log a set", () => {
   test("saves the numbers, picks the next open set and asks about rest without starting it", () => {
     const s = sessionReducer(start(), log(0, 0))

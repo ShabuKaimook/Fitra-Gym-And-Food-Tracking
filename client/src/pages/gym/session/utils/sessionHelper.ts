@@ -1,4 +1,4 @@
-import { MAX_SETS } from "@/constants/exercise"
+import { EXERCISE_STATUS, MAX_SETS } from "@/constants/exercise"
 import type {
   Exercise,
   FinishedSession,
@@ -40,12 +40,13 @@ export type Rest = { endsAt: number; seconds: number }
 export type RestAsk = { ex: number; set: number; seconds: number }
 
 export type SessionState = {
+  /** 0 until Start is pressed. */
   startedAt: number
   exercises: SessionExercise[]
   /** Only ever one of these two: asking, then resting once Start is pressed. */
   restAsk: RestAsk | null
   rest: Rest | null
-  /** The exercise shown in the middle column on wide screens. */
+  /** The exercise being done: highlighted in the list and on its name. */
   current: number
 }
 
@@ -53,6 +54,7 @@ export type SessionState = {
 export type Placeholder = { weight: string; reps: string }
 
 export type SessionAction =
+  | { type: "start"; now: number }
   | { type: "pickSet"; ex: number; set: number }
   | { type: "logSet"; ex: number; set: number; weight: string; reps: string }
   | { type: "addSet"; ex: number }
@@ -122,13 +124,17 @@ export const placeholderFor = (ex: SessionExercise, previous: PreviousSet | unde
 })
 
 export const exerciseStatus = (ex: SessionExercise) =>
-  ex.skipped ? "skipped" : ex.sets.length > 0 && ex.sets.every((s) => s.done) ? "done" : "todo"
+  ex.skipped
+    ? EXERCISE_STATUS.skipped
+    : ex.sets.length > 0 && ex.sets.every((s) => s.done)
+      ? EXERCISE_STATUS.done
+      : EXERCISE_STATUS.todo
 
 /** The first exercise after `from` still to do, else `from`. */
 const nextTodo = (exercises: SessionExercise[], from: number) => {
   for (let i = 1; i <= exercises.length; i++) {
     const j = (from + i) % exercises.length
-    if (exerciseStatus(exercises[j]) === "todo") return j
+    if (exerciseStatus(exercises[j]) === EXERCISE_STATUS.todo) return j
   }
   return from
 }
@@ -155,6 +161,8 @@ const updateExercise = (s: SessionState, i: number, change: (ex: SessionExercise
 
 export const sessionReducer = (s: SessionState, a: SessionAction): SessionState => {
   switch (a.type) {
+    case "start":
+      return s.startedAt ? s : { ...s, startedAt: a.now }
     case "pickSet":
       return { ...updateExercise(s, a.ex, (ex) => ({ ...ex, picked: a.set })), current: a.ex }
     case "logSet": {
@@ -169,7 +177,7 @@ export const sessionReducer = (s: SessionState, a: SessionAction): SessionState 
         ...next,
         rest: null,
         restAsk: before.restSeconds > 0 ? { ex: a.ex, set: a.set, seconds: before.restSeconds } : null,
-        current: exerciseStatus(next.exercises[a.ex]) === "done" ? nextTodo(next.exercises, a.ex) : a.ex,
+        current: exerciseStatus(next.exercises[a.ex]) === EXERCISE_STATUS.done ? nextTodo(next.exercises, a.ex) : a.ex,
       }
     }
     case "addSet":
@@ -187,7 +195,8 @@ export const sessionReducer = (s: SessionState, a: SessionAction): SessionState 
         return { ...ex, sets, picked: nextOpenSet(sets, Math.min(a.set, sets.length - 1)) }
       })
       // Removing the last open set finishes the exercise, so move on as logging it would.
-      return exerciseStatus(next.exercises[a.ex]) === "done" && exerciseStatus(s.exercises[a.ex]) !== "done"
+      return exerciseStatus(next.exercises[a.ex]) === EXERCISE_STATUS.done &&
+        exerciseStatus(s.exercises[a.ex]) !== EXERCISE_STATUS.done
         ? { ...next, current: nextTodo(next.exercises, a.ex) }
         : next
     }

@@ -14,8 +14,9 @@ import {
   UNIT_SHORT,
   type SessionAction,
   type SessionExercise,
-} from "../utils/sessionHelper"
-import { SetRail } from "./SetRail"
+} from "../../utils/sessionHelper"
+import { LabelledSection } from "./partials/LabelledSection"
+import { SetRail } from "./partials/SetRail"
 
 type Props = {
   ex: SessionExercise
@@ -27,6 +28,8 @@ type Props = {
   /** Opens the picked set's weight and reps. */
   onEdit: () => void
   onNote: () => void
+  /** Wide screens: no card or photo. The number and name sit on a line that starts the exercise. */
+  labelled?: boolean
 }
 
 /** Dots on a skipped exercise; the rest of its sets show as +x. */
@@ -34,7 +37,7 @@ const MAX_DOTS = 3
 
 // One exercise of the session: its target, its sets side by side, the picked set's numbers large with a pencil
 // to log or change them, Add note and Add set. Skipped, it folds to one line with a few dots for its sets and Undo.
-export const ExerciseCard = ({ ex, index, previous, dispatch, active, onEdit, onNote }: Props) => {
+export const ExerciseCard = ({ ex, index, previous, dispatch, active, onEdit, onNote, labelled = false }: Props) => {
   const name = (tone?: string) => (
     <h2 className={cn("m-0 truncate text-base font-extrabold tracking-tight lg:text-lg", tone)}>{ex.name}</h2>
   )
@@ -43,10 +46,10 @@ export const ExerciseCard = ({ ex, index, previous, dispatch, active, onEdit, on
   if (ex.skipped) {
     const done = doneSets(ex).length
     const more = ex.sets.length - MAX_DOTS
-    return (
-      <Card as="section" aria-label={ex.name} className="flex items-center gap-3 lg:px-5">
+    const body = (
+      <>
         <div className="flex min-w-0 flex-1 flex-col">
-          {name("text-ink-2")}
+          {!labelled && name("text-ink-2")}
           <span className={sub}>
             {done ? `Skipped, ${shortNumber(done)} of ${shortNumber(ex.sets.length)} done` : "Skipped today"}
           </span>
@@ -65,6 +68,15 @@ export const ExerciseCard = ({ ex, index, previous, dispatch, active, onEdit, on
         >
           Undo
         </Button>
+      </>
+    )
+    return labelled ? (
+      <LabelledSection index={index} name={ex.name} active={false}>
+        <div className="flex items-center gap-3">{body}</div>
+      </LabelledSection>
+    ) : (
+      <Card as="section" aria-label={ex.name} className="flex items-center gap-3 lg:px-5">
+        {body}
       </Card>
     )
   }
@@ -78,12 +90,12 @@ export const ExerciseCard = ({ ex, index, previous, dispatch, active, onEdit, on
   // Grey like a placeholder until it's logged.
   const number = cn("text-2xl font-extrabold tracking-tight", set.done && "text-ink")
 
-  return (
-    <Card as="section" aria-label={ex.name} className="flex flex-col gap-3 lg:p-5">
+  const body = (
+    <>
       <div className="flex items-center gap-3">
-        <ExerciseThumb src={ex.photo} />
+        {!labelled && <ExerciseThumb src={ex.photo} />}
         <div className="flex min-w-0 flex-1 flex-col">
-          {name()}
+          {!labelled && name()}
           <span className={sub}>
             {ex.added ? "Added for today" : `Target ${ex.targetSets} × ${ex.reps}`}
             {ex.restSeconds > 0 && `, rest ${formatClock(ex.restSeconds)}`}
@@ -148,6 +160,15 @@ export const ExerciseCard = ({ ex, index, previous, dispatch, active, onEdit, on
           {full ? `${MAX_SETS} sets is the most` : "Add set"}
         </Button>
       </div>
+    </>
+  )
+  return labelled ? (
+    <LabelledSection index={index} name={ex.name} active={active}>
+      {body}
+    </LabelledSection>
+  ) : (
+    <Card as="section" aria-label={ex.name} className="flex flex-col gap-3 lg:p-5">
+      {body}
     </Card>
   )
 }
