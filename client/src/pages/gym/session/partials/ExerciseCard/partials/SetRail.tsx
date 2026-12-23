@@ -18,19 +18,21 @@ type Props = {
 const show = (weight: string | number | null, reps: string | number) =>
   weight === null || weight === "" ? `${reps} reps` : `${weight} × ${reps}`
 
+/** What goes after the numbers for reps in reserve: " · 1" to read, ", 1 RIR" to hear. 0 counts. */
+const rirText = (rir: string | number | null | undefined) =>
+  rir === null || rir === undefined || rir === ""
+    ? { seen: "", heard: "" }
+    : { seen: ` · ${rir}`, heard: `, ${rir} RIR` }
+
 // The exercise's sets side by side, like Home's week strip: an orange ring is a logged set, the grey pill is
-// the picked one. Under each ring, today's numbers then last session's. They sit in the
-// middle of the card; about four fit on a phone, and with more the row scrolls (swipe or arrows) and follows
+// the picked one. Under each ring, today's numbers then last session's, each with its RIR; the card's ⓘ says which
+// is which. They sit in the middle of the card; about four fit on a phone, and with more the row scrolls (swipe or arrows) and follows
 // the picked set.
 export const SetRail = ({ ex, previous, active, onPick }: Props) => {
-  // Each logged set's RIR gets its own line under today's numbers, once any set of the exercise has one.
-  const hasRir = ex.sets.some((s) => s.done && s.rir)
-
   // Name the two rows of numbers once; each set's own label says it for screen readers.
   const labels = (
     <div className="flex flex-col text-xs font-bold" aria-hidden>
       <span className="leading-5">Today</span>
-      {hasRir && <span className="h-5" />}
       <span className="text-ink-2">Last</span>
     </div>
   )
@@ -49,9 +51,12 @@ export const SetRail = ({ ex, previous, active, onPick }: Props) => {
         const picked = i === ex.picked
         const now = picked && active && !set.done
         const p = previous?.[i]
+        const lastRir = rirText(p?.rir)
+        const todayRir = rirText(set.done ? set.rir : "")
         const last = p ? show(ex.unit && p.weight, p.reps) : "–"
         const today = set.done ? show(ex.unit && set.weight, set.reps) : null
-        const rir = set.done && set.rir ? `${set.rir} RIR` : ""
+        const lastSeen = last + lastRir.seen
+        const lastHeard = p ? last + lastRir.heard : "none"
         const cell =
           "min-w-15.5 flex-none snap-start flex-col justify-start rounded-xl px-1 py-2 text-xs whitespace-nowrap tabular-nums first:ml-auto last:mr-auto sm:min-w-20"
         const ring = (tone: string) => (
@@ -69,13 +74,12 @@ export const SetRail = ({ ex, previous, active, onPick }: Props) => {
             // The whole set is what you tap, not just the small lock, and the tip opens above it.
             <InfoTip
               key={i}
-              label={`Set ${i + 1}, locked, last session ${p ? last : "none"}`}
+              label={`Set ${i + 1}, locked, last session ${lastHeard}`}
               icon={
                 <>
                   {ring("border-track text-ink-3")}
                   <Lock size={14} className="my-0.75" aria-hidden />
-                  {hasRir && <span className="h-5" />}
-                  <span>{last}</span>
+                  <span>{lastSeen}</span>
                 </>
               }
               className={cn("m-0 flex size-auto text-ink-2 before:hidden", cell)}
@@ -89,16 +93,15 @@ export const SetRail = ({ ex, previous, active, onPick }: Props) => {
             variant="plain"
             size="none"
             aria-pressed={picked}
-            aria-label={`Set ${i + 1}, ${today ? `logged ${today}${rir && `, ${rir}`}` : "not logged"}, last session ${p ? last : "none"}`}
+            aria-label={`Set ${i + 1}, ${today ? `logged ${today}${todayRir.heard}` : "not logged"}, last session ${lastHeard}`}
             onClick={() => onPick(i)}
             className={cn(cell, picked && "bg-line", now ? "text-primary-ink" : "text-ink-2")}
           >
             {ring(set.done ? "border-primary text-ink" : "border-track")}
             <span className={cn("leading-5 font-extrabold", set.done && "text-ink")}>
-              {today ?? (now ? "Now" : "–")}
+              {today ? today + todayRir.seen : now ? "Now" : "–"}
             </span>
-            {hasRir && <span className="h-5 leading-5 font-extrabold text-ink">{rir}</span>}
-            <span className="text-ink-2">{last}</span>
+            <span className="text-ink-2">{lastSeen}</span>
           </Button>
         )
       })}

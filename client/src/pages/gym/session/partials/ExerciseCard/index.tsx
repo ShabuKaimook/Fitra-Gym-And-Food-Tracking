@@ -1,11 +1,12 @@
 import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
 import { ExerciseThumb } from "@/components/ExerciseThumb"
+import { InfoTip } from "@/components/InfoTip"
 import { MAX_SETS } from "@/constants/exercise"
 import type { PreviousSet } from "@/services/WorkoutService/types/Workout"
 import { shortNumber } from "@/utils/shortNumber"
 import { cn } from "cn"
-import { Pencil, Plus } from "lucide-react"
+import { MessageSquarePlus, MessageSquareText, Pencil, Plus } from "lucide-react"
 import type { Dispatch } from "react"
 import {
   doneSets,
@@ -31,6 +32,10 @@ type Props = {
   /** Wide screens: no card or photo. The number and name sit on a line that starts the exercise. */
   labelled?: boolean
 }
+
+/** Phones: just the icon in a small box, with 44px to tap. */
+const iconOnPhone =
+  "max-sm:relative max-sm:size-8.5 max-sm:min-h-8.5 max-sm:rounded-[10px] max-sm:p-0 max-sm:before:absolute max-sm:before:-inset-1.25"
 
 /** Dots on a skipped exercise; the rest of its sets show as +x. */
 const MAX_DOTS = 3
@@ -101,9 +106,10 @@ export const ExerciseCard = ({ ex, index, previous, dispatch, active, onEdit, on
             {ex.restSeconds > 0 && `, rest ${formatClock(ex.restSeconds)}`}
           </span>
         </div>
-        <Button variant="ghost" size="sm" onClick={() => dispatch({ type: "skip", ex: index })}>
-          Skip
-        </Button>
+        {/* What the numbers under the sets are. Level with the top of the name. */}
+        <InfoTip label="What the numbers mean" side="bottom" className="-mt-1.5 -mr-1.5 mb-0 self-start">
+          {ex.unit ? `${UNIT_SHORT[ex.unit]} × reps` : "Reps"} · RIR. RIR is how many more reps you could have done.
+        </InfoTip>
       </div>
 
       <SetRail
@@ -150,20 +156,30 @@ export const ExerciseCard = ({ ex, index, previous, dispatch, active, onEdit, on
 
       {ex.note && <p className="m-0 rounded-xl bg-surface-2 px-3 py-2 text-sm text-ink-2">{ex.note}</p>}
 
-      <div className="flex gap-2">
-        <Button variant="outline" size="sm" onClick={onNote}>
-          <Pencil size={14} aria-hidden />
-          {ex.note ? "Edit note" : "Add note"}
+      {/* Skip apart on the left, so it isn't hit by mistake. Phones show the other two as icons. */}
+      <div className="flex items-center gap-2">
+        <Button variant="ghost" size="sm" className="mr-auto" onClick={() => dispatch({ type: "skip", ex: index })}>
+          Skip
+        </Button>
+        <Button variant="outline" size="sm" className={iconOnPhone} onClick={onNote}>
+          {ex.note ? <MessageSquareText size={15} aria-hidden /> : <MessageSquarePlus size={15} aria-hidden />}
+          <span className="max-sm:sr-only">{ex.note ? "Edit note" : "Add note"}</span>
         </Button>
         <Button
           variant="soft"
           size="sm"
-          className="flex-1 lg:flex-none"
+          className={cn(!full && iconOnPhone)}
           disabled={full}
           onClick={() => dispatch({ type: "addSet", ex: index })}
         >
-          {!full && <Plus size={16} aria-hidden />}
-          {full ? `${MAX_SETS} sets is the most` : "Add set"}
+          {full ? (
+            `${MAX_SETS} sets is the most`
+          ) : (
+            <>
+              <Plus size={15} aria-hidden />
+              <span className="max-sm:sr-only">Add set</span>
+            </>
+          )}
         </Button>
       </div>
     </>
