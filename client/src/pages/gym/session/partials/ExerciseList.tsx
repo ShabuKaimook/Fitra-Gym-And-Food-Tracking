@@ -4,6 +4,7 @@ import { cn } from "cn"
 import { Play } from "lucide-react"
 import type { Dispatch } from "react"
 import { exerciseStatus, type SessionAction, type SessionExercise } from "../utils/sessionHelper"
+import { scrollIntoViewSmooth } from "../utils/scrollIntoViewSmooth"
 import { AddExerciseButton } from "./AddExerciseButton"
 
 type Props = {
@@ -37,8 +38,7 @@ export const ExerciseList = ({ started, onStart, exercises, current, elapsed, di
           aria-current={i === current ? "step" : undefined}
           onClick={() => {
             dispatch({ type: "select", ex: i })
-            const still = matchMedia("(prefers-reduced-motion: reduce)").matches
-            document.getElementById(`exercise-${i}`)?.scrollIntoView({ behavior: still ? "auto" : "smooth" })
+            scrollIntoViewSmooth(document.getElementById(`exercise-${i}`))
           }}
           className={cn(
             "min-h-10 justify-start gap-2 rounded-xl px-2 text-left text-sm font-bold whitespace-normal",

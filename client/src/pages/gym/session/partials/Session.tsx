@@ -11,6 +11,7 @@ import { useEffect, useReducer, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
 import { useNow } from "../hooks/useNow"
+import { useScrollOnFinish } from "../hooks/useScrollOnFinish"
 import { AddExerciseButton } from "./AddExerciseButton"
 import { ExerciseCard } from "./ExerciseCard"
 import { ExerciseList } from "./ExerciseList"
@@ -52,6 +53,7 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
     () => loadSavedSession<SessionState>(workout.date) ?? initSession(workout, library, 0),
   )
   const started = state.startedAt > 0
+  const phoneList = useScrollOnFinish(state)
   const now = useNow()
   const [noteFor, setNoteFor] = useState<number | null>(null)
   const [editing, setEditing] = useState<{ ex: number; set: number } | null>(null)
@@ -149,7 +151,11 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
 
       {/* Phone up to xl: every exercise, the rest timer stuck to the bottom of the screen. */}
       <div className="flex flex-col gap-3 xl:hidden">
-        <div inert={!started} className={cn("flex flex-col gap-3", !started && locked)}>
+        <div
+          ref={phoneList}
+          inert={!started}
+          className={cn("flex flex-col gap-3 [&>section]:scroll-mt-20", !started && locked)}
+        >
           {state.exercises.map((_, i) => card(i))}
         </div>
         <AddExerciseButton variant="outline" onClick={() => setPicking(true)} />
