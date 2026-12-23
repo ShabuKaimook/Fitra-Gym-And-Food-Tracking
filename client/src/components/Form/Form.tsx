@@ -24,7 +24,7 @@ type Props = {
   crumb?: string
   /** Where Back and Cancel go (page variant). */
   backTo?: string
-  /** "Save split" */
+  /** "Save plan" */
   submitLabel?: string
   /** Extra status next to the unsaved dot on md and up, e.g. "3 training days". */
   status?: ReactNode

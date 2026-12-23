@@ -1,30 +1,37 @@
 import { PaginatedCard } from "@/components/PaginatedCard"
 import { pageInfo, paginate, usePagination } from "@/hooks/usePagination"
-import type { TrainingPlan } from "@/services/WorkoutService/types/Workout"
+import type { Exercise, TrainingPlan } from "@/services/WorkoutService/types/Workout"
 import { SearchX } from "lucide-react"
-import type { ReactNode } from "react"
+import { useState } from "react"
+import { PlanRow } from "./PlanRow"
 
 type Props = {
   label: string
-  rows: TrainingPlan[]
-  /** Shown like a not-found page inside the card when there are no rows. */
+  plans: TrainingPlan[]
+  library: Map<string, Exercise>
+  /** Shown like a not-found page inside the card when there are no plans. */
   empty: { title: string; description: string }
-  /** One row; i counts across pages (the 6th plan is 6 on page 2). */
-  row: (plan: TrainingPlan, i: number) => ReactNode
+  /** A plan to open with, on its page of the list. */
+  openId?: string
+  onShare: (plan: TrainingPlan) => void
 }
 
-// Rows in one card, 5 a page with ‹ 1 / 2 › under them (PaginatedCard), or a not-found style message when there are none.
-export const PlanList = ({ label, rows, empty, row }: Props) => {
-  const { pagination, onPaginationChange } = usePagination({ pageSize: 5 })
-  if (rows.length === 0)
+const PAGE_SIZE = 5
+
+// Plans in one card, 5 a page with ‹ 1 / 2 › under them (PaginatedCard), one open at a time; or a not-found style
+// message when there are none.
+export const PlanList = ({ label, plans, library, empty, openId, onShare }: Props) => {
+  const opened = plans.findIndex((p) => p.id === openId)
+  const { pagination, onPaginationChange } = usePagination({
+    pageSize: PAGE_SIZE,
+    initialPage: Math.max(0, Math.floor(opened / PAGE_SIZE)),
+  })
+  const [open, setOpen] = useState(openId)
+  const card = { pagination, onPaginationChange, total: plans.length, label }
+
+  if (plans.length === 0)
     return (
-      <PaginatedCard
-        pagination={pagination}
-        onPaginationChange={onPaginationChange}
-        total={0}
-        label={label}
-        bodyClassName="flex flex-col items-center gap-3 px-4 py-8 text-center"
-      >
+      <PaginatedCard {...card} bodyClassName="flex flex-col items-center gap-3 px-4 py-8 text-center">
         <span className="grid size-14 place-items-center rounded-full bg-primary-50 text-primary" aria-hidden>
           <SearchX size={24} />
         </span>
@@ -34,10 +41,21 @@ export const PlanList = ({ label, rows, empty, row }: Props) => {
         </div>
       </PaginatedCard>
     )
-  const first = pageInfo(rows.length, pagination).pageIndex * pagination.pageSize
   return (
-    <PaginatedCard pagination={pagination} onPaginationChange={onPaginationChange} total={rows.length} label={label}>
-      <ul className="m-0 list-none p-0">{paginate(rows, pagination).map((p, i) => row(p, first + i))}</ul>
+    <PaginatedCard {...card} bodyClassName="p-0">
+      {/* key: another page's rows are other plans. */}
+      <ul key={pageInfo(plans.length, pagination).pageIndex} className="m-0 list-none p-0">
+        {paginate(plans, pagination).map((p) => (
+          <PlanRow
+            key={p.id}
+            plan={p}
+            library={library}
+            open={open === p.id}
+            onToggle={() => setOpen(open === p.id ? undefined : p.id)}
+            onShare={() => onShare(p)}
+          />
+        ))}
+      </ul>
     </PaginatedCard>
   )
 }

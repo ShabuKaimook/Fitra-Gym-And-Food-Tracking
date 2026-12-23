@@ -8,7 +8,7 @@ type Props = {
   /** Where Cancel goes. */
   backTo: string
   saving: boolean
-  /** "Save split" */
+  /** "Save plan" */
   label: string
   /** Something to save? A new item always is; an edit only once something changed. */
   dirty?: boolean

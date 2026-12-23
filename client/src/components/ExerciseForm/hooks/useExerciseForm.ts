@@ -5,7 +5,7 @@ import { toast } from "react-toastify"
 import { exerciseSchema, type ExerciseFormValues } from "../schema"
 
 // State and saving for the new exercise form (1n); values and validation come from useForm + exerciseSchema.
-// onSaved gets the saved exercise (the page goes back, the split builder adds it to the day). Starts on the
+// onSaved gets the saved exercise (the page goes back, the plan form adds it to the day). Starts on the
 // first of each list of options.
 export const useExerciseForm = (options: ExerciseOptions, onSaved: (exercise: Exercise) => void) => {
   const createExercise = useCreateExercise()

@@ -13,7 +13,7 @@ type Props<T extends string> = {
 export const OptionSelect = <T extends string>({ label, value, options, onChange, hint }: Props<T>) => {
   const id = useId()
   const ref = useRef<HTMLDivElement>(null)
-  // In the split builder's sheet the list must render inside the dialog, or it can't be clicked.
+  // In the plan form's sheet the list must render inside the dialog, or it can't be clicked.
   const [dialog, setDialog] = useState<HTMLElement | null>(null)
   useEffect(() => setDialog(ref.current?.closest("dialog") ?? null), [])
   return (

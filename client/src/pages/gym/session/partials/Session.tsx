@@ -2,9 +2,10 @@ import { Button } from "@/components/Button"
 import { ExercisePickerSheet } from "@/components/ExercisePickerSheet"
 import { PageHeader } from "@/components/PageHeader"
 import { ROUTE_PATHS } from "@/constants/routePaths"
-import { useFinishSession, usePreviousSets } from "@/hooks/queries/useGym"
-import type { Exercise, PlannedWorkout, PreviousSet } from "@/services/WorkoutService/types/Workout"
-import { loadSavedSession, saveSession } from "@/utils/savedSession"
+import { useFinishSession, usePreviousSets, useSession } from "@/hooks/queries/useGym"
+import type { Exercise, PreviousSet } from "@/services/WorkoutService/types/Workout"
+import { fromDateKey, type DateKey } from "@/utils/date"
+import { saveSession } from "@/utils/savedSession"
 import { cn } from "cn"
 import { Play } from "lucide-react"
 import { useEffect, useReducer, useState } from "react"
@@ -21,7 +22,6 @@ import { RestCard } from "./RestCard"
 import { SetDialog } from "./SetDialog"
 import {
   formatElapsed,
-  initSession,
   placeholderFor,
   previousLabel,
   restLeft,
@@ -37,7 +37,9 @@ import {
 const locked = "[&_section>:not(:first-child)]:opacity-40 [&_section>:first-child>button]:opacity-40"
 
 type Props = {
-  workout: PlannedWorkout
+  date: DateKey
+  /** The workout to begin, or the one already going. */
+  initial: SessionState
   library: Map<string, Exercise>
   /** Last time's sets for the planned exercises; ones added during the session are fetched here. */
   previous: Record<string, PreviousSet[]>
@@ -47,12 +49,8 @@ type Props = {
 // bottom. xl: exercise list | every exercise on one surface, the rest timer stuck to the bottom of it.
 // Add exercise adds to this session only; the plan stays as it is.
 // Before Start the sets are faded and locked. Once started it is saved in this browser until Finish.
-export const Session = ({ workout, library, previous: planned }: Props) => {
-  const [state, dispatch] = useReducer(
-    sessionReducer,
-    null,
-    () => loadSavedSession<SessionState>(workout.date) ?? initSession(workout, library, 0),
-  )
+export const Session = ({ date, initial, library, previous: planned }: Props) => {
+  const [state, dispatch] = useReducer(sessionReducer, initial)
   const started = state.startedAt > 0
   const phoneList = useScrollOnFinish(state)
   const now = useNow()
@@ -64,6 +62,7 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
   // Keeps showing what it has while an added exercise's last sets load.
   const previous = usePreviousSets(ids).data ?? planned
   const finish = useFinishSession()
+  const logged = useSession(fromDateKey(date))
   const navigate = useNavigate()
   const location = useLocation()
   const startNow = Boolean((location.state as { start?: boolean } | null)?.start)
@@ -73,19 +72,20 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
   useEffect(() => {
     if (!startNow) return
     dispatch({ type: "start", now: Date.now() })
-    navigate(location.pathname, { replace: true, state: null })
-  }, [startNow, location.pathname, navigate])
+    // ?day stays: the page is keyed by it, so dropping it would open the workout afresh.
+    navigate(location.pathname + location.search, { replace: true, state: null })
+  }, [startNow, location.pathname, location.search, navigate])
 
   useEffect(() => {
-    if (state.startedAt) saveSession(workout.date, state)
-  }, [state, workout.date])
+    if (state.startedAt) saveSession(date, state)
+  }, [state, date])
 
   const elapsed = formatElapsed(started ? now - state.startedAt : 0)
   const progress = setProgress(state)
   const resting = state.rest && restLeft(state.rest, now) > 0 ? state.rest : null
 
   const save = () =>
-    finish.mutate(toFinished(state, workout, Date.now()), {
+    finish.mutate(toFinished(state, date, Date.now()), {
       onSuccess: () => {
         toast.success("Workout saved")
         navigate(ROUTE_PATHS.GYM)
@@ -142,7 +142,7 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-3">
       <PageHeader
-        title={workout.name}
+        title={state.name}
         crumb="Gym /"
         backTo={ROUTE_PATHS.GYM}
         backLabel="Back to Gym"
@@ -196,7 +196,7 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
       )}
       {picking && (
         <ExercisePickerSheet
-          target={workout.name}
+          target={state.name}
           exercises={[...library.values()]}
           inDay={ids}
           onAdd={(added) =>
@@ -211,6 +211,7 @@ export const Session = ({ workout, library, previous: planned }: Props) => {
           done={progress.done}
           total={progress.total}
           minutes={Math.round((now - state.startedAt) / 60000)}
+          replaces={finish.isPending ? undefined : logged.data?.name}
           saving={finish.isPending}
           onFinish={save}
           onClose={() => setFinishing(false)}

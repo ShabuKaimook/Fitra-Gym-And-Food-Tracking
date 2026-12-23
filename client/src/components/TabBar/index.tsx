@@ -16,8 +16,9 @@ type Props<T extends string> = {
   items: TabItem<T>[]
   value: T
   /** card (default): a white bar, the picked tab solid orange. underline: tabs across the whole width of the
-   * card they're in, with a line under them and an orange one under the picked tab. */
-  variant?: "card" | "underline"
+   * card they're in, with a line under them and an orange one under the picked tab. segment: a small grey switch,
+   * the picked side white, for inside a card. */
+  variant?: "card" | "underline" | "segment"
   /** A heading at the left of the bar, which then only takes the room it needs. */
   title?: string
   /** For panel tabs; link tabs navigate on their own. */
@@ -38,9 +39,19 @@ const UNDERLINE =
 const UNDERLINE_TAB =
   "h-full cursor-pointer gap-2 rounded-none text-base font-extrabold text-ink-2 after:h-0.75! after:bg-primary group-data-horizontal/tabs:after:-bottom-px hover:text-ink data-active:text-primary-ink [&_svg:not([class*='size-'])]:size-4.5"
 
+const SEGMENT = "inline-grid w-auto auto-cols-auto gap-0.5 rounded-2xl bg-canvas p-1"
+const SEGMENT_TAB =
+  "min-h-9! rounded-xl! border-transparent! bg-transparent! px-3.5 text-sm font-extrabold text-ink-2! data-active:bg-surface! data-active:text-primary-ink! data-active:shadow-sm!"
+
+const LOOK = {
+  card: { bar: CARD, tab: TAB },
+  underline: { bar: UNDERLINE, tab: UNDERLINE_TAB },
+  segment: { bar: SEGMENT, tab: SEGMENT_TAB },
+}
+
 // The app's tab bar, on shadcn's radix Tabs: bordered tabs side by side, the picked one solid orange. Two
-// uses: switching panels in place (Set days / Any days, with TabsContent as children) and moving between
-// sibling pages (Gym's Overview / Plans / Splits, with `to` on each item). Arrow keys move along the bar.
+// uses: switching panels in place (Days / Exercises, with TabsContent as children) and moving between
+// sibling pages (Gym's Overview / Plans, with `to` on each item). Arrow keys move along the bar.
 export const TabBar = <T extends string>({
   label,
   items,
@@ -51,13 +62,12 @@ export const TabBar = <T extends string>({
   children,
   className,
 }: Props<T>) => {
-  const underline = variant === "underline"
-  const tab = underline ? UNDERLINE_TAB : TAB
+  const { bar: look, tab } = LOOK[variant]
   const bar = (
     <TabsList
       aria-label={label}
-      variant={underline ? "line" : "outline"}
-      className={cn(underline ? UNDERLINE : CARD, title && "w-auto flex-none")}
+      variant={variant === "underline" ? "line" : "outline"}
+      className={cn(look, title && "w-auto flex-none")}
     >
       {items.map((item) =>
         item.to ? (

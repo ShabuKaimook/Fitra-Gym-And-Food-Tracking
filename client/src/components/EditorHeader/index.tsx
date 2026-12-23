@@ -12,7 +12,7 @@ type Props = {
   saving: boolean
 }
 
-// Header of a full-screen editor (split builder, new exercise). Phones: back, title, Save.
+// Header of a full-screen editor (plan form, new exercise). Phones: back, title, Save.
 // Desktop: just the title, in the top bar; Cancel and Save live in the page's SaveBar at the bottom.
 export const EditorHeader = ({ title, crumb, backTo, formId, saving }: Props) => {
   const save = (

@@ -1,9 +1,9 @@
 import type { RequestOptions } from "@/types/api/RequestOptions"
-import type { DateKey } from "@/utils/date"
+import { startOfToday, toDateKey, type DateKey } from "@/utils/date"
 import { exercisesVolume } from "@/utils/volume"
 import { lastBefore, mockRequest, onDate } from "@/utils/mockRequest"
-import { EXERCISE_OPTIONS, EXERCISES, PLANS, SESSIONS, SPLITS, TEMPLATES, WORKOUTS } from "../mockData"
-import { planScheduleAfter } from "./plans"
+import { EXERCISE_OPTIONS, EXERCISES, PLANS, RECOMMENDED_PLANS, SESSIONS, TEMPLATES } from "../mockData"
+import { advancePlan, plannedFrom, planScheduleAfter, startNext } from "./plans"
 import type {
   Exercise,
   ExerciseOptions,
@@ -11,27 +11,44 @@ import type {
   NewPlan,
   PlannedWorkout,
   PreviousSet,
-  Split,
+  RecommendedPlan,
   TrainingPlan,
   WorkoutLog,
   WorkoutSession,
   WorkoutTemplate,
 } from "./types/Workout"
 
-const summary = ({ date, name, minutes, exercises }: WorkoutLog): WorkoutSession => ({
+const summary = ({ date, name, minutes, exercises, planId, planDay }: WorkoutLog): WorkoutSession => ({
   date,
   name,
   minutes,
   volume: exercisesVolume(exercises),
+  planId,
+  planDay,
 })
 
 /** Newest first. */
 const newestFirst = () => [...SESSIONS].sort((a, b) => b.date.localeCompare(a.date))
 
+// shortcut: in-memory mock (lost on reload); the API will own this. Swaps one plan for its new version, and starts
+// the next one waiting if that leaves none running.
+const replacePlan = (plan: TrainingPlan, date: DateKey) => {
+  const plans = PLANS.map((p) => (p.id === plan.id ? plan : p))
+  PLANS.splice(0, PLANS.length, ...startNext(plans, date))
+}
+const planById = (id: string) => {
+  const plan = PLANS.find((p) => p.id === id)
+  if (!plan) throw new Error(`No plan ${id}`)
+  return plan
+}
+
 export const WorkoutService = {
-  /** null = rest day, nothing planned. */
-  getPlannedWorkout: async (date: DateKey, options?: RequestOptions): Promise<PlannedWorkout | null> =>
-    mockRequest(onDate(WORKOUTS, date), options),
+  /** The active plan's workout to do on `date`: its next day, or `day` (from 1) when another was picked. null = no
+   * active plan, or no such day. */
+  getPlannedWorkout: async (date: DateKey, day?: number, options?: RequestOptions): Promise<PlannedWorkout | null> => {
+    const plan = PLANS.find((p) => p.status === "active")
+    return mockRequest(plan ? plannedFrom(plan, EXERCISES, date, day) : null, options)
+  },
 
   /** The plan being followed; null = none. */
   getActivePlan: async (options?: RequestOptions): Promise<TrainingPlan | null> =>
@@ -44,76 +61,42 @@ export const WorkoutService = {
   /** Every plan: the active one, those waiting to start (in start order) and finished ones. */
   getPlans: async (options?: RequestOptions): Promise<TrainingPlan[]> => mockRequest([...PLANS], options),
 
-  /** Saves a new plan (1m). It's the active one when none is; otherwise it waits as upcoming. */
-  createPlan: async ({ name, splitId, weeks, ...setup }: NewPlan): Promise<TrainingPlan> => {
-    // shortcut: in-memory mock (lost on reload); the API will own this.
-    const split = SPLITS.find((s) => s.id === splitId)
-    if (!split) throw new Error(`No split ${splitId}`)
+  /** Ready-made plans to start a new one from. */
+  getRecommendedPlans: async (options?: RequestOptions): Promise<RecommendedPlan[]> =>
+    mockRequest(RECOMMENDED_PLANS, options),
+
+  /** Saves a new plan. It's the active one when none is; otherwise it waits as upcoming. */
+  createPlan: async ({ days, ...plan }: NewPlan): Promise<TrainingPlan> => {
     const active = PLANS.some((p) => p.status === "active")
     const created: TrainingPlan = {
+      ...plan,
       id: crypto.randomUUID(),
-      name,
-      splitId,
-      split: split.name,
       status: active ? "upcoming" : "active",
-      weeks,
       currentWeek: active ? 0 : 1,
-      schedule: [{ fromWeek: 1, days: structuredClone(split.days) }],
-      setup,
+      nextDay: 1,
+      schedule: [{ fromWeek: 1, days: structuredClone(days) }],
     }
     PLANS.push(created)
     return mockRequest(created)
   },
 
-  /** Every plan built on the split, whatever its status. */
-  getPlansUsingSplit: async (splitId: string, options?: RequestOptions): Promise<TrainingPlan[]> =>
-    mockRequest(
-      PLANS.filter((p) => p.splitId === splitId),
-      options,
-    ),
-
-  /** Gives the picked plans the split's current days, keeping weeks already played (see planScheduleAfter). */
-  updatePlansFromSplit: async ({
-    splitId,
-    planIds,
-  }: {
-    splitId: string
-    planIds: string[]
-  }): Promise<TrainingPlan[]> => {
-    // shortcut: in-memory mock (lost on reload); the API will own this.
-    const split = SPLITS.find((s) => s.id === splitId)
-    if (!split) throw new Error(`Split ${splitId} not found`)
-    const updated = PLANS.filter((p) => p.splitId === splitId && planIds.includes(p.id))
-    for (const p of updated) p.schedule = planScheduleAfter(p, split.days)
+  /** Changes a plan that isn't finished. Weeks already played keep their days (see planScheduleAfter). */
+  updatePlan: async ({ id, days, ...changes }: NewPlan & { id: string }): Promise<TrainingPlan> => {
+    const plan = planById(id)
+    if (plan.status === "finished") throw new Error(`Plan ${id} is finished`)
+    const updated = { ...plan, ...changes, schedule: planScheduleAfter(plan, days) }
+    replacePlan(updated, toDateKey(startOfToday()))
     return mockRequest(updated)
   },
 
-  /** null = no such split. */
-  getSplit: async (id: string, options?: RequestOptions): Promise<Split | null> =>
-    mockRequest(SPLITS.find((s) => s.id === id) ?? null, options),
-
-  /** Replaces one of the user's own splits; built-in ones are copied instead (createSplit). */
-  updateSplit: async (split: Split): Promise<Split> => {
-    // shortcut: in-memory mock (lost on reload); the API will own this.
-    const i = SPLITS.findIndex((s) => s.id === split.id)
-    if (i === -1 || SPLITS[i].kind !== "custom") throw new Error(`Split ${split.id} can't be edited`)
-    SPLITS[i] = split
-    return mockRequest(split)
-  },
-
-  /** The user's own splits first, then the built-in ones. */
-  getSplits: async (options?: RequestOptions): Promise<Split[]> =>
-    mockRequest(
-      [...SPLITS].sort((a, b) => Number(a.kind === "builtin") - Number(b.kind === "builtin")),
-      options,
-    ),
-
-  /** Saves a new split of the user's own. */
-  createSplit: async (split: Omit<Split, "id" | "kind">): Promise<Split> => {
-    // shortcut: in-memory mock (lost on reload); the API will own this.
-    const created: Split = { ...split, id: crypto.randomUUID(), kind: "custom" }
-    SPLITS.push(created)
-    return mockRequest(created)
+  /** Ends the active plan today; the first one up next starts. */
+  endPlan: async (id: string): Promise<TrainingPlan> => {
+    const plan = planById(id)
+    if (plan.status !== "active") throw new Error(`Plan ${id} isn't active`)
+    const today = toDateKey(startOfToday())
+    const ended: TrainingPlan = { ...plan, status: "finished", endedOn: today, endedEarly: true }
+    replacePlan(ended, today)
+    return mockRequest(ended)
   },
 
   /** Saves an exercise of the user's own (1n). */
@@ -147,20 +130,20 @@ export const WorkoutService = {
     return mockRequest(Object.fromEntries(last), options)
   },
 
-  /** Saves a finished workout session (1g). */
+  /** Saves a finished workout session (1g), and moves the plan it came from on to its next day. */
   finishSession: async ({ startedAt, finishedAt, ...session }: FinishedSession): Promise<WorkoutSession> => {
-    // shortcut: in-memory mock (lost on reload); the API will own this. One workout a day: finishing the same
-    // day again replaces it. The plan is the active one, the only plan a workout can come from.
-    const plan = session.planDay && PLANS.find((p) => p.status === "active")
+    // shortcut: in-memory mock (lost on reload); the API will own this. One workout a day: finishing another
+    // the same day replaces it.
+    const plan = PLANS.find((p) => p.id === session.planId)
     const saved: WorkoutLog = {
       ...session,
       minutes: Math.round((finishedAt - startedAt) / 60000),
-      split: plan?.split ?? null,
       plan: plan?.name ?? null,
     }
     const same = SESSIONS.findIndex((s) => s.date === session.date)
     if (same === -1) SESSIONS.push(saved)
     else SESSIONS[same] = saved
+    if (plan && session.planDay) replacePlan(advancePlan(plan, session.planDay, session.date), session.date)
     return mockRequest(summary(saved))
   },
 

@@ -3,7 +3,7 @@ import { SearchX } from "lucide-react"
 import type { ReactNode } from "react"
 
 type Props = {
-  /** "Split not found" */
+  /** "Plan not found" */
   title: string
   /** Optional line under the title. */
   description?: ReactNode

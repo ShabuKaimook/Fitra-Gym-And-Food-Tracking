@@ -6,7 +6,7 @@ import {
   groupByWeek,
   hasRir,
   noSetsLabel,
-  planLines,
+  planLine,
   rirLabel,
   sessionsNear,
   setLabel,
@@ -62,17 +62,24 @@ describe("an exercise in words", () => {
   })
 })
 
-test("the split and plan, when there is one", () => {
-  const log = { split: "PPL", plan: "Winter cut", planDay: { week: 3, day: 4 } } as WorkoutLog
-  expect(planLines(log)).toEqual(["PPL split", "Winter cut, week 3 day 4"])
-  expect(planLines({ ...log, split: null, plan: null, planDay: null })).toEqual(["Not from a plan"])
+test("the plan, when there is one", () => {
+  const log = { plan: "Winter cut", planDay: { week: 3, day: 4 } } as WorkoutLog
+  expect(planLine(log)).toBe("Winter cut, week 3 day 4")
+  expect(planLine({ ...log, plan: null, planDay: null })).toBe("Not from a plan")
 })
 
 test("the list shows the ten workouts the day falls in", () => {
   // Newest first: 24 Dec down to 1 Dec, without the 5th.
   const sessions = Array.from({ length: 24 }, (_, i) => 24 - i)
     .filter((d) => d !== 5)
-    .map((d) => ({ date: `2026-12-${String(d).padStart(2, "0")}`, name: "Push day", minutes: 60, volume: 1 }))
+    .map((d) => ({
+      date: `2026-12-${String(d).padStart(2, "0")}`,
+      name: "Push day",
+      minutes: 60,
+      volume: 1,
+      planId: null,
+      planDay: null,
+    }))
   const range = (date: string) => {
     const list = sessionsNear(sessions, date)
     return [list[0].date.slice(-2), list.at(-1)!.date.slice(-2)]
@@ -86,7 +93,7 @@ test("the list shows the ten workouts the day falls in", () => {
 })
 
 test("workouts grouped by week", () => {
-  const on = (date: string) => ({ date, name: "Push day", minutes: 60, volume: 1 })
+  const on = (date: string) => ({ date, name: "Push day", minutes: 60, volume: 1, planId: null, planDay: null })
   const today = new Date(2026, 11, 23)
   const weeks = groupByWeek(["2026-12-21", "2026-12-20", "2026-12-14", "2026-12-06", "2025-12-29"].map(on), today)
   expect(weeks.map((w) => [w.label, w.sessions.length])).toEqual([

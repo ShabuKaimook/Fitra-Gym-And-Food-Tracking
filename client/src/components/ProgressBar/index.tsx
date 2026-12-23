@@ -13,7 +13,8 @@ type Props = {
 // Horizontal progress meter (Recharts bar), fully rounded, capped at 100%.
 // Decorative: the numbers next to it carry the meaning for screen readers.
 export const ProgressBar = ({ value, max, color, trackColor = "var(--color-canvas)", className = "" }: Props) => (
-  <div className={`h-2.5 min-w-7.5 ${className}`} aria-hidden>
+  // The track is this div's: the chart draws none while the value is 0.
+  <div className={`h-2.5 min-w-7.5 rounded-sm ${className}`} style={{ background: trackColor }} aria-hidden>
     <BarChart
       responsive
       style={{ width: "100%", height: "100%" }}
@@ -25,7 +26,7 @@ export const ProgressBar = ({ value, max, color, trackColor = "var(--color-canva
     >
       <XAxis type="number" domain={[0, max > 0 ? max : 1]} hide />
       <YAxis type="category" hide />
-      <Bar dataKey="value" fill={color} radius={4} background={{ fill: trackColor, radius: 4 }} />
+      <Bar dataKey="value" fill={color} radius={4} />
     </BarChart>
   </div>
 )

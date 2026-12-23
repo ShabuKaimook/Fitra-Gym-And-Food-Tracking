@@ -11,6 +11,8 @@ export type OnChangeFn<T> = (updater: Updater<T>) => void
 
 type Options = {
   pageSize?: number
+  /** The page to start on (0-based), e.g. the one with the row a link points at. */
+  initialPage?: number
   /**
    * The query the list is showing: filters, search, sort. Any serialisable value; when it changes the offset
    * no longer maps to anything, so paging returns to the first page.
@@ -24,8 +26,8 @@ type Options = {
  * Page 12 of the old filter is not page 12 of the new one, so a criteria change returns to the first page.
  * Reset during render, not in an effect: an effect paints the stale page first.
  */
-export const usePagination = ({ pageSize = DEFAULT_PAGE_SIZE, resetKey }: Options = {}) => {
-  const [pagination, setPagination] = useState<PaginationState>({ pageIndex: FIRST_PAGE, pageSize })
+export const usePagination = ({ pageSize = DEFAULT_PAGE_SIZE, initialPage = FIRST_PAGE, resetKey }: Options = {}) => {
+  const [pagination, setPagination] = useState<PaginationState>({ pageIndex: initialPage, pageSize })
 
   const key = JSON.stringify(resetKey ?? null)
   const [lastKey, setLastKey] = useState(key)

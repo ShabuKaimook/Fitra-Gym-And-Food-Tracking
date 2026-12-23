@@ -4,10 +4,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 
 type Props = {
-  /** The row's role and name, e.g. role "list" / "tablist" with label "My splits". */
+  /** The row's role and name, e.g. role "list" / "tablist" with label "Days". */
   role: string
   label: string
-  /** Names the arrow: "Scroll splits". */
+  /** Names the arrow: "More days". */
   scrollLabel: string
   /** Re-measure when this changes (the items), since the row may start or stop overflowing. */
   watch?: unknown
