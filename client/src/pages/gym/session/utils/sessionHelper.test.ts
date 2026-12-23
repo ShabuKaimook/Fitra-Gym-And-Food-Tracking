@@ -5,6 +5,7 @@ import {
   formatClock,
   formatElapsed,
   initSession,
+  isSetLocked,
   minReps,
   placeholderFor,
   previousLabel,
@@ -71,10 +72,17 @@ describe("log a set", () => {
     expect(s.restAsk).toEqual({ ex: 0, set: 0, seconds: 120 })
     expect(s.rest).toBeNull()
   })
-  test("logging out of order goes back to the set still open", () => {
-    let s = sessionReducer(start(), { type: "pickSet", ex: 0, set: 1 })
-    s = sessionReducer(s, log(0, 1))
+  test("a set is locked until the one before it is logged, in its own exercise only", () => {
+    const pick = (ex: number, set: number) => ({ type: "pickSet", ex, set }) as const
+    let s = start()
+    expect(sessionReducer(s, pick(0, 1))).toBe(s)
+    expect(sessionReducer(s, pick(1, 0)).current).toBe(1)
+    s = sessionReducer(s, log(0, 0))
+    expect(isSetLocked(s.exercises[0].sets, 1)).toBe(false)
+    // Back to the logged one to correct it, then on again.
+    s = sessionReducer(s, pick(0, 0))
     expect(s.exercises[0].picked).toBe(0)
+    expect(sessionReducer(s, pick(0, 1)).exercises[0].picked).toBe(1)
   })
   test("correcting a logged set changes its numbers only", () => {
     let s = sessionReducer(start(), log(0, 0))
@@ -106,7 +114,8 @@ describe("add and remove set", () => {
     expect(s.exercises[0].sets).toHaveLength(MAX_SETS)
   })
   test("removes that set but always keeps one, and the picked set still exists", () => {
-    let s = sessionReducer(start(), { type: "pickSet", ex: 0, set: 1 })
+    let s = sessionReducer(start(), log(0, 0))
+    expect(s.exercises[0].picked).toBe(1)
     s = sessionReducer(s, { type: "removeSet", ex: 0, set: 1 })
     expect(s.exercises[0].sets).toHaveLength(1)
     expect(s.exercises[0].picked).toBe(0)

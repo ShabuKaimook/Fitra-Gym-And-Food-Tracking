@@ -9,13 +9,15 @@ type Props = {
   label: string
   /** The explanation: a sentence or two. */
   children: ReactNode
+  /** What to tap: any icon, e.g. <Lock size={15} aria-hidden />. Default ⓘ. */
+  icon?: ReactNode
   /** Where it opens: bottom when what it explains is right above. Default top. */
   side?: "top" | "bottom"
   className?: string
 }
 
-// A small ⓘ after a label that explains it: on hover or focus, or by tapping (tap again or outside to close).
-export const InfoTip = ({ label, children, side = "top", className }: Props) => {
+// A small icon, ⓘ unless told otherwise, that explains what it's next to: on hover or focus, or by tapping (tap again or outside to close).
+export const InfoTip = ({ label, children, icon = <Info size={15} aria-hidden />, side = "top", className }: Props) => {
   const [open, setOpen] = useState(false)
   const lastPointer = useRef("mouse")
   // Open or not when the press began; null for a click with no press (keyboard Enter / Space).
@@ -52,7 +54,7 @@ export const InfoTip = ({ label, children, side = "top", className }: Props) => 
             className,
           )}
         >
-          <Info size={15} aria-hidden />
+          {icon}
         </Button>
       </TooltipTrigger>
       <TooltipContent side={side}>{children}</TooltipContent>

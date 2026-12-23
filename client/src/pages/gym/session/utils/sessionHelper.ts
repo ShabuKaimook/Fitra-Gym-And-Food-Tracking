@@ -144,14 +144,14 @@ const nextTodo = (exercises: SessionExercise[], from: number) => {
   return from
 }
 
-/** The first set still to do from `from` on, wrapping round to the start; `from` when all are done. */
-const nextOpenSet = (sets: SessionSet[], from: number) => {
-  for (let i = 0; i < sets.length; i++) {
-    const j = (from + i) % sets.length
-    if (!sets[j].done) return j
-  }
-  return from
+/** The first set still to do; `otherwise` when all are done. */
+const nextOpenSet = (sets: SessionSet[], otherwise: number) => {
+  const open = sets.findIndex((x) => !x.done)
+  return open === -1 ? otherwise : open
 }
+
+/** Sets are done in order: only the next one can be logged. Logged ones stay open, to correct them. */
+export const isSetLocked = (sets: SessionSet[], set: number) => !sets[set].done && set !== nextOpenSet(sets, set)
 
 /** The rest question after a set is removed: gone with its set, renumbered when an earlier one went. */
 const askAfterRemove = (ask: RestAsk | null, ex: number, set: number) => {
@@ -169,6 +169,7 @@ export const sessionReducer = (s: SessionState, a: SessionAction): SessionState 
     case "start":
       return s.startedAt ? s : { ...s, startedAt: a.now }
     case "pickSet":
+      if (isSetLocked(s.exercises[a.ex].sets, a.set)) return s
       return { ...updateExercise(s, a.ex, (ex) => ({ ...ex, picked: a.set })), current: a.ex }
     case "logSet": {
       const before = s.exercises[a.ex]
