@@ -4,7 +4,7 @@ export type NavItem = {
   to: string
   label: string
   icon: LucideIcon
-  /** Sidebar only: pages under this one, listed beneath it while you're in that section. */
+  /** Sidebar only: pages under this one, listed beneath it while you're in that section or its V is open. */
   sub?: { to: string; label: string; end?: boolean }[]
 }
 

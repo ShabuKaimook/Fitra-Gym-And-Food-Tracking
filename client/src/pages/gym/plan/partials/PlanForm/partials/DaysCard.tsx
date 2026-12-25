@@ -1,6 +1,6 @@
 import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
-import { DayTabs } from "@/components/DayTabs"
+import { DayRail } from "@/components/DayRail"
 import { Dialog } from "@/components/Dialog"
 import { input } from "@/components/Form"
 import { IconButton } from "@/components/IconButton"
@@ -68,13 +68,15 @@ export const DaysCard = ({ form: f, exercises, onAddExercises }: Props) => {
         <h2 id="days-title" className="m-0 flex-none type-card-title font-extrabold">
           Days plan
         </h2>
-        {/* Phones: the tabs run to the card's edge, so a cut-off one shows there's more. */}
-        <div className="-mr-5 min-w-0 flex-1 lg:mr-0">
-          <DayTabs
+        {/* Phones: the tabs run to the card's edge, so a cut-off one shows there's more; the last one stops at its padding. */}
+        <div className="min-w-0 flex-1">
+          <DayRail
             names={f.days.map((d) => d.name)}
             selected={f.selected}
             onSelect={f.setSelected}
             onAdd={f.days.length < MAX_DAYS ? f.addDay : undefined}
+            className="max-lg:-mr-5"
+            rowClassName="max-lg:pr-5"
           />
         </div>
       </div>

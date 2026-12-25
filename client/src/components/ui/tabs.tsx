@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { Tabs as TabsPrimitive } from "radix-ui"
 
 // shadcn/ui Tabs (npx shadcn add tabs), plus a Fitra "outline" variant, the default here: bordered white
-// tabs side by side, the picked one solid orange, no shadow (like DayTabs). One font weight, picked or not, so no
+// tabs side by side, the picked one solid orange, no shadow (like DayRail). One font weight, picked or not, so no
 // tab changes width. "default" and "line" are shadcn's.
 
 function Tabs({ className, orientation = "horizontal", ...props }: React.ComponentProps<typeof TabsPrimitive.Root>) {
