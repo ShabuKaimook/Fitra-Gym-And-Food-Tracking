@@ -75,9 +75,10 @@ export const ScrollRail = ({
     const item = current === undefined ? undefined : items[current]
     if (!item) return
     const left = (x: HTMLElement) => x.offsetLeft - items[0].offsetLeft
-    const hidden = left(item) + item.offsetWidth - el.clientWidth
+    const room = el.clientWidth - parseFloat(getComputedStyle(el).paddingRight)
+    const hidden = left(item) + item.offsetWidth - room
     if (left(item) < el.scrollLeft) el.scrollLeft = left(item)
-    else if (hidden > el.scrollLeft) el.scrollLeft = left(items.find((x) => left(x) >= hidden)!)
+    else if (hidden > el.scrollLeft) el.scrollLeft = left(items.find((x) => left(x) >= hidden) ?? item)
   }, [current, watch])
 
   // On: brings the first item that's cut off to the start. Back: a row's width, to the first item that fits.
