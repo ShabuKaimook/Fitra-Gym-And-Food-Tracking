@@ -9,6 +9,8 @@ import { Dialog } from "@/components/Dialog"
 import { ExerciseThumb } from "@/components/ExerciseThumb"
 import { Field, input } from "@/components/Form"
 import { IconButton } from "@/components/IconButton"
+import { InfoGroup } from "@/components/InfoGroup"
+import { InfoItem } from "@/components/InfoGroup/InfoItem"
 import { ListItem } from "@/components/ListItem"
 import { NotFound } from "@/components/NotFound"
 import { PaginatedCard } from "@/components/PaginatedCard"
@@ -20,7 +22,19 @@ import { Sheet } from "@/components/Sheet"
 import { Skeleton } from "@/components/Skeleton"
 import { Spinner } from "@/components/Spinner"
 import { ToggleChipGroup } from "@/components/ToggleChip/ToggleChipGroup"
-import { ChevronLeft, ChevronRight, LayoutList, Plus, SquarePen, Star, X } from "lucide-react"
+import {
+  Bike,
+  ChevronLeft,
+  ChevronRight,
+  Droplets,
+  Footprints,
+  LayoutList,
+  Moon,
+  Plus,
+  SquarePen,
+  Star,
+  X,
+} from "lucide-react"
 import { useState } from "react"
 import { Caption, Demo, Section } from "./Section"
 import { FormKit } from "./FormKit"
@@ -239,6 +253,41 @@ const Forms = () => {
   )
 }
 
+const infoItems = [
+  <InfoItem
+    key="steps"
+    label="Steps"
+    icon={Footprints}
+    tone="activity"
+    value="8,240"
+    unit="/ 10,000"
+    progress={{ value: 8240, max: 10000 }}
+    onEdit={() => {}}
+  />,
+  <InfoItem
+    key="water"
+    label="Water"
+    icon={Droplets}
+    tone="water"
+    value="1.8"
+    unit="/ 2.5 L"
+    progress={{ value: 1.8, max: 2.5 }}
+    onEdit={() => {}}
+  />,
+  <InfoItem
+    key="sleep"
+    label="Sleep"
+    icon={Moon}
+    tone="sleep"
+    value="7h 20m"
+    unit="/ 8h"
+    detail="Quality 8/10"
+    progress={{ value: 440, max: 480 }}
+    onEdit={() => {}}
+  />,
+  <InfoItem key="cardio" label="Cardio" icon={Bike} value={null} addLabel="Add cardio" onEdit={() => {}} />,
+]
+
 const Surfaces = () => (
   <Section title="Cards and lists" id="ds-cards">
     <Demo name="Card" from="@/components/Card">
@@ -250,6 +299,25 @@ const Surfaces = () => (
           </Card>
         ))}
       </div>
+    </Demo>
+    <Demo name="InfoGroup, columns" from="@/components/InfoGroup">
+      <div className="flex flex-col gap-3">
+        <Card className="p-0">
+          <InfoGroup>{infoItems}</InfoGroup>
+        </Card>
+        <Card className="px-4">
+          <InfoGroup>
+            <InfoItem value="5" label="Exercises" />
+            <InfoItem value="15" label="Sets" />
+            <InfoItem value="50" unit="min" label="Time" />
+          </InfoGroup>
+        </Card>
+      </div>
+    </Demo>
+    <Demo name="InfoGroup, rows" from='layout="rows"'>
+      <Card className="px-4 py-1">
+        <InfoGroup layout="rows">{infoItems}</InfoGroup>
+      </Card>
     </Demo>
     <Demo name="ListItem" from="@/components/ListItem">
       <Card className="px-3.5 py-1">
