@@ -1,7 +1,6 @@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useSlidingPill } from "@/hooks/useSlidingPill"
 import { cn } from "cn"
-import { motion } from "motion/react"
 import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 
@@ -66,10 +65,12 @@ export const TabBar = <T extends string>({
   className,
 }: Props<T>) => {
   const look = LOOK[variant]
-  const slide = useSlidingPill(items.findIndex((i) => i.value === value))
+  const pill = useSlidingPill(items.findIndex((i) => i.value === value))
   const content = (item: TabItem<T>) => (
     <>
-      {item.value === value && <motion.span {...slide} className={cn("absolute -z-1", look.pill)} aria-hidden />}
+      {item.value === value && (
+        <span ref={pill} className={cn("absolute -inset-x-px -z-1 origin-left", look.pill)} aria-hidden />
+      )}
       {item.label}
     </>
   )

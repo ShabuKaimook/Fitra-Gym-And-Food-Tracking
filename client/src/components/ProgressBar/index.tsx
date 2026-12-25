@@ -1,5 +1,3 @@
-import { Bar, BarChart, XAxis, YAxis } from "recharts"
-
 type Props = {
   value: number
   max: number
@@ -10,23 +8,21 @@ type Props = {
   className?: string
 }
 
-// Horizontal progress meter (Recharts bar), fully rounded, capped at 100%.
+// Horizontal progress meter, fully rounded, capped at 100%. The fill is as long as the track and slides in from the
+// left. Not a Recharts bar: that one redraws in JS on every frame, which stutters on phones.
 // Decorative: the numbers next to it carry the meaning for screen readers.
-export const ProgressBar = ({ value, max, color, trackColor = "var(--color-canvas)", className = "" }: Props) => (
-  // The track is this div's: the chart draws none while the value is 0.
-  <div className={`h-2.5 min-w-7.5 rounded-sm ${className}`} style={{ background: trackColor }} aria-hidden>
-    <BarChart
-      responsive
-      style={{ width: "100%", height: "100%" }}
-      layout="vertical"
-      data={[{ value: Math.min(Math.max(0, value), max) }]}
-      barCategoryGap={0}
-      margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
-      accessibilityLayer={false}
+export const ProgressBar = ({ value, max, color, trackColor = "var(--color-canvas)", className = "" }: Props) => {
+  const share = max > 0 ? Math.min(Math.max(0, value) / max, 1) : 0
+  return (
+    <div
+      className={`h-2.5 min-w-7.5 overflow-hidden rounded-sm ${className}`}
+      style={{ background: trackColor }}
+      aria-hidden
     >
-      <XAxis type="number" domain={[0, max > 0 ? max : 1]} hide />
-      <YAxis type="category" hide />
-      <Bar dataKey="value" fill={color} radius={4} />
-    </BarChart>
-  </div>
-)
+      <div
+        className="h-full animate-fill rounded-sm transition-transform duration-600 ease-out"
+        style={{ background: color, transform: `translateX(${(share - 1) * 100}%)` }}
+      />
+    </div>
+  )
+}

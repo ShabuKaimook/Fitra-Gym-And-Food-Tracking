@@ -3,7 +3,6 @@ import { ScrollRail } from "@/components/ScrollRail"
 import { useSlidingPill } from "@/hooks/useSlidingPill"
 import { cn } from "cn"
 import { Plus } from "lucide-react"
-import { motion } from "motion/react"
 
 type Props = {
   /** Each day's name, "" = unnamed. */
@@ -49,7 +48,7 @@ export const DayRail = ({ names, selected, onSelect, onAdd, className, rowClassN
         >
           {/* Over every tab's background, under every tab's text (z-2), so it can pass between them. */}
           {i === selected && (
-            <motion.span {...pill} className="absolute -inset-y-px z-1 rounded-2xl bg-primary" aria-hidden />
+            <span ref={pill} className="absolute -inset-px z-1 origin-left rounded-2xl bg-primary" aria-hidden />
           )}
           <b className="relative z-2 text-sm font-extrabold whitespace-nowrap">Day {i + 1}</b>
           {name.trim() && <span className="relative z-2 max-w-28 truncate text-sm font-medium">{name}</span>}
