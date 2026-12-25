@@ -50,9 +50,9 @@ const HomePage = () => {
 
       <WeekStrip date={date} today={today} onSelect={select} />
 
-      {/* Mobile: one 2-column grid, the row wrappers dissolve and areas set the order. Desktop: rows of
+      {/* Mobile: one column, the row wrappers dissolve and areas set the order. Desktop: rows of
           calories | micros, steps water sleep cardio, weight waist energy recovery, workout | notes. */}
-      <div className="grid grid-cols-2 gap-3 [grid-template-areas:'cal_cal'_'steps_water'_'micro_micro'_'sleep_sleep'_'weight_waist'_'energy_recovery'_'note_note'_'workout_workout'] lg:flex lg:flex-col lg:gap-3.5">
+      <div className="grid gap-3 [grid-template-areas:'cal'_'stats'_'micro'_'checkin'_'note'_'workout'] lg:flex lg:flex-col lg:gap-3.5">
         <NutritionRow calories={calories} macros={macros} micros={micros} />
         <StatsRow date={date} activity={activity} water={water} sleep={sleep} />
         <CheckInRow

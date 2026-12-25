@@ -1,9 +1,7 @@
 import { FormDialog, type DialogField } from "@/components/FormDialog"
-import { Skeleton } from "@/components/Skeleton"
+import { InfoItem } from "@/components/InfoGroup/InfoItem"
 import { useState, type ComponentProps } from "react"
 import { toast } from "react-toastify"
-import { StatTile } from "./StatTile"
-import { cardSkeleton } from "./ui"
 
 type Edit = {
   title: string
@@ -14,20 +12,14 @@ type Edit = {
   save: (values: Record<string, number>) => Promise<unknown>
 }
 
-type Props = Omit<ComponentProps<typeof StatTile>, "onEdit" | "className"> & {
-  loading: boolean
-  /** Mobile placement as a full class Tailwind can find: '[grid-area:steps]', or 'max-lg:hidden' for a
-   *  desktop-only tile. Desktop rows place tiles in order. */
-  area: string
+type Props = Omit<ComponentProps<typeof InfoItem>, "onEdit" | "children"> & {
   /** Leave out for a tile that can't be edited yet. */
   edit?: Edit
 }
 
-// One Home tile with everything around it: a skeleton while loading, the tile, and its edit dialog.
-export const MetricTile = ({ loading, area, edit, ...tile }: Props) => {
+// One of Home's InfoItems with its edit dialog.
+export const MetricTile = ({ edit, ...tile }: Props) => {
   const [open, setOpen] = useState(false)
-
-  if (loading) return <Skeleton className={`${cardSkeleton} min-h-28 ${area}`} />
 
   const save = (values: Record<string, number>) =>
     edit!.save(values).then(
@@ -39,8 +31,7 @@ export const MetricTile = ({ loading, area, edit, ...tile }: Props) => {
     )
 
   return (
-    <>
-      <StatTile {...tile} className={`${area} lg:[grid-area:auto]`} onEdit={edit && (() => setOpen(true))} />
+    <InfoItem {...tile} onEdit={edit && (() => setOpen(true))}>
       {open && edit && (
         <FormDialog
           title={edit.title}
@@ -51,6 +42,6 @@ export const MetricTile = ({ loading, area, edit, ...tile }: Props) => {
           onClose={() => setOpen(false)}
         />
       )}
-    </>
+    </InfoItem>
   )
 }

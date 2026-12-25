@@ -1,8 +1,9 @@
+import { InfoGroup } from "@/components/InfoGroup"
+import { InfoItem } from "@/components/InfoGroup/InfoItem"
 import { InfoTip } from "@/components/InfoTip"
 import type { WorkoutLog } from "@/services/WorkoutService/types/Workout"
 import { exercisesVolume } from "@/utils/volume"
 import { Dumbbell } from "lucide-react"
-import type { ReactNode } from "react"
 import { fullNumber, planLine, volumeNote } from "../utils/historyHelper"
 
 // The orange top: what was done, and the plan it came from.
@@ -18,31 +19,10 @@ export const SummaryTop = ({ workout }: { workout: WorkoutLog }) => (
   </div>
 )
 
-type StatProps = {
-  value: string
-  unit?: string
-  label: string
-  /** After the label, e.g. an InfoTip. */
-  info?: ReactNode
-}
-
-const Stat = ({ value, unit, label, info }: StatProps) => (
-  <div className="flex flex-col border-line not-first:border-l not-first:pl-3.5 lg:not-first:pl-6">
-    <span className="whitespace-nowrap">
-      <span className="text-2xl font-extrabold tracking-tight">{value}</span>
-      {unit && <span className="ml-1 text-sm font-bold text-ink-2">{unit}</span>}
-    </span>
-    <span className="flex items-center text-sm font-semibold text-ink-2">
-      {label}
-      {info}
-    </span>
-  </div>
-)
-
 // The day's totals: volume (the ⓘ says how it's counted), sets, time.
 export const SummaryStats = ({ workout }: { workout: WorkoutLog }) => (
-  <div className="grid grid-cols-[1.5fr_1fr_1fr] tabular-nums">
-    <Stat
+  <InfoGroup label="Totals" className="grid-cols-[1.5fr_1fr_1fr]">
+    <InfoItem
       value={fullNumber(exercisesVolume(workout.exercises))}
       label="Total volume"
       info={
@@ -51,7 +31,7 @@ export const SummaryStats = ({ workout }: { workout: WorkoutLog }) => (
         </InfoTip>
       }
     />
-    <Stat value={String(workout.exercises.reduce((n, ex) => n + ex.sets.length, 0))} label="Sets" />
-    <Stat value={fullNumber(workout.minutes)} unit="min" label="Time" />
-  </div>
+    <InfoItem value={String(workout.exercises.reduce((n, ex) => n + ex.sets.length, 0))} label="Sets" />
+    <InfoItem value={fullNumber(workout.minutes)} unit="min" label="Time" />
+  </InfoGroup>
 )

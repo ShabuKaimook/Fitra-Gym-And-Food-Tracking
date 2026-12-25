@@ -1,6 +1,8 @@
 import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
 import { Collapse, CollapseButton } from "@/components/Collapse"
+import { InfoGroup } from "@/components/InfoGroup"
+import { InfoItem } from "@/components/InfoGroup/InfoItem"
 import { useStartWorkout } from "@/components/StartWorkoutDialog/context"
 import { countOf } from "@/pages/gym/plan/plan"
 import type { PlannedExercise, PlannedWorkout } from "@/services/WorkoutService/types/Workout"
@@ -31,7 +33,7 @@ const Exercises = ({ exercises }: { exercises: PlannedExercise[] }) => (
   </ul>
 )
 
-// The active plan's next workout (1e): where it sits in the plan, its name, Start workout and the first exercises;
+// The active plan's next workout (1e): where it sits in the plan, its name, Start workout, its size and the first exercises;
 // the V at the bottom opens the rest.
 export const NextWorkoutCard = ({ workout }: { workout: PlannedWorkout }) => {
   const startWorkout = useStartWorkout()
@@ -43,10 +45,11 @@ export const NextWorkoutCard = ({ workout }: { workout: PlannedWorkout }) => {
     <Card className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <div className="text-xs font-bold text-ink-2 tabular-nums">
-            {planDay && `Week ${planDay.week} day ${planDay.day}, `}
-            {countOf(exercises.length, "exercise")}
-          </div>
+          {planDay && (
+            <div className="text-xs font-bold text-ink-2 tabular-nums">
+              Week {planDay.week} day {planDay.day}
+            </div>
+          )}
           <h3 className="m-0 truncate text-xl font-extrabold tracking-tight">{workout.name}</h3>
         </div>
         {/* Asks first (useStartWorkout), then opens the session. */}
@@ -55,6 +58,11 @@ export const NextWorkoutCard = ({ workout }: { workout: PlannedWorkout }) => {
           Start workout
         </Button>
       </div>
+      <InfoGroup label="Workout size" className="border-t border-line pt-3">
+        <InfoItem value={String(exercises.length)} label="Exercises" />
+        <InfoItem value={String(exercises.reduce((n, e) => n + e.sets, 0))} label="Sets" />
+        <InfoItem value={String(workout.minutes)} unit="min" label="Time" />
+      </InfoGroup>
       <div>
         <Exercises exercises={exercises.slice(0, SHOWN)} />
         {more.length > 0 && (
