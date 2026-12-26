@@ -4,18 +4,21 @@ type Props = {
   /** Read by screen readers on the hidden file input. */
   label: string
   onPick: (url: string) => void
+  /** Open the camera straight away (phones; a computer still shows its file picker). */
+  camera?: boolean
   className?: string
   children: ReactNode
 }
 
 // Tap target that opens the photo library or camera. The real input is hidden but still takes keyboard focus.
 // className must position it (relative or absolute): the sr-only input is placed against it.
-export const PhotoInput = ({ label, onPick, className = "", children }: Props) => (
+export const PhotoInput = ({ label, onPick, camera, className = "", children }: Props) => (
   <label className={`cursor-pointer has-focus-visible:outline-2 ${className}`}>
     {children}
     <input
       type="file"
       accept="image/*"
+      capture={camera ? "environment" : undefined}
       aria-label={label}
       className="sr-only"
       onChange={(e) => {

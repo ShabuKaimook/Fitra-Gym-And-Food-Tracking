@@ -13,12 +13,14 @@ type Props = {
   children: ReactNode | ((close: () => void) => ReactNode)
   /** Extra classes on the dialog, e.g. "max-w-md" for a wider one. */
   className?: string
+  /** false: don't focus the first text box, so a phone's keyboard stays down until it's tapped. */
+  focusField?: boolean
 }
 
 // Centred modal. On phones, one with a text field sits near the bottom instead, resting on the keyboard;
 // one without (a confirm, checkboxes) stays centred. Native <dialog> gives focus trapping, Esc and an
 // inert page. Mount it only while open: it opens on mount and focuses its first input or text box, if it has one.
-export const Dialog = ({ title, subtitle, onClose, children, className }: Props) => {
+export const Dialog = ({ title, subtitle, onClose, children, className, focusField = true }: Props) => {
   // State, not a ref: close() goes to children during render, which a ref can't be read in.
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null)
   const titleId = useId()
@@ -29,8 +31,9 @@ export const Dialog = ({ title, subtitle, onClose, children, className }: Props)
     if (!dialog) return
     dialog.showModal()
     // No text field (checkboxes don't count): focus the dialog itself, not the first button or checkbox, which would show its ring.
-    ;(dialog.querySelector<HTMLElement>("input:not([type=checkbox],[type=radio]), textarea") ?? dialog).focus()
-  }, [dialog])
+    const field = focusField && dialog.querySelector<HTMLElement>("input:not([type=checkbox],[type=radio]), textarea")
+    ;(field || dialog).focus()
+  }, [dialog, focusField])
 
   // --kb = how much of the page the keyboard covers, so the phone sheet's bottom sits on top of it.
   useEffect(() => {
