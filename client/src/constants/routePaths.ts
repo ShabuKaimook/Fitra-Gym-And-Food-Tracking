@@ -27,6 +27,7 @@ export const ROUTE_PATHS = {
   /** Dev builds only: tokens and shared components. */
   DEV_DESIGN_SYSTEM: "/dev/design-system",
   DEV_FORM: "/dev/form",
+  DEV_FOOD: "/dev/food",
   NOT_FOUND: "*",
 } as const
 

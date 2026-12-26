@@ -6,4 +6,5 @@ import { page } from "./page"
 export const devRoutes = [
   page(ROUTE_PATHS.DEV_DESIGN_SYSTEM, () => import("@/pages/dev/design-system")),
   page(ROUTE_PATHS.DEV_FORM, () => import("@/pages/dev/form"), { fullScreen: true }),
+  page(ROUTE_PATHS.DEV_FOOD, () => import("@/pages/dev/food")),
 ]
