@@ -48,14 +48,21 @@ export const DialogFrame = ({
   }, [dialog, focusField])
 
   // --kb = how much of the page the keyboard covers, so the phone sheet's bottom sits on top of it.
+  // --vvh = the height left to see, which the sheet must fit in (dvh doesn't shrink for iOS's keyboard).
   useEffect(() => {
     const vv = window.visualViewport
     if (!vv || !dialog) return
-    const update = () =>
+    const update = () => {
       dialog.style.setProperty(
         "--kb",
         `${Math.max(0, document.documentElement.clientHeight - vv.offsetTop - vv.height)}px`,
       )
+      dialog.style.setProperty("--vvh", `${vv.height}px`)
+      // The shorter sheet may have left the field being typed in scrolled out of its box.
+      const field = document.activeElement
+      if (field && dialog.querySelector("[data-scroll-area]")?.contains(field))
+        field.scrollIntoView({ block: "nearest" })
+    }
     update()
     vv.addEventListener("resize", update)
     vv.addEventListener("scroll", update)
@@ -71,7 +78,7 @@ export const DialogFrame = ({
       aria-labelledby={titleId}
       tabIndex={-1}
       className={cn(
-        "m-auto w-[calc(100%-2rem)] max-w-sm rounded-4xl bg-surface p-5 text-ink shadow-float outline-none backdrop:animate-fade-in backdrop:bg-ink/40 motion-reduce:backdrop:animate-none max-sm:w-[calc(100%-1rem)] max-sm:max-w-none max-sm:has-[input:not([type=checkbox],[type=radio]),textarea]:mt-auto max-sm:has-[input:not([type=checkbox],[type=radio]),textarea]:mb-[calc(var(--kb,0px)+8px)]",
+        "m-auto w-[calc(100%-2rem)] max-w-sm rounded-4xl bg-surface p-5 text-ink shadow-float outline-none backdrop:animate-fade-in backdrop:bg-ink/40 open:flex open:flex-col motion-reduce:backdrop:animate-none max-sm:max-h-[calc(var(--vvh,100dvh)-16px)] max-sm:w-[calc(100%-1rem)] max-sm:max-w-none max-sm:has-[input:not([type=checkbox],[type=radio]),textarea]:mt-auto max-sm:has-[input:not([type=checkbox],[type=radio]),textarea]:mb-[calc(var(--kb,0px)+8px)]",
         className,
       )}
       // A click on the dialog itself (not its content) is a click on the backdrop.
@@ -83,8 +90,9 @@ export const DialogFrame = ({
       }}
       onClose={onClose}
     >
-      <div className="flex flex-col gap-4">
-        <div className="flex items-start justify-between gap-2">
+      {/* min-h-0, here and in a child that should, lets a long part shrink and scroll with the rest in view. */}
+      <div className="flex min-h-0 flex-col gap-4">
+        <div className="flex flex-none items-start justify-between gap-2">
           <div>
             <h2 id={titleId} className="m-0 text-xl font-extrabold tracking-tight">
               {title}

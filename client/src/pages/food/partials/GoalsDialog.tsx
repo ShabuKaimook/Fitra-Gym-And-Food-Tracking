@@ -51,7 +51,7 @@ export const GoalsDialog = ({ goals, note, saving, onSave, onClose }: Props) => 
     >
       {(close) => (
         <form
-          className="flex flex-col gap-3"
+          className="flex min-h-0 flex-col gap-3"
           onSubmit={async (e) => {
             e.preventDefault()
             await onSave(fromDraft(draft, goals))
@@ -63,7 +63,7 @@ export const GoalsDialog = ({ goals, note, saving, onSave, onClose }: Props) => 
               data-scroll-area: lets the wheel work while the dialog locks the page. */}
           <div
             data-scroll-area
-            className="-m-1 flex max-h-[52dvh] scroll-py-1 flex-col gap-3 overflow-y-auto overscroll-contain p-1"
+            className="-m-1 flex min-h-24 scroll-py-1 flex-col gap-3 overflow-y-auto overscroll-contain p-1"
           >
             <Field label="Calories" unit="kcal">
               <input {...number} max={20000} value={draft.calories} onChange={set("calories")} />
