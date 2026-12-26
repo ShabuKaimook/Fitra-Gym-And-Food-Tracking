@@ -1,85 +1,31 @@
-import { IconButton } from "@/components/IconButton"
-import { cn } from "cn"
-import { X } from "lucide-react"
-import { useEffect, useId, useLayoutEffect, useState, type ReactNode } from "react"
+import { DiscardDialog } from "@/components/DiscardDialog"
+import { useState } from "react"
+import { DialogFrame, type FrameProps } from "./Frame"
 
-type Props = {
-  title: string
-  /** Muted line under the title, e.g. "Mon, Upper, 5 exercises". */
-  subtitle?: ReactNode
-  /** Called once it has closed (X, Esc, backdrop or close()); the parent's cue to unmount it. */
-  onClose: () => void
-  /** Content below the header. As a function it gets close(), for a Cancel button or after saving. */
-  children: ReactNode | ((close: () => void) => ReactNode)
-  /** Extra classes on the dialog, e.g. "max-w-md" for a wider one. */
-  className?: string
-  /** false: don't focus the first text box, so a phone's keyboard stays down until it's tapped. */
-  focusField?: boolean
+type Props = Omit<FrameProps, "guard"> & {
+  /** There are unsaved changes: closing asks before discarding them. */
+  dirty?: boolean
 }
 
-// Centred modal. On phones, one with a text field sits near the bottom instead, resting on the keyboard;
-// one without (a confirm, checkboxes) stays centred. Native <dialog> gives focus trapping, Esc and an
-// inert page. Mount it only while open: it opens on mount and focuses its first input or text box, if it has one.
-export const Dialog = ({ title, subtitle, onClose, children, className, focusField = true }: Props) => {
-  // State, not a ref: close() goes to children during render, which a ref can't be read in.
-  const [dialog, setDialog] = useState<HTMLDialogElement | null>(null)
-  const titleId = useId()
-  const close = () => dialog?.close()
-
-  // Layout effect: still inside the tap that opened it, which iOS needs before focus() may raise the keyboard.
-  useLayoutEffect(() => {
-    if (!dialog) return
-    dialog.showModal()
-    // No text field (checkboxes don't count): focus the dialog itself, not the first button or checkbox, which would show its ring.
-    const field = focusField && dialog.querySelector<HTMLElement>("input:not([type=checkbox],[type=radio]), textarea")
-    ;(field || dialog).focus()
-  }, [dialog, focusField])
-
-  // --kb = how much of the page the keyboard covers, so the phone sheet's bottom sits on top of it.
-  useEffect(() => {
-    const vv = window.visualViewport
-    if (!vv || !dialog) return
-    const update = () =>
-      dialog.style.setProperty(
-        "--kb",
-        `${Math.max(0, document.documentElement.clientHeight - vv.offsetTop - vv.height)}px`,
-      )
-    update()
-    vv.addEventListener("resize", update)
-    vv.addEventListener("scroll", update)
-    return () => {
-      vv.removeEventListener("resize", update)
-      vv.removeEventListener("scroll", update)
-    }
-  }, [dialog])
-
+// The app's dialog (see DialogFrame). With `dirty`, the user can't lose changes by closing it.
+export const Dialog = ({ dirty, onClose, children, ...props }: Props) => {
+  const [asking, setAsking] = useState(false)
+  const [discard, setDiscard] = useState(false)
   return (
-    <dialog
-      ref={setDialog}
-      aria-labelledby={titleId}
-      tabIndex={-1}
-      className={cn(
-        "m-auto w-[calc(100%-2rem)] max-w-sm rounded-4xl bg-surface p-5 text-ink shadow-float outline-none backdrop:animate-fade-in backdrop:bg-ink/40 motion-reduce:backdrop:animate-none max-sm:w-[calc(100%-1rem)] max-sm:max-w-none max-sm:has-[input:not([type=checkbox],[type=radio]),textarea]:mt-auto max-sm:has-[input:not([type=checkbox],[type=radio]),textarea]:mb-[calc(var(--kb,0px)+8px)]",
-        className,
+    <>
+      <DialogFrame {...props} onClose={onClose} guard={dirty && !discard ? () => setAsking(true) : undefined}>
+        {children}
+      </DialogFrame>
+      {/* Beside the dialog, not inside it: React passes a nested dialog's close up to the outer one. */}
+      {asking && (
+        <DiscardDialog
+          onKeep={() => setAsking(false)}
+          onDiscard={() => {
+            setDiscard(true)
+            onClose()
+          }}
+        />
       )}
-      // A click on the dialog itself (not its content) is a click on the backdrop.
-      onClick={(e) => e.target === e.currentTarget && close()}
-      onClose={onClose}
-    >
-      <div className="flex flex-col gap-4">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h2 id={titleId} className="m-0 text-xl font-extrabold tracking-tight">
-              {title}
-            </h2>
-            {subtitle && <p className="m-0 text-xs text-ink-2">{subtitle}</p>}
-          </div>
-          <IconButton label="Close" onClick={close} className="-mr-2">
-            <X size={18} aria-hidden />
-          </IconButton>
-        </div>
-        {typeof children === "function" ? children(close) : children}
-      </div>
-    </dialog>
+    </>
   )
 }

@@ -54,7 +54,7 @@ export const EntrySheet = ({ entry, mealLabel, saving, onSave, onRemove, onClose
 
   return (
     <>
-      <DrawerDialog title={entry.name} onClose={onClose}>
+      <DrawerDialog title={entry.name} onClose={onClose} dirty={Math.round(base * 100) / 100 !== entry.amount}>
         {(close) => (
           <div className="flex flex-col gap-4">
             <div className="relative flex items-center gap-3">

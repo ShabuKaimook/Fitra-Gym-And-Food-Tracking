@@ -8,7 +8,7 @@ import type { Goals, MicroKey } from "@/services/FoodService/types/Food"
 import { capAtMax, numbersOnly } from "@/utils/numbersOnly"
 import { Trash2 } from "lucide-react"
 import { useId, useState, type ChangeEvent } from "react"
-import { fromDraft, toDraft } from "../goals"
+import { fromDraft, toDraft, type GoalsDraft } from "../goals"
 
 type Props = {
   goals: Goals
@@ -18,6 +18,10 @@ type Props = {
   onSave: (goals: Goals) => Promise<unknown>
   onClose: () => void
 }
+
+// The draft as one string, to tell whether anything was changed. An added micro left blank changes nothing.
+const snapshot = (d: GoalsDraft) =>
+  JSON.stringify([d.calories, d.protein, d.carbs, d.fat, ...MICROS.map((m) => d.micros[m.key] ?? "")])
 
 const number = { type: "number", inputMode: "numeric", onBeforeInput: numbersOnly, min: 0, className: input } as const
 
@@ -43,6 +47,7 @@ export const GoalsDialog = ({ goals, note, saving, onSave, onClose }: Props) => 
       title="Edit goals"
       subtitle={`Leave a field blank to stop tracking it.${note ? ` ${note}` : ""}`}
       onClose={onClose}
+      dirty={snapshot(draft) !== snapshot(toDraft(goals))}
     >
       {(close) => (
         <form

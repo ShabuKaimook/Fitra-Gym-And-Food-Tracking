@@ -44,11 +44,13 @@ export const FormDialog = ({
   onClose,
 }: Props) => {
   const [values, setValues] = useState(initial)
+  const [start] = useState(initial)
+  const dirty = rows.flat().some(({ name }) => (values[name] ?? "") !== (start[name] ?? ""))
   const { attach, message, clear } = useInlineValidation()
 
   return (
-    <Dialog title={title} subtitle={subtitle} onClose={onClose}>
-      {(close) => (
+    <Dialog title={title} subtitle={subtitle} onClose={onClose} dirty={dirty}>
+      {(_, cancel) => (
         <form
           ref={attach}
           className="flex flex-col gap-4"
@@ -90,7 +92,7 @@ export const FormDialog = ({
           )}
 
           <div className="grid grid-cols-2 gap-2">
-            <Button variant="outline" onClick={close}>
+            <Button variant="outline" onClick={cancel}>
               Cancel
             </Button>
             <Button type="submit" loading={saving}>
