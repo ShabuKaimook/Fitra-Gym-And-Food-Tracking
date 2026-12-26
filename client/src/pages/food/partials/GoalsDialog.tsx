@@ -2,11 +2,12 @@ import { Button } from "@/components/Button"
 import { Dialog } from "@/components/Dialog"
 import { Field, input } from "@/components/Form"
 import { IconButton } from "@/components/IconButton"
+import { MicroSelect } from "@/components/MicroSelect"
 import { MICROS } from "@/constants/nutrients"
 import type { Goals, MicroKey } from "@/services/FoodService/types/Food"
 import { capAtMax, numbersOnly } from "@/utils/numbersOnly"
 import { Trash2 } from "lucide-react"
-import { useState, type ChangeEvent } from "react"
+import { useId, useState, type ChangeEvent } from "react"
 import { fromDraft, toDraft } from "../goals"
 
 type Props = {
@@ -24,8 +25,9 @@ const number = { type: "number", inputMode: "numeric", onBeforeInput: numbersOnl
 export const GoalsDialog = ({ goals, note, saving, onSave, onClose }: Props) => {
   const [draft, setDraft] = useState(() => toDraft(goals))
   const [deleting, setDeleting] = useState(false)
+  const idPrefix = useId()
+  const inputId = (key: MicroKey) => `${idPrefix}-${key}`
   const added = MICROS.filter((m) => draft.micros[m.key] !== undefined)
-  const others = MICROS.filter((m) => draft.micros[m.key] === undefined)
 
   const set = (key: "calories" | "protein" | "carbs" | "fat") =>
     capAtMax((e: ChangeEvent<HTMLInputElement>) => setDraft((d) => ({ ...d, [key]: e.target.value })))
@@ -53,7 +55,7 @@ export const GoalsDialog = ({ goals, note, saving, onSave, onClose }: Props) => 
         >
           {/* Only the fields scroll, so Save stays in reach. The padding (taken back by the margin) is room for a
               field's focus outline, which a scroll box would cut off. */}
-          <div className="-m-1 flex max-h-[52dvh] flex-col gap-3 overflow-y-auto p-1">
+          <div className="-m-1 flex max-h-[52dvh] scroll-py-1 flex-col gap-3 overflow-y-auto p-1">
             <Field label="Calories" unit="kcal">
               <input {...number} max={20000} value={draft.calories} onChange={set("calories")} />
             </Field>
@@ -88,6 +90,7 @@ export const GoalsDialog = ({ goals, note, saving, onSave, onClose }: Props) => 
                       <Field label={label} unit={unit}>
                         <input
                           {...number}
+                          id={inputId(key)}
                           max={100000}
                           value={draft.micros[key]}
                           onChange={capAtMax((e) => setMicro(key, e.target.value))}
@@ -107,23 +110,7 @@ export const GoalsDialog = ({ goals, note, saving, onSave, onClose }: Props) => 
                 ))}
               </div>
             )}
-            {others.length > 0 && (
-              <select
-                aria-label="Add micronutrient"
-                value=""
-                onChange={(e) => setMicro(e.target.value as MicroKey, "")}
-                className="min-h-11 rounded-2xl bg-transparent text-sm font-extrabold text-primary-ink"
-              >
-                <option value="" disabled>
-                  + Add micronutrient
-                </option>
-                {others.map((m) => (
-                  <option key={m.key} value={m.key}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
-            )}
+            <MicroSelect added={added.map((m) => m.key)} onAdd={(key) => setMicro(key, "")} inputId={inputId} />
           </div>
 
           <Button type="submit" loading={saving}>
