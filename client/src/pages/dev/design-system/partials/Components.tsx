@@ -38,6 +38,7 @@ import {
 import { useState } from "react"
 import { Caption, Demo, Section } from "./Section"
 import { FormKit } from "./FormKit"
+import { SwipeDemo } from "./SwipeDemo"
 
 const Row = ({ children }: { children: React.ReactNode }) => (
   <div className="flex flex-wrap items-center gap-3">{children}</div>
@@ -319,6 +320,7 @@ const Surfaces = () => (
         <InfoGroup layout="rows">{infoItems}</InfoGroup>
       </Card>
     </Demo>
+    <SwipeDemo />
     <Demo name="ListItem" from="@/components/ListItem">
       <Card className="px-3.5 py-1">
         <ul className="m-0 list-none p-0">
