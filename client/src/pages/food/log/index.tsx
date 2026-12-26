@@ -25,7 +25,7 @@ const FoodLogPage = () => {
 
   const q = query.trim().toLowerCase()
   const result = tab === "all" ? search : recent
-  const newFoodUrl = `${ROUTE_PATHS.FOOD_CREATE}?${new URLSearchParams({ meal, ...(q && { name: query.trim() }) })}`
+  const newFoodUrl = `${ROUTE_PATHS.FOOD_CREATE}?${log.query}${q ? `&${new URLSearchParams({ name: query.trim() })}` : ""}`
 
   return (
     <div className="mx-auto w-full max-w-3xl">
@@ -49,7 +49,7 @@ const FoodLogPage = () => {
           loadingMore={result.isFetchingNextPage}
           onLoadMore={result.fetchNextPage}
           emptyText={tab === "recent" && !q ? "Nothing logged yet" : `No foods match “${query.trim()}”`}
-          foodUrl={(f) => `${foodEditPath(f.id)}?${new URLSearchParams({ meal })}`}
+          foodUrl={(f) => `${foodEditPath(f.id)}?${log.query}`}
           onQuickAdd={log.quickAdd}
           adding={log.adding}
         />
