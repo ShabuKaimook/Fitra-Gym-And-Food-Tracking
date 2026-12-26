@@ -61,7 +61,7 @@ const FoodFormPage = () => {
     <NotFound
       title="Food not found"
       description="It may have been deleted, or the link is wrong."
-      backTo={`${ROUTE_PATHS.FOOD_LOG}?${new URLSearchParams({ meal: params.get("meal") ?? "" })}`}
+      backTo={`${ROUTE_PATHS.FOOD_LOG}?${params}`}
       backLabel="Back to food log"
     />
   )
