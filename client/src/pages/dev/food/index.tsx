@@ -1,6 +1,7 @@
 import { TopBarTitle } from "@/components/TopBarTitle"
 import { SummaryDemo } from "./partials/SummaryDemo"
 import { GoalsDemo } from "./partials/GoalsDemo"
+import { MealDemo } from "./partials/MealDemo"
 
 // Dev only (router/devRoutes.ts): the food diary's pieces on their own, with sample data, one per PR.
 const FoodDevPage = () => (
@@ -12,6 +13,7 @@ const FoodDevPage = () => (
     <h1 className="m-0 text-2xl font-extrabold tracking-tight lg:hidden">Food components</h1>
     <SummaryDemo />
     <GoalsDemo />
+    <MealDemo />
   </div>
 )
 
