@@ -18,6 +18,8 @@ export type DialogField = {
 
 type Props = {
   title: string
+  /** Muted line under the title. */
+  subtitle?: string
   /** Each inner array is one row; its fields share the row equally. [[a, b], [c]] → a | b, then c. */
   rows: DialogField[][]
   /** Starting text per field name; missing = blank */
@@ -31,12 +33,21 @@ type Props = {
 
 // Dialog with number fields laid out in rows. Mount it only while open: it opens on mount, and onClose
 // is the parent's cue to unmount.
-export const FormDialog = ({ title, rows, initial = {}, submitLabel = "Save", saving, onSave, onClose }: Props) => {
+export const FormDialog = ({
+  title,
+  subtitle,
+  rows,
+  initial = {},
+  submitLabel = "Save",
+  saving,
+  onSave,
+  onClose,
+}: Props) => {
   const [values, setValues] = useState(initial)
   const { attach, message, clear } = useInlineValidation()
 
   return (
-    <Dialog title={title} onClose={onClose}>
+    <Dialog title={title} subtitle={subtitle} onClose={onClose}>
       {(close) => (
         <form
           ref={attach}
