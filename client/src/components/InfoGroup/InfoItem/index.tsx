@@ -21,6 +21,10 @@ type Props = {
   /** Small line under the value, shown without a value too: "Quality 7/10". */
   detail?: string
   progress?: { value: number; max: number }
+  /** Bar colour, over the tone's. */
+  color?: string
+  /** A dot of `color` before the label, to tell many items apart. */
+  dot?: boolean
   /** After the label, e.g. an InfoTip. */
   info?: ReactNode
   /** Shows an edit button, or the add button when there's no value. */
@@ -48,6 +52,8 @@ export const InfoItem = ({
   unit,
   detail,
   progress,
+  color,
+  dot,
   info,
   onEdit,
   addLabel = "Add",
@@ -67,6 +73,7 @@ export const InfoItem = ({
         </span>
       )}
       <span className="flex min-w-0 items-center">
+        {dot && <span className="mr-1.5 size-2 flex-none rounded-full" style={{ background: color }} aria-hidden />}
         {label}
         {info}
       </span>
@@ -89,7 +96,13 @@ export const InfoItem = ({
   )
   const more = !loading && detail && <span className="text-xs leading-4.5 text-ink-2">{detail}</span>
   const bar = !loading && !empty && progress && (
-    <ProgressBar {...progress} color={`var(--color-${tone ?? "primary"})`} className="h-2" />
+    <ProgressBar
+      {...progress}
+      color={color ?? `var(--color-${tone ?? "primary"})`}
+      // A dotted item's track is a faint shade of its own colour (hex + alpha).
+      trackColor={dot && color ? `${color}26` : undefined}
+      className="h-2"
+    />
   )
   const edit = !loading && !empty && onEdit && (
     <IconButton label={`Edit ${label.toLowerCase()}`} size="sm" tone="muted" onClick={onEdit} className="-mr-1.5">
@@ -120,7 +133,8 @@ export const InfoItem = ({
         {number}
         {name}
         {more}
-        {bar}
+        {/* At the bottom, so bars line up beside an item with a detail line. */}
+        {bar && <span className="mt-auto flex flex-col pt-0.5">{bar}</span>}
         {children}
       </li>
     )
