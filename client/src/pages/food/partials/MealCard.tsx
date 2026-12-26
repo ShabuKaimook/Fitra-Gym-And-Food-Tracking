@@ -21,7 +21,7 @@ export const MealCard = ({ label, entries, addUrl, onDelete, onOpen }: Props) =>
     <Card
       as="section"
       aria-label={label}
-      className={`flex flex-col gap-2 ${empty ? "border-dashed border-ink-3" : ""}`}
+      className={`flex flex-col gap-2 ${empty ? "border-line/80 bg-surface-2" : ""}`}
     >
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="m-0 text-base font-extrabold">{label}</h2>
@@ -92,7 +92,7 @@ export const MealCard = ({ label, entries, addUrl, onDelete, onOpen }: Props) =>
         </ul>
       )}
 
-      <Button variant="ghost" size="sm" to={addUrl} className="self-center">
+      <Button variant="ghost" size="sm" to={addUrl} className="self-center hover:bg-transparent">
         <Plus size={14} aria-hidden />
         Add food
       </Button>
