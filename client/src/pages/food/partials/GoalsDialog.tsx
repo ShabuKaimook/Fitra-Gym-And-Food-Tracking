@@ -51,8 +51,9 @@ export const GoalsDialog = ({ goals, note, saving, onSave, onClose }: Props) => 
             close()
           }}
         >
-          {/* Only the fields scroll, so Save stays in reach. */}
-          <div className="flex max-h-[52dvh] flex-col gap-3 overflow-y-auto">
+          {/* Only the fields scroll, so Save stays in reach. The padding (taken back by the margin) is room for a
+              field's focus outline, which a scroll box would cut off. */}
+          <div className="-m-1 flex max-h-[52dvh] flex-col gap-3 overflow-y-auto p-1">
             <Field label="Calories" unit="kcal">
               <input {...number} max={20000} value={draft.calories} onChange={set("calories")} />
             </Field>
