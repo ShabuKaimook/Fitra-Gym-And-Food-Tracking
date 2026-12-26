@@ -42,7 +42,7 @@ export const useFoodForm = (props: FoodFormProps) => {
   // Where name, amount, unit and image start: the food itself, or a new food's initData.
   const init = props.mode === FOOD_FORM_MODE.edit ? props.food : props.initData
   const navigate = useNavigate()
-  const { meal, setMeal, mealLabel, add } = useFoodLog()
+  const { meal, query, setMeal, mealLabel, add } = useFoodLog()
   const createFood = useCreateFood()
   const updateFood = useUpdateFood()
 
@@ -51,7 +51,7 @@ export const useFoodForm = (props: FoodFormProps) => {
   const [basis, setBasis] = useState(food)
   const [nutrientsTyped, setNutrientsTyped] = useState(false)
 
-  const logUrl = `${ROUTE_PATHS.FOOD_LOG}?${new URLSearchParams({ meal })}`
+  const logUrl = `${ROUTE_PATHS.FOOD_LOG}?${query}`
   const notSaved = () => toast.error("Food not saved, try again")
   // What the nutrients are in proportion to: the typed values if any, else the basis.
   const ratioFood = (typed: ReturnType<typeof lenient>) => (nutrientsTyped ? { ...food!, ...typed } : basis!)
@@ -63,7 +63,7 @@ export const useFoodForm = (props: FoodFormProps) => {
         const saved = await createFood.mutateAsync({ brand: null, serving: null, ...p })
         toast.success(`Saved ${saved.name}`)
         // Opens it filled in to pick the amount; replace so Back doesn't return to this blank form.
-        navigate(`${foodEditPath(saved.id)}?${new URLSearchParams({ meal })}`, { replace: true })
+        navigate(`${foodEditPath(saved.id)}?${query}`, { replace: true })
       } catch {
         notSaved()
       }
