@@ -1,8 +1,7 @@
 import { Button } from "@/components/Button"
-import { Dialog } from "@/components/Dialog"
+import { DrawerDialog } from "@/components/DrawerDialog"
 import { PhotoInput } from "@/components/PhotoInput"
 import { Camera, Images, Trash2 } from "lucide-react"
-import { SHEET } from "./sheet"
 
 type Props = {
   hasPhoto: boolean
@@ -15,7 +14,7 @@ const row = "flex min-h-13 w-full items-center justify-start gap-3 rounded-2xl p
 
 // Where a food's photo comes from: the camera, the album, or none.
 export const PhotoSheet = ({ hasPhoto, onChange, onClose }: Props) => (
-  <Dialog title="Edit photo" onClose={onClose} className={SHEET} focusField={false}>
+  <DrawerDialog title="Edit photo" onClose={onClose}>
     {(close) => {
       const pick = (image: string | undefined) => {
         onChange(image)
@@ -44,5 +43,5 @@ export const PhotoSheet = ({ hasPhoto, onChange, onClose }: Props) => (
         </div>
       )
     }}
-  </Dialog>
+  </DrawerDialog>
 )

@@ -1,5 +1,5 @@
 import { Button } from "@/components/Button"
-import { Dialog } from "@/components/Dialog"
+import { DrawerDialog } from "@/components/DrawerDialog"
 import { IconButton } from "@/components/IconButton"
 import { Stepper } from "@/components/Stepper"
 import { ILLUSTRATIONS } from "@/constants/illustrations"
@@ -12,7 +12,6 @@ import { Ellipsis, ImagePlus, Trash2 } from "lucide-react"
 import { useState } from "react"
 import { toast } from "react-toastify"
 import { PhotoSheet } from "./PhotoSheet"
-import { SHEET } from "./sheet"
 
 type Props = {
   entry: FoodEntry
@@ -55,7 +54,7 @@ export const EntrySheet = ({ entry, mealLabel, saving, onSave, onRemove, onClose
 
   return (
     <>
-      <Dialog title={entry.name} onClose={onClose} className={SHEET} focusField={false}>
+      <DrawerDialog title={entry.name} onClose={onClose}>
         {(close) => (
           <div className="flex flex-col gap-4">
             <div className="relative flex items-center gap-3">
@@ -181,7 +180,7 @@ export const EntrySheet = ({ entry, mealLabel, saving, onSave, onRemove, onClose
             </Button>
           </div>
         )}
-      </Dialog>
+      </DrawerDialog>
       {/* Beside the sheet, not inside it: React passes a nested dialog's close up to the outer one. */}
       {photo && food && (
         <PhotoSheet
