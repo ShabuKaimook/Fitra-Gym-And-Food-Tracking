@@ -5,6 +5,8 @@ import { Fragment, type ReactNode } from "react"
 
 type Props = {
   title: string
+  /** A longer title from md up, when it differs. */
+  pcTitle?: string
   /** Shown before the title in the desktop top bar, e.g. "Gym /". */
   crumb?: string
   /** Adds a Back button before the title on phones (md and up has the sidebar). */
@@ -27,6 +29,7 @@ const list = (items: ReactNode[]) => items.map((item, i) => <Fragment key={i}>{i
 // AppLayout's top bar. children show everywhere; the *Components props add controls on one device only.
 export const PageHeader = ({
   title,
+  pcTitle = title,
   crumb,
   backTo,
   backLabel = "Back",
@@ -40,7 +43,7 @@ export const PageHeader = ({
       {/* Own row, centred: the top bar lines titles up by baseline, which leaves a pill too high. */}
       <div className="flex min-w-0 items-center gap-3 self-center">
         {crumb && <span className="text-sm text-ink-2">{crumb}</span>}
-        <h1 className="m-0 truncate text-xl font-extrabold tracking-tight">{title}</h1>
+        <h1 className="m-0 truncate text-xl font-extrabold tracking-tight">{pcTitle}</h1>
         {children}
         {list(pcComponents)}
       </div>
