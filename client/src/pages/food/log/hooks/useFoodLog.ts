@@ -1,6 +1,7 @@
 import { useAddFood } from "@/hooks/queries/useAddFood"
 import type { Food, Meal } from "@/services/FoodService/types/Food"
-import { startOfToday, toDateKey } from "@/utils/date"
+import { useSelectedDate } from "@/hooks/useSelectedDate"
+import { toDateKey } from "@/utils/date"
 import { useMealLabel } from "@/hooks/queries/useMeals"
 import { useUnits } from "@/hooks/queries/useUnits"
 import { useSearchParams } from "react-router-dom"
@@ -11,6 +12,10 @@ import { defaultAmount, nutrientsFor, parseMeal, toBase, type AmountUnit } from 
 export const useFoodLog = () => {
   const [params, setParams] = useSearchParams()
   const meal = parseMeal(params.get("meal"))
+  // The day being logged to (?date, from the food diary); today has no param.
+  const { date, isToday } = useSelectedDate()
+  /** What links within the log carry along. */
+  const query = new URLSearchParams({ meal, ...(!isToday && { date: toDateKey(date) }) }).toString()
   const mealLabel = useMealLabel(meal)
   const units = useUnits().data
   const addFood = useAddFood()
@@ -29,7 +34,7 @@ export const useFoodLog = () => {
     const base = toBase(food, amount, unit, units)
     try {
       await addFood.mutateAsync({
-        date: toDateKey(startOfToday()),
+        date: toDateKey(date),
         meal,
         foodId: food.id,
         name: food.name,
@@ -50,5 +55,5 @@ export const useFoodLog = () => {
     add(food, amount, unit)
   }
 
-  return { meal, setMeal, mealLabel, add, quickAdd, adding: addFood.isPending }
+  return { meal, query, setMeal, mealLabel, add, quickAdd, adding: addFood.isPending }
 }
