@@ -14,7 +14,7 @@ type Props = {
 
 const LOOK = {
   // Up to 3: one line of columns, "|" between them. The parent sets the padding.
-  line: "grid auto-cols-fr grid-flow-col *:not-first:border-l *:not-first:pl-3.5 lg:*:not-first:pl-6",
+  line: "grid auto-cols-fr grid-flow-col *:not-first:border-l *:not-first:pl-3.5 *:not-last:pr-2.5 lg:*:not-first:pl-6 lg:*:not-last:pr-6",
   // More: two a row below lg, "|" and "–" between them, then one line. It runs to the parent's edges, so give that
   // no padding. Every item draws its left and top line; the outer ones are pulled out of view.
   wrap: "grid grid-cols-2 overflow-hidden *:-ml-px *:border-l *:px-4 max-lg:*:-mt-px max-lg:*:border-t max-lg:*:py-3.5 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:py-4 lg:*:px-5",
