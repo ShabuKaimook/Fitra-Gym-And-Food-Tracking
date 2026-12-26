@@ -1,4 +1,5 @@
 import { TopBarTitle } from "@/components/TopBarTitle"
+import { DevTabs } from "../partials/DevTabs"
 import { Components } from "./partials/Components"
 import { Foundations } from "./partials/Foundations"
 
@@ -10,6 +11,7 @@ const DesignSystemPage = () => (
       <span className="text-sm text-ink-2">Dev /</span>
       <h1 className="m-0 text-xl font-extrabold tracking-tight">Design system</h1>
     </TopBarTitle>
+    <DevTabs />
     <header className="flex flex-col gap-1">
       <h1 className="m-0 text-2xl font-extrabold tracking-tight lg:hidden">Design system</h1>
       <p className="m-0 text-xs text-ink-2">

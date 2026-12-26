@@ -1,5 +1,5 @@
 import { Button } from "@/components/Button"
-import { Dialog } from "@/components/Dialog"
+import { DrawerDialog } from "@/components/DrawerDialog"
 import { IconButton } from "@/components/IconButton"
 import { ProgressRing } from "@/components/ProgressRing"
 import { ChevronRight, Plus, SquarePen } from "lucide-react"
@@ -7,7 +7,6 @@ import { useState } from "react"
 import { MICROS_ON_CARD, type TrackedMicro } from "../goals"
 import { MicroGrid } from "./MicroGrid"
 import { PanelHeader } from "./PanelHeader"
-import { SHEET } from "./sheet"
 
 type Props = {
   /** null = not recorded. */
@@ -81,11 +80,13 @@ export const WaterMicrosPanel = ({ liters, waterTarget, micros, onEditWater, onE
       </div>
 
       {all && (
-        <Dialog title="Micronutrients" onClose={() => setAll(false)} className={SHEET}>
-          <div className="max-h-[60dvh] overflow-y-auto">
-            <MicroGrid micros={micros} />
-          </div>
-        </Dialog>
+        <DrawerDialog title="Micronutrients" onClose={() => setAll(false)}>
+          {() => (
+            <div data-scroll-area className="max-h-[60dvh] overflow-y-auto overscroll-contain">
+              <MicroGrid micros={micros} />
+            </div>
+          )}
+        </DrawerDialog>
       )}
     </>
   )
