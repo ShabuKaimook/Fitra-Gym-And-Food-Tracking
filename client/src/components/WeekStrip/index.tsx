@@ -49,7 +49,7 @@ export const WeekStrip = ({ date, today, onSelect, progressOf }: Props) => {
   const calories = useCalories(mondays[0], addDays(thisMonday, 6), { keepPrevious: true, enabled: !progressOf })
   const caloriesOf = (d: Date) => {
     const c = calories.data?.byDay.get(toDateKey(d))
-    return c ? c.eaten / c.target : 0
+    return c?.target ? c.eaten / c.target : 0
   }
 
   // ① Weeks were prepended: everything shifted right, so shift scroll by the added width.

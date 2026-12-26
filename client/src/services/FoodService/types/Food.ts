@@ -12,6 +12,16 @@ export type DailyMicronutrients = { date: DateKey; items: Micronutrient[] }
 
 export type DailyWater = { date: DateKey; liters: number; target: number }
 
+/** What the user aims for each day. null = not tracked; a micro is tracked only when it has a goal. */
+export type Goals = {
+  calories: number | null
+  protein: number | null
+  carbs: number | null
+  fat: number | null
+  waterLiters: number
+  micros: Partial<Record<MicroKey, number>>
+}
+
 export type Meal = "breakfast" | "lunch" | "dinner" | "snacks"
 export type MealOption = { id: Meal; label: string }
 
@@ -74,6 +84,7 @@ export type Food = {
 
 /** One logged food, with nutrients already worked out for the amount eaten. `amount` is in `unit`. */
 export type FoodEntry = Nutrients & {
+  id: string
   date: DateKey
   meal: Meal
   foodId: string
@@ -81,3 +92,15 @@ export type FoodEntry = Nutrients & {
   amount: number
   unit: Food["unit"]
 }
+
+/** A food to log; the service gives it its id. */
+export type NewFoodEntry = Omit<FoodEntry, "id">
+/** What removeEntry took out, enough to put it back where it was. */
+export type RemovedEntry = {
+  entry: FoodEntry
+  index: number
+  /** The day's records, when that was its last entry: a day with nothing logged has none. */
+  cleared?: { calories: DailyCalories; macros: DailyMacros }
+}
+/** A logged food's new amount (in its own unit) and the nutrients for it. */
+export type EntryChanges = Nutrients & { id: string; amount: number }
