@@ -54,8 +54,12 @@ export const GoalsDialog = ({ goals, note, saving, onSave, onClose }: Props) => 
           }}
         >
           {/* Only the fields scroll, so Save stays in reach. The padding (taken back by the margin) is room for a
-              field's focus outline, which a scroll box would cut off. */}
-          <div className="-m-1 flex max-h-[52dvh] scroll-py-1 flex-col gap-3 overflow-y-auto p-1">
+              field's focus outline, which a scroll box would cut off.
+              data-scroll-area: lets the wheel work while the dialog locks the page. */}
+          <div
+            data-scroll-area
+            className="-m-1 flex max-h-[52dvh] scroll-py-1 flex-col gap-3 overflow-y-auto overscroll-contain p-1"
+          >
             <Field label="Calories" unit="kcal">
               <input {...number} max={20000} value={draft.calories} onChange={set("calories")} />
             </Field>

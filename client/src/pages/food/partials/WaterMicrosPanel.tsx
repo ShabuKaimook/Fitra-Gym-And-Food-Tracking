@@ -82,7 +82,7 @@ export const WaterMicrosPanel = ({ liters, waterTarget, micros, onEditWater, onE
       {all && (
         <DrawerDialog title="Micronutrients" onClose={() => setAll(false)}>
           {() => (
-            <div className="max-h-[60dvh] overflow-y-auto">
+            <div data-scroll-area className="max-h-[60dvh] overflow-y-auto overscroll-contain">
               <MicroGrid micros={micros} />
             </div>
           )}
