@@ -1,13 +1,16 @@
-// shortcut: sample records for Mon 16 – Thu 19 Nov 2026, and workouts up to Mon 21 Dec; delete this file once the services call the API.
+// shortcut: sample records for Mon 16 – Thu 19 Nov 2026 (food and water also 26 Dec – 31 Jan 2027), workouts up to Mon 21 Dec; delete this file once the services call the API.
 // Days outside this range have no records, so the UI shows its empty states.
 import { EQUIPMENT, RECORD_TYPE } from "@/constants/exercise"
+import { addDays, fromDateKey, toDateKey } from "@/utils/date"
 import type {
   DailyCalories,
   DailyMacros,
   DailyMicronutrients,
   DailyWater,
   Food,
+  Goals,
   FoodEntry,
+  Meal,
   MealOption,
   Micronutrient,
   Unit,
@@ -84,6 +87,15 @@ export const MICRONUTRIENTS: DailyMicronutrients[] = ["2026-11-16", "2026-11-17"
   }),
 )
 
+export const GOALS: Goals = {
+  calories: 2200,
+  protein: 150,
+  carbs: 250,
+  fat: 75,
+  waterLiters: 2.5,
+  micros: { fiber: 30, sugar: 50, sodium: 2300, potassium: 3500 },
+}
+
 // Meal groups in the order they happen in a day.
 export const MEALS: MealOption[] = [
   { id: "breakfast", label: "Breakfast" },
@@ -110,8 +122,39 @@ export const UNITS: Unit[] = [
   { id: "cup", label: "Cup", kind: "portion", size: 240 },
 ]
 
+let entryCount = 0
+export const newEntryId = () => `entry-${++entryCount}`
+
 // Foods logged through the food log; the daily totals above stand in for older entries.
-export const FOOD_ENTRIES: FoodEntry[] = []
+export const FOOD_ENTRIES: FoodEntry[] = [
+  // Add up to 19 Nov's totals above.
+  {
+    id: newEntryId(),
+    date: "2026-11-19",
+    meal: "breakfast",
+    foodId: "hainanese-chicken",
+    name: "Hainanese chicken",
+    amount: 150,
+    unit: "g",
+    calories: 320,
+    protein: 60,
+    carbs: 70,
+    fat: 14,
+  },
+  {
+    id: newEntryId(),
+    date: "2026-11-19",
+    meal: "lunch",
+    foodId: "khao-man-gai",
+    name: "Khao man gai",
+    amount: 350,
+    unit: "g",
+    calories: 640,
+    protein: 32,
+    carbs: 70,
+    fat: 24,
+  },
+]
 
 export const FOODS: Food[] = [
   {
@@ -257,6 +300,81 @@ export const WATER: DailyWater[] = [
   { date: "2026-11-18", liters: 1.9, target: 2.5 },
   { date: "2026-11-19", liters: 1.0, target: 2.5 },
 ]
+
+// Sample days from 26 Dec 2026 to 31 Jan 2027, cycling through the menus below; each day's totals add up from its entries.
+const SAMPLE_MENUS: [Meal, string, number][][] = [
+  [
+    ["breakfast", "boiled-egg", 100],
+    ["breakfast", "white-bread", 60],
+    ["lunch", "khao-man-gai", 350],
+    ["dinner", "pad-kra-pao", 400],
+    ["snacks", "banana", 120],
+  ],
+  [
+    ["breakfast", "whey-protein", 30],
+    ["breakfast", "banana", 120],
+    ["lunch", "chicken-rice-bowl-7-eleven", 300],
+    ["snacks", "thai-milk-tea", 350],
+  ],
+  [
+    ["breakfast", "white-bread", 60],
+    ["breakfast", "peanut-butter", 32],
+    ["lunch", "pad-kra-pao", 400],
+    ["dinner", "khao-man-gai", 350],
+    ["dinner", "boiled-egg", 50],
+    ["snacks", "coke-can", 325],
+  ],
+  [
+    ["lunch", "instant-noodles", 60],
+    ["lunch", "boiled-egg", 100],
+    ["dinner", "chicken-rice-bowl-7-eleven", 300],
+    ["snacks", "whey-protein", 30],
+  ],
+  [
+    ["breakfast", "khao-man-gai", 350],
+    ["lunch", "pad-kra-pao", 400],
+    ["dinner", "steamed-rice", 150],
+    ["dinner", "boiled-egg", 150],
+    ["snacks", "thai-milk-tea", 350],
+  ],
+]
+const SAMPLE_WATER = [1.8, 2.6, 2.1, 1.4, 2.5, 3, 0.9]
+
+const round1 = (n: number) => Math.round(n * 10) / 10
+
+for (let i = 0; i < 37; i++) {
+  const date = toDateKey(addDays(fromDateKey("2026-12-26"), i))
+  const entries = SAMPLE_MENUS[i % SAMPLE_MENUS.length].map(([meal, id, amount]): FoodEntry => {
+    const food = FOODS.find((f) => f.id === id)!
+    const scaled = (n: number | null | undefined) => (n == null ? null : round1((n * amount) / food.per))
+    const { calories, protein, carbs, fat, fiber, sodium } = food.nutrients
+    return {
+      id: newEntryId(),
+      date,
+      meal,
+      foodId: id,
+      name: food.name,
+      amount,
+      unit: food.unit,
+      calories: Math.round((calories * amount) / food.per),
+      protein: scaled(protein),
+      carbs: scaled(carbs),
+      fat: scaled(fat),
+      fiber: scaled(fiber),
+      sodium: scaled(sodium),
+    }
+  })
+  const total = (key: "calories" | "protein" | "carbs" | "fat" | "fiber" | "sodium") =>
+    round1(entries.reduce((sum, e) => sum + (e[key] ?? 0), 0))
+  FOOD_ENTRIES.push(...entries)
+  CALORIES.push({ date, eaten: total("calories"), target: 2200 })
+  MACROS.push(macros(date, total("protein"), total("carbs"), total("fat")))
+  // Fiber and sodium come from the entries, so removing one takes off what it put in; the rest is sample data.
+  const summed: Record<string, number> = { Fiber: total("fiber"), Sodium: total("sodium") }
+  const items = MICRONUTRIENTS[i % 4].items.map((m) => ({ ...m, value: summed[m.name] ?? m.value }))
+  MICRONUTRIENTS.push({ date, items })
+  WATER.push({ date, liters: SAMPLE_WATER[i % SAMPLE_WATER.length], target: 2.5 })
+}
 
 export const SLEEP: DailySleep[] = [
   { date: "2026-11-16", minutes: 450, target: 480, quality: 7 },

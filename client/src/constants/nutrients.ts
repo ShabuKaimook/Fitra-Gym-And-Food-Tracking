@@ -42,17 +42,17 @@ export const MACROS: {
 
 // Micronutrients a food can carry beyond the macros (see Nutrients), in the home card's order.
 // `label` matches the daily micronutrient names so logged food adds to the right row.
-export const MICROS: { key: MicroKey; label: string; unit: string; icon: LucideIcon }[] = [
-  { key: "fiber", label: "Fiber", unit: "g", icon: Leaf },
-  { key: "sugar", label: "Sugar", unit: "g", icon: Candy },
-  { key: "sodium", label: "Sodium", unit: "mg", icon: FlaskConical },
-  { key: "potassium", label: "Potassium", unit: "mg", icon: Banana },
-  { key: "saturatedFat", label: "Saturated fat", unit: "g", icon: Droplet },
-  { key: "cholesterol", label: "Cholesterol", unit: "mg", icon: HeartPulse },
-  { key: "calcium", label: "Calcium", unit: "mg", icon: Milk },
-  { key: "iron", label: "Iron", unit: "mg", icon: Magnet },
-  { key: "vitaminC", label: "Vitamin C", unit: "mg", icon: Citrus },
-  { key: "vitaminD", label: "Vitamin D", unit: "µg", icon: Sun },
-  { key: "magnesium", label: "Magnesium", unit: "mg", icon: Sparkles },
-  { key: "zinc", label: "Zinc", unit: "mg", icon: Shield },
+export const MICROS: { key: MicroKey; label: string; unit: string; icon: LucideIcon; color: string }[] = [
+  { key: "fiber", label: "Fiber", unit: "g", icon: Leaf, color: "#14c45a" },
+  { key: "sugar", label: "Sugar", unit: "g", icon: Candy, color: "#ff2e7e" },
+  { key: "sodium", label: "Sodium", unit: "mg", icon: FlaskConical, color: "#ff5a1f" },
+  { key: "potassium", label: "Potassium", unit: "mg", icon: Banana, color: "#8b5cff" },
+  { key: "saturatedFat", label: "Saturated fat", unit: "g", icon: Droplet, color: "#f5333f" },
+  { key: "cholesterol", label: "Cholesterol", unit: "mg", icon: HeartPulse, color: "#ffb000" },
+  { key: "calcium", label: "Calcium", unit: "mg", icon: Milk, color: "#00c2b2" },
+  { key: "iron", label: "Iron", unit: "mg", icon: Magnet, color: "#c0459b" },
+  { key: "vitaminC", label: "Vitamin C", unit: "mg", icon: Citrus, color: "#ff8a00" },
+  { key: "vitaminD", label: "Vitamin D", unit: "µg", icon: Sun, color: "#e8c500" },
+  { key: "magnesium", label: "Magnesium", unit: "mg", icon: Sparkles, color: "#5468ff" },
+  { key: "zinc", label: "Zinc", unit: "mg", icon: Shield, color: "#64748b" },
 ]

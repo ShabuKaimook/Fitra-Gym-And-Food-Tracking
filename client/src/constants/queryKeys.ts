@@ -30,6 +30,8 @@ export const QUERY_KEYS = {
   sessions: ["sessions", "all"] as const,
   session: (date: DateKey) => ["sessions", "one", date] as const,
   previousSets: (exerciseIds: string[]) => ["sessions", "previous-sets", ...exerciseIds] as const,
+  goals: ["goals"] as const,
+  entries: (date: DateKey) => ["entries", date] as const,
   meals: ["meals"] as const,
   units: ["units"] as const,
   foods: ["foods"] as const,

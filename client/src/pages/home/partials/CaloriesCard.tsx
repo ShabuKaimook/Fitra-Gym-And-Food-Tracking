@@ -30,7 +30,9 @@ export const CaloriesCard = ({ calories, macros }: Props) => {
           trackColor={calories ? "var(--color-primary-50)" : "var(--color-line)"}
           label={
             calories
-              ? `${calories.eaten.toLocaleString()} of ${calories.target.toLocaleString()} kcal eaten`
+              ? calories.target
+                ? `${calories.eaten.toLocaleString()} of ${calories.target.toLocaleString()} kcal eaten`
+                : `${calories.eaten.toLocaleString()} kcal eaten`
               : "No calories logged"
           }
         >
@@ -41,9 +43,11 @@ export const CaloriesCard = ({ calories, macros }: Props) => {
                   {calories.eaten.toLocaleString()}
                 </div>
                 <div className={muted}>kcal</div>
-                <div className="mt-1 text-xs text-ink-2 tabular-nums">
-                  {Math.max(0, calories.target - calories.eaten).toLocaleString()} left
-                </div>
+                {calories.target > 0 && (
+                  <div className="mt-1 text-xs text-ink-2 tabular-nums">
+                    {Math.max(0, calories.target - calories.eaten).toLocaleString()} left
+                  </div>
+                )}
               </>
             ) : (
               <div className={`${muted} px-3 italic`}>Nothing logged</div>
@@ -69,7 +73,11 @@ export const CaloriesCard = ({ calories, macros }: Props) => {
                   className={`text-right text-xs whitespace-nowrap tabular-nums [grid-area:val] ${m ? "text-ink-2" : "text-ink-3"}`}
                 >
                   {m ? (
-                    `${m.grams} / ${m.target}g`
+                    m.target ? (
+                      `${m.grams} / ${m.target}g`
+                    ) : (
+                      `${m.grams}g`
+                    )
                   ) : (
                     <>
                       <span aria-hidden>– g</span>
