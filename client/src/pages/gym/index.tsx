@@ -18,7 +18,7 @@ const GymPage = () => {
     <>
       <PlanSection plan={plan.data} isPending={plan.isPending} />
       <WorkoutSection date={date} isToday={isToday} workout={workout} />
-      <GymLinks templates={templates.data?.length} lastSession={workout.done ?? lastSession.data} />
+      <GymLinks templates={templates.data?.length} lastSession={workout.done.at(-1) ?? lastSession.data} />
     </>
   )
 }

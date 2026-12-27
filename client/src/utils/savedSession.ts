@@ -1,25 +1,28 @@
-// The workout in progress, one per day, so it survives leaving the page or a reload. This browser only.
-const key = (date: string) => `fitra.session.v1.${date}`
+import type { DateKey } from "./date"
 
-export const loadSavedSession = <T>(date: string): T | null => {
+// The workout in progress, running or paused: only one at a time, with the day it was started for, so it is still
+// found after midnight. It survives leaving the page or a reload. This browser only.
+const KEY = "fitra.session.v2"
+
+export const loadSavedSession = <T>(): { date: DateKey; session: T } | null => {
   try {
-    return JSON.parse(localStorage.getItem(key(date)) ?? "null") as T | null
+    return JSON.parse(localStorage.getItem(KEY) ?? "null") as { date: DateKey; session: T } | null
   } catch {
     return null
   }
 }
 
-export const saveSession = (date: string, session: unknown) => {
+export const saveSession = (date: DateKey, session: unknown) => {
   try {
-    localStorage.setItem(key(date), JSON.stringify(session))
+    localStorage.setItem(KEY, JSON.stringify({ date, session }))
   } catch {
     // Storage off or full: the workout still runs, it just isn't kept.
   }
 }
 
-export const clearSavedSession = (date: string) => {
+export const clearSavedSession = () => {
   try {
-    localStorage.removeItem(key(date))
+    localStorage.removeItem(KEY)
   } catch {
     // Nothing was saved.
   }

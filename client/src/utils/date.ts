@@ -28,3 +28,7 @@ export const fromDateKey = (key: DateKey) => new Date(`${key}T00:00`)
 
 /** Seconds as m:ss, e.g. 90 → "1:30": rest times. */
 export const formatRest = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
+
+/** Epoch milliseconds → "18:05", the time of day. */
+export const formatTime = (ms: number) =>
+  new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })

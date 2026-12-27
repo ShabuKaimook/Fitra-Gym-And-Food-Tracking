@@ -78,12 +78,12 @@ export const useLastSession = (date: Date) => {
 export const useSessions = () =>
   useQuery({ queryKey: QUERY_KEYS.sessions, queryFn: ({ signal }) => WorkoutService.getSessions({ signal }) })
 
-// The workout done on `date`, with every set; undefined = don't fetch yet. data null = none that day.
-export const useSession = (date: Date | undefined) => {
+// The workouts done on `date`, with every set; undefined = don't fetch yet.
+export const useDaySessions = (date: Date | undefined) => {
   const key = date ? toDateKey(date) : ""
   return useQuery({
     queryKey: QUERY_KEYS.session(key),
-    queryFn: ({ signal }) => WorkoutService.getSession(key, { signal }),
+    queryFn: ({ signal }) => WorkoutService.getDaySessions(key, { signal }),
     enabled: date !== undefined,
     // Moving between days keeps the last one on screen until the new one arrives, instead of blinking.
     placeholderData: keepPreviousData,
@@ -106,8 +106,8 @@ export const useFinishSession = () => {
   return useMutation({
     mutationFn: WorkoutService.finishSession,
     // Cleared here, not on the page, so it happens even if the page is left while saving.
-    onSuccess: (_, session) => {
-      clearSavedSession(session.date)
+    onSuccess: () => {
+      clearSavedSession()
       askToStartAgain()
       return Promise.all([queryClient.invalidateQueries({ queryKey: ["sessions"] }), refreshPlans(queryClient)])
     },

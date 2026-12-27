@@ -43,7 +43,7 @@ describe("finishSession", () => {
       ["evening", 30],
       ["morning", 30],
     ])
-    expect((await WorkoutService.getSession("2027-01-05"))?.id).toBe("evening")
+    expect((await WorkoutService.getDaySessions("2027-01-05")).map((s) => s.id)).toEqual(["morning", "evening"])
     expect(await WorkoutService.getActivePlan()).toEqual(before)
   })
 })

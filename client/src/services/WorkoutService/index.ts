@@ -1,7 +1,7 @@
 import type { RequestOptions } from "@/types/api/RequestOptions"
 import { startOfToday, toDateKey, type DateKey } from "@/utils/date"
 import { exercisesVolume } from "@/utils/volume"
-import { lastBefore, mockRequest, onDate } from "@/utils/mockRequest"
+import { lastBefore, mockRequest } from "@/utils/mockRequest"
 import { EXERCISE_OPTIONS, EXERCISES, PLANS, RECOMMENDED_PLANS, SESSIONS, TEMPLATES } from "../mockData"
 import { advancePlan, plannedFrom, planScheduleAfter, startNext } from "./plans"
 import type {
@@ -152,9 +152,14 @@ export const WorkoutService = {
   getSessions: async (options?: RequestOptions): Promise<WorkoutSession[]> =>
     mockRequest(newestFirst().map(summary), options),
 
-  /** The last workout started on `date`, with every set; null = none that day. */
-  getSession: async (date: DateKey, options?: RequestOptions): Promise<WorkoutLog | null> =>
-    mockRequest(onDate(newestFirst(), date), options),
+  /** The workouts done on `date`, with every set, in the order they were started. */
+  getDaySessions: async (date: DateKey, options?: RequestOptions): Promise<WorkoutLog[]> =>
+    mockRequest(
+      newestFirst()
+        .filter((s) => s.date === date)
+        .reverse(),
+      options,
+    ),
 
   /** The last workout finished before `date`; null = none. */
   getLastSession: async (date: DateKey, options?: RequestOptions): Promise<WorkoutSession | null> =>

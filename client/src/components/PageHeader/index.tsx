@@ -1,5 +1,6 @@
 import { IconButton } from "@/components/IconButton"
 import { TopBarTitle } from "@/components/TopBarTitle"
+import { cn } from "cn"
 import { ChevronLeft } from "lucide-react"
 import { Fragment, type ReactNode } from "react"
 
@@ -13,6 +14,8 @@ type Props = {
   backTo?: string
   /** What Back is called for screen readers, e.g. "All plans". Default "Back". */
   backLabel?: string
+  /** A smaller title on phones, for a header with much beside it. */
+  compact?: boolean
   /** Beside the title on every device. */
   children?: ReactNode
   /** Only on phones (< md), at the right edge. */
@@ -33,6 +36,7 @@ export const PageHeader = ({
   crumb,
   backTo,
   backLabel = "Back",
+  compact,
   children,
   mobileComponents = [],
   mobileTitleComponents = [],
@@ -56,7 +60,14 @@ export const PageHeader = ({
           <ChevronLeft size={22} aria-hidden />
         </IconButton>
       )}
-      <h1 className="m-0 min-h-10 min-w-0 truncate text-2xl leading-7.5 font-extrabold tracking-tight">{title}</h1>
+      <h1
+        className={cn(
+          "m-0 min-h-10 min-w-0 truncate leading-7.5 font-extrabold tracking-tight",
+          compact ? "content-center text-lg" : "text-2xl",
+        )}
+      >
+        {title}
+      </h1>
       {list(mobileTitleComponents)}
       {/* Pushes children and mobileComponents to the right edge. */}
       <div className="flex-1" />

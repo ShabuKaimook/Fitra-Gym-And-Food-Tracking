@@ -2,7 +2,7 @@ import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
 import { historyPath } from "@/constants/routePaths"
 import type { WorkoutSession } from "@/services/WorkoutService/types/Workout"
-import { fromDateKey, type DateKey } from "@/utils/date"
+import { formatTime, fromDateKey, type DateKey } from "@/utils/date"
 import { cn } from "cn"
 import { fullNumber, groupByWeek, sessionsNear } from "../utils/historyHelper"
 
@@ -27,7 +27,7 @@ export const PastWorkouts = ({ sessions, selected, today }: Props) => (
             const on = s.date === selected
             const muted = cn("text-xs font-semibold", on ? "text-primary-ink" : "text-ink-2")
             return (
-              <li key={s.date} className="grid">
+              <li key={s.id} className="grid">
                 <Button
                   variant="plain"
                   size="none"
@@ -45,7 +45,11 @@ export const PastWorkouts = ({ sessions, selected, today }: Props) => (
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-sm font-extrabold">{s.name}</span>
                     <span className={cn(muted, "truncate")}>
-                      {fullNumber(s.volume)} volume, {fullNumber(s.minutes)} min
+                      {/* Two on one day: told apart by when they started. */}
+                      {sessions.some((o) => o.date === s.date && o.id !== s.id)
+                        ? formatTime(s.startedAt)
+                        : `${fullNumber(s.volume)} volume`}
+                      , {fullNumber(s.minutes)} min
                     </span>
                   </span>
                 </Button>
