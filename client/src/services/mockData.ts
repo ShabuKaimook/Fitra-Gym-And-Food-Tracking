@@ -713,6 +713,8 @@ const log = (
   minutes: number,
   exercises: LoggedExercise[],
 ): WorkoutLog => ({
+  id: `session-${date}`,
+  startedAt: new Date(`${date}T18:00`).getTime(),
   date,
   name,
   minutes,

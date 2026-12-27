@@ -2,6 +2,9 @@ import { describe, expect, test } from "bun:test"
 import { MAX_SETS } from "@/constants/exercise"
 import type { Exercise, PlannedWorkout } from "@/services/WorkoutService/types/Workout"
 import {
+  activeMs,
+  allDone,
+  freeSession,
   formatClock,
   formatElapsed,
   fromSaved,
@@ -242,5 +245,36 @@ describe("formatting", () => {
     const ex = start().exercises[0]
     expect(placeholderFor(ex, undefined)).toEqual({ weight: "50", reps: "8" })
     expect(placeholderFor(ex, { weight: 57.5, reps: 8, rir: 2 })).toEqual({ weight: "57.5", reps: "8" })
+  })
+})
+
+describe("pause", () => {
+  const paused = sessionReducer(start(), { type: "pause", now: 5000 })
+
+  test("time paused is not worked time, also after resuming", () => {
+    expect(activeMs(paused, 60_000)).toBe(4000)
+    const resumed = sessionReducer(paused, { type: "resume", now: 60_000 })
+    expect(activeMs(resumed, 62_000)).toBe(6000)
+    expect(toFinished(resumed, workout.date, 62_000).pausedMs).toBe(55_000)
+  })
+
+  test("finishing while paused leaves the running pause out", () => {
+    expect(toFinished(paused, workout.date, 9000).pausedMs).toBe(4000)
+  })
+
+  test("no set is logged while paused", () => {
+    expect(sessionReducer(paused, log(0, 0))).toBe(paused)
+  })
+})
+
+describe("allDone", () => {
+  test("true once every exercise is done or skipped, with something lifted", () => {
+    const one = sessionReducer(sessionReducer(start(), log(0, 0)), log(0, 1))
+    expect(allDone(one)).toBe(false)
+    expect(allDone(sessionReducer(one, { type: "skip", ex: 1 }))).toBe(true)
+  })
+
+  test("an empty free session is not done", () => {
+    expect(allDone(freeSession())).toBe(false)
   })
 })

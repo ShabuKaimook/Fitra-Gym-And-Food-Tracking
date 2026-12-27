@@ -117,6 +117,10 @@ export type WorkoutTemplate = { id: string; name: string }
 
 /** A finished workout in a list. volume = weight × reps, over every set. */
 export type WorkoutSession = {
+  /** Made when the session starts; a day can hold several. */
+  id: string
+  /** Epoch milliseconds; orders the sessions of one day. */
+  startedAt: number
   date: DateKey
   name: string
   minutes: number
@@ -148,6 +152,9 @@ export type LoggedExercise = {
 
 /** What finishing a workout session (1g) saves. Times are epoch milliseconds. */
 export type FinishedSession = {
+  id: string
+  /** Time spent paused, left out of the workout's minutes. */
+  pausedMs: number
   date: DateKey
   name: string
   startedAt: number
@@ -158,7 +165,7 @@ export type FinishedSession = {
 }
 
 /** One finished workout with every set (History). plan is the name the plan had then; null = not from a plan. */
-export type WorkoutLog = Omit<FinishedSession, "startedAt" | "finishedAt"> & {
+export type WorkoutLog = Omit<FinishedSession, "finishedAt" | "pausedMs"> & {
   minutes: number
   plan: string | null
 }

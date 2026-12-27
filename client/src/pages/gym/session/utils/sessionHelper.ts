@@ -45,12 +45,17 @@ export type Rest = { endsAt: number; seconds: number }
 export type RestAsk = { ex: number; set: number; seconds: number }
 
 export type SessionState = {
+  id: string
   /** The workout's name and where it comes from, kept here so changing the plan meanwhile doesn't change them. */
   name: string
   planId: string | null
   planDay: PlanPosition | null
   /** 0 until Start is pressed. */
   startedAt: number
+  /** When the running pause began; 0 = not paused. */
+  pausedAt: number
+  /** Time spent in earlier pauses. */
+  pausedMs: number
   exercises: SessionExercise[]
   /** Only ever one of these two: asking, then resting once Start is pressed. */
   restAsk: RestAsk | null
@@ -65,6 +70,8 @@ export type Placeholder = { weight: string; reps: string }
 
 export type SessionAction =
   | { type: "start"; now: number }
+  | { type: "pause"; now: number }
+  | { type: "resume"; now: number }
   | { type: "pickSet"; ex: number; set: number }
   | { type: "logSet"; ex: number; set: number; weight: string; reps: string; rir: string }
   | { type: "addSet"; ex: number }
@@ -80,6 +87,9 @@ export type SessionAction =
 const emptySet = (): SessionSet => ({ weight: "", reps: "", done: false })
 
 export const initSession = (workout: PlannedWorkout, library: Map<string, Exercise>, now: number): SessionState => ({
+  id: crypto.randomUUID(),
+  pausedAt: 0,
+  pausedMs: 0,
   name: workout.name,
   planId: workout.planId,
   planDay: workout.planDay,
@@ -111,7 +121,42 @@ export const initSession = (workout: PlannedWorkout, library: Map<string, Exerci
 
 /** A workout saved in this browser, as it is today: ones begun before workouts kept their name and plan don't say. */
 export const fromSaved = (saved: Partial<SessionState> | null): SessionState | null =>
-  saved && ({ name: "Workout", planId: null, planDay: null, ...saved } as SessionState)
+  saved &&
+  ({
+    id: crypto.randomUUID(),
+    name: "Workout",
+    planId: null,
+    planDay: null,
+    pausedAt: 0,
+    pausedMs: 0,
+    ...saved,
+  } as SessionState)
+
+/** A workout with no plan behind it: it starts empty, and finishing it moves no plan on. */
+export const freeSession = (): SessionState => ({
+  id: crypto.randomUUID(),
+  name: "Free workout",
+  planId: null,
+  planDay: null,
+  startedAt: 0,
+  pausedAt: 0,
+  pausedMs: 0,
+  restAsk: null,
+  rest: null,
+  current: 0,
+  exercises: [],
+})
+
+/** Time spent paused up to `now`, the running pause included. */
+const pausedFor = (s: SessionState, now: number) => s.pausedMs + (s.pausedAt ? now - s.pausedAt : 0)
+
+/** Time worked: since Start, without the pauses. */
+export const activeMs = (s: SessionState, now: number) => (s.startedAt ? now - s.startedAt - pausedFor(s, now) : 0)
+
+/** Something was lifted and no exercise is left to do (skipped ones don't count). */
+export const allDone = (s: SessionState) =>
+  s.exercises.some((ex) => ex.sets.some((x) => x.done)) &&
+  s.exercises.every((ex) => exerciseStatus(ex) !== EXERCISE_STATUS.todo)
 
 /** Sets and rest an exercise added during the session starts with (the plan gives it none). */
 export const ADDED_SETS = 3
@@ -182,7 +227,14 @@ const updateExercise = (s: SessionState, i: number, change: (ex: SessionExercise
 })
 
 export const sessionReducer = (s: SessionState, a: SessionAction): SessionState => {
+  // Paused: nothing changes until Resume.
+  if (s.pausedAt && a.type !== "resume") return s
   switch (a.type) {
+    case "pause":
+      // The rest ends here: it would be long over by the time they are back.
+      return s.startedAt ? { ...s, pausedAt: a.now, restAsk: null, rest: null } : s
+    case "resume":
+      return s.pausedAt ? { ...s, pausedMs: pausedFor(s, a.now), pausedAt: 0 } : s
     case "start":
       return s.startedAt ? s : { ...s, startedAt: a.now }
     case "pickSet":
@@ -283,6 +335,8 @@ export const setProgress = (s: SessionState) => ({
 
 /** What Finish saves: only sets logged, as numbers, also the ones done before skipping an exercise. */
 export const toFinished = (s: SessionState, date: DateKey, now: number): FinishedSession => ({
+  id: s.id,
+  pausedMs: pausedFor(s, now),
   date,
   name: s.name,
   startedAt: s.startedAt,
