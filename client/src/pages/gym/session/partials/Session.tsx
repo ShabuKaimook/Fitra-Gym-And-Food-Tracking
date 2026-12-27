@@ -208,8 +208,7 @@ export const Session = ({ date, initial, library, previous: planned }: Props) =>
 
       {/* Phone up to xl: every exercise, the rest timer stuck to the bottom of the screen. */}
       <div className="flex flex-col gap-3 xl:hidden">
-        {pausedCard}
-        {empty}
+        {pausedCard || empty}
         <div
           ref={phoneList}
           inert={!started || paused}

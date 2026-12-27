@@ -19,7 +19,7 @@ type Props = {
 export const WorkoutCard = ({ done: all, next, isToday }: Props) => {
   const done = all.at(-1)
   const startWorkout = useStartWorkout()
-  const label = done ? (isToday ? "Done today" : "Workout") : "Next workout"
+  const label = done ? (isToday ? "Done today" : "Workout") : next ? "Next workout" : "Today"
   const detail = done
     ? all.length > 1
       ? `${all.length} workouts`
