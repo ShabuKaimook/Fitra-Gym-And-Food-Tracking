@@ -1,5 +1,4 @@
 import { Form } from "@/components/Form"
-import { MealPicker } from "@/components/MealPicker"
 import { NotFound } from "@/components/NotFound"
 import { PhotoCover } from "@/components/PhotoCover"
 import { Skeleton } from "@/components/Skeleton"
@@ -7,6 +6,8 @@ import { ILLUSTRATIONS } from "@/constants/illustrations"
 import { ROUTE_PATHS } from "@/constants/routePaths"
 import { useFood } from "@/hooks/queries/useFoods"
 import { useParams, useSearchParams } from "react-router-dom"
+import { MealHeader } from "../partials/MealHeader"
+import { BLANK_NOTE } from "./const/BlankNote"
 import { FOOD_FORM_MODE } from "./const/FoodFormMode"
 import { useFoodForm } from "./hooks/useFoodForm"
 import { FoodDetails } from "./partials/FoodDetails"
@@ -17,20 +18,22 @@ import type { FoodFormProps } from "./types"
 const FoodForm = (props: FoodFormProps) => {
   const f = useFoodForm(props)
   const v = f.form.values
-  const edit = props.mode === FOOD_FORM_MODE.edit
+  const title = props.mode === FOOD_FORM_MODE.edit ? "Edit food" : "New food"
 
   return (
     <Form
       form={f.form}
       id="food-form"
-      layout="withSide"
-      title={edit ? "Edit food" : "New food"}
+      layout="card"
+      note={BLANK_NOTE}
       backTo={f.logUrl}
       submitLabel={f.submitLabel}
-      headerCenter={<MealPicker value={f.meal} onChange={f.setMeal} />}
+      header={
+        <MealHeader card meal={f.meal} onMeal={f.setMeal} backTo={f.logUrl} heading={title} crumb={`Food / ${title}`} />
+      }
       side={
         <>
-          {/* The cover now sits in the side card, under the header; the old full-bleed band had the header on it. */}
+          {/* The cover now sits in the side column, under the header; the old full-bleed band had the header on it. */}
           <div className="relative h-48 overflow-hidden rounded-3xl bg-linear-to-b from-primary-100 to-primary-50">
             <PhotoCover image={v.image} fallback={ILLUSTRATIONS.NEW_FOOD} onPick={f.setImage} />
           </div>

@@ -14,6 +14,8 @@ type Props = {
   dirty?: boolean
   /** Extra status after the save state, e.g. "3 training days". */
   status?: ReactNode
+  /** From lg, shown in place of the save state. */
+  note?: ReactNode
   className?: string
 }
 
@@ -22,7 +24,7 @@ const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigat
 // Desktop editor footer (7A): pinned to the bottom of the screen while the form scrolls, with the save
 // state on the left and Cancel / Save on the right. ⌘S (Ctrl+S) saves. Put it last in the page so it
 // sticks; phones use the MobileSaveBar (or a Save in the header).
-export const SaveBar = ({ formId, backTo, saving, label, dirty = true, status, className }: Props) => {
+export const SaveBar = ({ formId, backTo, saving, label, dirty = true, status, note, className }: Props) => {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "s") return
@@ -42,8 +44,12 @@ export const SaveBar = ({ formId, backTo, saving, label, dirty = true, status, c
         className,
       )}
     >
-      <span className={`size-2 flex-none rounded-full ${dirty ? "bg-primary" : "bg-track"}`} aria-hidden />
-      <span className="min-w-0 truncate type-body font-medium text-ink-2" aria-live="polite">
+      {note && <span className="min-w-0 text-xs text-ink-2 max-lg:hidden">{note}</span>}
+      <span
+        className={cn("size-2 flex-none rounded-full", dirty ? "bg-primary" : "bg-track", note && "lg:hidden")}
+        aria-hidden
+      />
+      <span className={cn("min-w-0 truncate type-body font-medium text-ink-2", note && "lg:hidden")} aria-live="polite">
         {dirty ? "Unsaved changes" : "No changes"}
         {status && <span className="text-ink-3"> · {status}</span>}
       </span>

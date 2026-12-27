@@ -3,10 +3,10 @@ import { ToggleChipGroup } from "@/components/ToggleChip/ToggleChipGroup"
 import { foodEditPath, ROUTE_PATHS } from "@/constants/routePaths"
 import { useFoodSearch, useRecentFoods } from "@/hooks/queries/useFoods"
 import { useDeferredValue, useState } from "react"
+import { MealHeader } from "../partials/MealHeader"
 import { useFoodLog } from "./hooks/useFoodLog"
 import { AddFoodLink } from "./partials/AddFoodLink"
 import { FoodList } from "./partials/FoodList"
-import { SearchHeader } from "./partials/SearchHeader"
 
 const TABS = [
   { value: "all", label: "All" },
@@ -16,7 +16,7 @@ const TABS = [
 // Food log (wireframe 1j): search, then a food opens its form to set the amount and add it to a meal.
 const FoodLogPage = () => {
   const log = useFoodLog()
-  const { meal } = log
+  const { meal, mealLabel } = log
   const [query, setQuery] = useState("")
   const [tab, setTab] = useState<"all" | "recent">("all")
   const deferred = useDeferredValue(query)
@@ -34,7 +34,13 @@ const FoodLogPage = () => {
       <section
         className={`flex h-[calc(100dvh-116px-env(safe-area-inset-bottom))] min-w-0 flex-col gap-3 lg:h-[calc(100dvh-112px)]`}
       >
-        <SearchHeader meal={meal} onMeal={log.setMeal} />
+        <MealHeader
+          meal={meal}
+          onMeal={log.setMeal}
+          backTo={ROUTE_PATHS.HOME}
+          heading={`Add to ${mealLabel}`}
+          crumb="Food / Food search"
+        />
         <SearchInput label="Search foods" value={query} onChange={setQuery} />
         <div className="flex items-center gap-2">
           <ToggleChipGroup mode="single" size="sm" label="Show" options={TABS} value={tab} onChange={setTab} />
