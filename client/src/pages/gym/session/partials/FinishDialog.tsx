@@ -5,21 +5,21 @@ type Props = {
   done: number
   total: number
   minutes: number
-  /** The workout already logged that day, which this one replaces. */
-  replaces?: string
   saving: boolean
+  /** Nothing logged and no plan day to tick off, so there is nothing to finish. */
+  empty: boolean
   onFinish: () => void
   onClose: () => void
 }
 
 // Asked before saving the session. Mount only while open.
-export const FinishDialog = ({ done, total, minutes, replaces, saving, onFinish, onClose }: Props) => (
+export const FinishDialog = ({ done, total, minutes, saving, empty, onFinish, onClose }: Props) => (
   <Dialog
     title="Finish workout?"
     subtitle={[
       `${done} of ${total} sets done, ${minutes} min.`,
       done < total && "Sets not logged aren't saved.",
-      replaces && `This replaces ${replaces}, already logged that day.`,
+      empty && "Log a set first: there is nothing to save.",
     ]
       .filter(Boolean)
       .join(" ")}
@@ -30,7 +30,7 @@ export const FinishDialog = ({ done, total, minutes, replaces, saving, onFinish,
         <Button variant="outline" onClick={close} disabled={saving}>
           Keep going
         </Button>
-        <Button loading={saving} onClick={onFinish}>
+        <Button loading={saving} disabled={empty} onClick={onFinish}>
           {saving ? "Saving" : "Finish"}
         </Button>
       </div>

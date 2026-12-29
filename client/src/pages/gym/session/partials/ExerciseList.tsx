@@ -6,11 +6,14 @@ import type { Dispatch } from "react"
 import { exerciseStatus, type SessionAction, type SessionExercise } from "../utils/sessionHelper"
 import { scrollIntoViewSmooth } from "../utils/scrollIntoViewSmooth"
 import { AddExerciseButton } from "./AddExerciseButton"
+import { PauseButton } from "./PauseButton"
 
 type Props = {
   /** false: the button is Start, not Finish. */
   started: boolean
   onStart: () => void
+  paused: boolean
+  onPause: () => void
   exercises: SessionExercise[]
   /** Index of the exercise shown in the middle column. */
   current: number
@@ -22,11 +25,25 @@ type Props = {
 
 // The wide screen's left column: every exercise with its status dot, Add exercise and Finish workout. Picking
 // one scrolls to it.
-export const ExerciseList = ({ started, onStart, exercises, current, elapsed, dispatch, onAdd, onFinish }: Props) => (
+export const ExerciseList = ({
+  started,
+  onStart,
+  paused,
+  onPause,
+  exercises,
+  current,
+  elapsed,
+  dispatch,
+  onAdd,
+  onFinish,
+}: Props) => (
   <nav aria-label="Exercises" className="sticky top-20 flex flex-col gap-1">
     <div className="px-2 pt-1 text-xs font-bold text-ink-2">Session</div>
-    <div className={cn("px-2 pb-2 text-2xl font-extrabold tracking-tight tabular-nums", !started && "text-ink-3")}>
-      {elapsed}
+    <div className="flex items-center justify-between gap-2 px-2 pb-2">
+      <div className={cn("text-2xl font-extrabold tracking-tight tabular-nums", (!started || paused) && "text-ink-3")}>
+        {elapsed}
+      </div>
+      {started && <PauseButton paused={paused} onClick={onPause} />}
     </div>
     {exercises.map((ex, i) => {
       const status = exerciseStatus(ex)
@@ -63,7 +80,7 @@ export const ExerciseList = ({ started, onStart, exercises, current, elapsed, di
         </Button>
       )
     })}
-    <AddExerciseButton variant="ghost" className="justify-start rounded-xl px-2" onClick={onAdd} />
+    {!paused && <AddExerciseButton variant="ghost" className="justify-start rounded-xl px-2" onClick={onAdd} />}
     <Button className="mt-3" onClick={started ? onFinish : onStart}>
       {!started && <Play size={16} aria-hidden />}
       {started ? "Finish workout" : "Start workout"}

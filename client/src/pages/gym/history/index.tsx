@@ -4,12 +4,13 @@ import { PageHeader } from "@/components/PageHeader"
 import { Skeleton } from "@/components/Skeleton"
 import { WeekStrip } from "@/components/WeekStrip"
 import { historyPath, ROUTE_PATHS } from "@/constants/routePaths"
-import { useSession, useSessions } from "@/hooks/queries/useGym"
+import { useDaySessions, useSessions } from "@/hooks/queries/useGym"
 import { useMediaQuery } from "@/hooks/useMediaQuery"
 import { parseDateParam } from "@/hooks/useSelectedDate"
 import { fromDateKey, startOfToday, toDateKey } from "@/utils/date"
 import { CalendarX2 } from "lucide-react"
 import { useNavigate, useParams } from "react-router-dom"
+import { DaySessions } from "./partials/DaySessions"
 import { PastWorkouts } from "./partials/PastWorkouts"
 import { Workout } from "./partials/Workout"
 
@@ -19,7 +20,7 @@ const emptyIcon = (
   </span>
 )
 
-// Workout history (/gym/history/:date): the workout done that day, set by set. No date = the last one done.
+// Workout history (/gym/history/:date): the workouts done that day, set by set. No date = the last one done.
 // Days are picked in the header, on the week strip (orange ring = a workout that day), or from xl in the list
 // of past workouts at the right, which takes the strip's place.
 const HistoryPage = () => {
@@ -30,7 +31,7 @@ const HistoryPage = () => {
   const today = startOfToday()
   const latest = sessions.data?.[0]
   const date = param ? parseDateParam(param, today) : latest ? fromDateKey(latest.date) : today
-  const workout = useSession(sessions.data && date)
+  const workout = useDaySessions(sessions.data && date)
   // shortcut: no error state yet (mock data can't fail), as on the other pages.
 
   if (!sessions.data) return <Skeleton className="h-112 w-full rounded-4xl" />
@@ -64,7 +65,7 @@ const HistoryPage = () => {
             />
           ) : workout.data === undefined ? (
             <Skeleton className="h-112 w-full rounded-3xl" />
-          ) : workout.data === null ? (
+          ) : workout.data.length === 0 ? (
             <NotFound
               icon={emptyIcon}
               title="No workout on this day"
@@ -72,8 +73,10 @@ const HistoryPage = () => {
               backTo={historyPath(latest.date)}
               backLabel="See last workout"
             />
+          ) : workout.data.length === 1 ? (
+            <Workout workout={workout.data[0]} />
           ) : (
-            <Workout workout={workout.data} />
+            <DaySessions key={toDateKey(date)} workouts={workout.data} />
           )}
         </div>
         {latest && (

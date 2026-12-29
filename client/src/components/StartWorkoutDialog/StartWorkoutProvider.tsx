@@ -4,15 +4,16 @@ import { skipAskingToday, skipsAskingToday } from "@/utils/askToStart"
 import { loadSavedSession } from "@/utils/savedSession"
 import { useCallback, useState, type ReactNode } from "react"
 import { useNavigate } from "react-router-dom"
-import { StartWorkoutDialog } from "."
+import { StartWorkoutDialog, type StartChoice } from "."
 import { StartWorkoutContext } from "./context"
 
 const today = () => toDateKey(startOfToday())
 
 // Today's workout opens at /gym/session; another date's at /gym/session/<date>. ?day=3 = that day of the plan, not
-// the next one.
-const pathFor = (date?: DateKey, day?: number) =>
-  (!date || date === today() ? ROUTE_PATHS.GYM_SESSION_TODAY : sessionPath(date)) + (day ? `?day=${day}` : "")
+// the next one; ?free=1 = without the plan.
+const pathFor = (date?: DateKey, choice?: StartChoice) =>
+  (!date || date === today() ? ROUTE_PATHS.GYM_SESSION_TODAY : sessionPath(date)) +
+  (choice === "free" ? "?free=1" : choice ? `?day=${choice}` : "")
 
 // Tells the session page to start its timer, not wait for its own Start button.
 const START = { state: { start: true } }
@@ -25,8 +26,9 @@ export const StartWorkoutProvider = ({ children }: { children: ReactNode }) => {
 
   const start = useCallback(
     (date?: DateKey) => {
-      // Already running: go back to it, nothing to ask.
-      if (loadSavedSession(date ?? today())) navigate(pathFor(date))
+      // One is unfinished: go back to it, running again if it was paused. Nothing to ask.
+      const saved = loadSavedSession()
+      if (saved) navigate(pathFor(saved.date), START)
       else if (skipsAskingToday()) navigate(pathFor(date), START)
       else setAsking(date ?? today())
     },
@@ -39,9 +41,9 @@ export const StartWorkoutProvider = ({ children }: { children: ReactNode }) => {
       {asking && (
         <StartWorkoutDialog
           date={asking}
-          onStart={(dontAsk, day) => {
+          onStart={(dontAsk, choice) => {
             if (dontAsk) skipAskingToday()
-            navigate(pathFor(asking, day), START)
+            navigate(pathFor(asking, choice), START)
           }}
           onClose={() => setAsking(undefined)}
         />

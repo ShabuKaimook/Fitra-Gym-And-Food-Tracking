@@ -1,7 +1,7 @@
 import type { RequestOptions } from "@/types/api/RequestOptions"
 import { startOfToday, toDateKey, type DateKey } from "@/utils/date"
 import { exercisesVolume } from "@/utils/volume"
-import { lastBefore, mockRequest, onDate } from "@/utils/mockRequest"
+import { lastBefore, mockRequest } from "@/utils/mockRequest"
 import { EXERCISE_OPTIONS, EXERCISES, PLANS, RECOMMENDED_PLANS, SESSIONS, TEMPLATES } from "../mockData"
 import { advancePlan, plannedFrom, planScheduleAfter, startNext } from "./plans"
 import type {
@@ -18,7 +18,9 @@ import type {
   WorkoutTemplate,
 } from "./types/Workout"
 
-const summary = ({ date, name, minutes, exercises, planId, planDay }: WorkoutLog): WorkoutSession => ({
+const summary = ({ id, startedAt, date, name, minutes, exercises, planId, planDay }: WorkoutLog): WorkoutSession => ({
+  id,
+  startedAt,
   date,
   name,
   minutes,
@@ -27,8 +29,8 @@ const summary = ({ date, name, minutes, exercises, planId, planDay }: WorkoutLog
   planDay,
 })
 
-/** Newest first. */
-const newestFirst = () => [...SESSIONS].sort((a, b) => b.date.localeCompare(a.date))
+/** Newest first; two on one day by when they started. */
+const newestFirst = () => [...SESSIONS].sort((a, b) => b.date.localeCompare(a.date) || b.startedAt - a.startedAt)
 
 // shortcut: in-memory mock (lost on reload); the API will own this. Swaps one plan for its new version, and starts
 // the next one waiting if that leaves none running.
@@ -131,16 +133,15 @@ export const WorkoutService = {
   },
 
   /** Saves a finished workout session (1g), and moves the plan it came from on to its next day. */
-  finishSession: async ({ startedAt, finishedAt, ...session }: FinishedSession): Promise<WorkoutSession> => {
-    // shortcut: in-memory mock (lost on reload); the API will own this. One workout a day: finishing another
-    // the same day replaces it.
+  finishSession: async ({ finishedAt, pausedMs, ...session }: FinishedSession): Promise<WorkoutSession> => {
+    // shortcut: in-memory mock (lost on reload); the API will own this. Saved by id, so sending one twice keeps one.
     const plan = PLANS.find((p) => p.id === session.planId)
     const saved: WorkoutLog = {
       ...session,
-      minutes: Math.round((finishedAt - startedAt) / 60000),
+      minutes: Math.round((finishedAt - session.startedAt - pausedMs) / 60000),
       plan: plan?.name ?? null,
     }
-    const same = SESSIONS.findIndex((s) => s.date === session.date)
+    const same = SESSIONS.findIndex((s) => s.id === session.id)
     if (same === -1) SESSIONS.push(saved)
     else SESSIONS[same] = saved
     if (plan && session.planDay) replacePlan(advancePlan(plan, session.planDay, session.date), session.date)
@@ -151,11 +152,16 @@ export const WorkoutService = {
   getSessions: async (options?: RequestOptions): Promise<WorkoutSession[]> =>
     mockRequest(newestFirst().map(summary), options),
 
-  /** The workout done on `date`, with every set; null = none that day. */
-  getSession: async (date: DateKey, options?: RequestOptions): Promise<WorkoutLog | null> =>
-    mockRequest(onDate(SESSIONS, date), options),
+  /** The workouts done on `date`, with every set, in the order they were started. */
+  getDaySessions: async (date: DateKey, options?: RequestOptions): Promise<WorkoutLog[]> =>
+    mockRequest(
+      newestFirst()
+        .filter((s) => s.date === date)
+        .reverse(),
+      options,
+    ),
 
   /** The last workout finished before `date`; null = none. */
   getLastSession: async (date: DateKey, options?: RequestOptions): Promise<WorkoutSession | null> =>
-    mockRequest(lastBefore(SESSIONS.map(summary), date), options),
+    mockRequest(lastBefore(newestFirst().map(summary), date), options),
 }
